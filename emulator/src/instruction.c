@@ -26,11 +26,11 @@ enum op_group get_group(int32_t instruction) {
 }
 
 void process_data_imm(struct machine* emulator, int32_t instruction) {
-    size_t
-        rd = instruction & RD_MASK,
-        sf = (instruction & SF_MASK_DP) ? 64 : 32, // I don't know if this bit is useful, but we'll see.
-        opc = instruction & OPC_MASK,
-        opi = instruction & OPI_MASK;
+    // size_t
+    //     rd = instruction & RD_MASK,
+    //     sf = (instruction & SF_MASK_DP) ? 64 : 32, // I don't know if this bit is useful, but we'll see.
+    //     opc = instruction & OPC_MASK,
+    //     opi = instruction & OPI_MASK;
 
     // if (rd == 0b11111 && !arithmetic_with_cond_flags) rd = ZR;
 }

@@ -1,5 +1,6 @@
 #include "./src/vector_test.c"
 #include "./src/symbol_table_test.c"
+#include "./src/parser_test.c"
 #include <stdio.h>
 
 int main() {
@@ -17,6 +18,8 @@ int main() {
     symbol_table_init_deinit_test();
     symbol_table_hash_label_test();
     symbol_table_add_lookup_test();
+
+    parse_int_test();
 
     // Add assembler tests here...
 

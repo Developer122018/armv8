@@ -22,7 +22,7 @@ gcc test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
 
 ## Todo
 
-- Tests
+- Tests (perhaps want to modularise main functions)
 - May need to change emulator error handling
 - Parse and execute instructions in emulator
 - Format emulator output and load binary file into memory

@@ -10,17 +10,19 @@
 
 #define vector(T) struct { \
     T* data; \
+    size_t type_size; \
     size_t capacity; \
     size_t length; \
 }
 
 // Initialise a vector to an initial capacity. Takes max of init_capacity and 1.
-#define init_vector(vec, init_capacity, error) do { \
-    vec.data = malloc((init_capacity > 0 ? init_capacity : 1) * sizeof(*vec.data)); \
+#define init_vector(vec, init_capacity, error, T) do { \
+    vec.data = malloc((init_capacity > 0 ? init_capacity : 1) * sizeof(T)); \
     if (vec.data == NULL) { \
         printf("Could not allocate memory for vector elements!"); \
         error = 1; \
     } \
+    vec.type_size = sizeof(T); \
     vec.capacity = init_capacity; \
     vec.length = 0; \
 } while (0)
@@ -30,6 +32,7 @@
     if (vec.data == NULL) break; \
     free(vec.data); \
     vec.data = NULL; \
+    vec.type_size = 0; \
     vec.capacity = 0; \
     vec.length = 0; \
 } while (0)
@@ -40,7 +43,7 @@
     \
     if (vec.length >= vec.capacity) { \
         vec.capacity *= 2; \
-        void* new_data = realloc(vec.data, vec.capacity * sizeof(*vec.data)); \
+        void* new_data = realloc(vec.data, vec.capacity * sizeof(vec.type_size)); \
         \
         if (new_data == NULL) { \
             printf("Could not allocate memory for adding another vector element!"); \

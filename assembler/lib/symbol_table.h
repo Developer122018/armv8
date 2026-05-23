@@ -19,9 +19,9 @@ typedef bucket symbol_table[NUM_BUCKETS];
 int init_symbol_table(symbol_table* table);
 // Free all the buckets in the table.
 void deinit_symbol_table(symbol_table* table);
-// Using the djb2 hash function.
+// Uses the djb2 hash function to hash the label.
 uint32_t hash_label(char* label);
 // Returns the address of a given label, or -1 on failure.
-int lookup(symbol_table* table, char* label);
+uint32_t lookup(symbol_table* table, char* label);
 // Adds a new label-address pair to the table.
 int add_entry(symbol_table* table, char* label, uint32_t address);

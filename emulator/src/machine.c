@@ -28,11 +28,11 @@ void terminate_machine(struct machine* emulator) {
 
     printf("GENERAL PURPOSE REGISTERS:\n");
     for (size_t i = 0; i < REGISTER_COUNT - 3; i++) {
-        printf("R%lu: 0x%llu\n", i, emulator->registers[i]);
+        printf("R%lu: 0x%lld\n", i, emulator->registers[i]);
     }
     printf("\nSPECIAL REGISTERS:\n");
-    printf("ZR: 0x%llu\n", emulator->registers[ZR]);
-    printf("PC: 0x%llu\n", emulator->registers[PC]);
+    printf("ZR: 0x%lld\n", emulator->registers[ZR]);
+    printf("PC: 0x%lld\n", emulator->registers[PC]);
     printf(
         "PSTATE: zero %d, negative %d, carry %d, overflow %d\n",
         emulator->pstate[ZERO],

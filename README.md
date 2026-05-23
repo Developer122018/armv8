@@ -1,6 +1,6 @@
 # Group 56 C Project
 
-![](https://gitlab.doc.ic.ac.uk/mt1325/ci_test/badges/master/pipeline.svg)
+![](https://gitlab.doc.ic.ac.uk/lab2526_summer/armv8_56/badges/master/pipeline.svg)
 
 Documentation for all functions is in the correspending header file.
 
@@ -13,7 +13,12 @@ cd emulator
 gcc main.c src/* -o emulator [-O3 -march=native -flto] <-Wall -Werror -pedantic>
 ```
 
-Similar for assembler and tests.`
+Similar for assembler. For tests:
+
+```bash
+cd test
+gcc test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
+```
 
 ## Todo
 

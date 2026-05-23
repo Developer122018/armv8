@@ -1,3 +1,7 @@
+emulator/emulator
+assembler/assembler
+test/test
+
 #This the the canonical lab .gitignore file
 
 #ignore temp files
@@ -32,4 +36,3 @@ assemble
 *.vrb
 *.nav
 *.toc
-

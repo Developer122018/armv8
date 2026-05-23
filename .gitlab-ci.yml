@@ -8,8 +8,8 @@ unit-tests:
   stage: test
   script:
     - cd test
-    - gcc test.c src/* -o tests -O3 -march=native -flto -Wall -Werror -pedantic
-    - ./tests
+    - gcc test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
+    - ./test
 
 test-emulator:
   stage: test

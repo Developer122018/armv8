@@ -10,9 +10,6 @@
 
 #define BUFFER_SIZE 128
 
-// It is safe to assume that each line of assembly is within 128 characters.
-char buffer[BUFFER_SIZE];
-
 int main(int argc, char** argv) {
     assert(argc == 3 && "Incorrect number of arguments: ./assemble <file_in> <file_out>");
 
@@ -28,15 +25,18 @@ int main(int argc, char** argv) {
     int symbol_error = init_symbol_table(&table);
     int instr_error = 0, table_strs_error = 0, bin_error = 0;
 
-    init_vector(instructions, DEFAULT_CAPACITY, instr_error);
-    init_vector(table_strs, DEFAULT_CAPACITY, table_strs_error);
-    init_vector(bin, DEFAULT_CAPACITY, bin_error);
+    init_vector(instructions, DEFAULT_CAPACITY, instr_error, char*);
+    init_vector(table_strs, DEFAULT_CAPACITY, table_strs_error, char*);
+    init_vector(bin, DEFAULT_CAPACITY, bin_error, int32_t);
 
     if (symbol_error || instr_error || table_strs_error || bin_error) {
         goto deinit;
     }
 
+    // It is safe to assume that each line of assembly is within 128 characters.
+    char buffer[BUFFER_SIZE];
     uint32_t address = 0;
+
     // Pre: assembly program is syntactically correct.
     while (fgets(buffer, BUFFER_SIZE, file_in)) {
         // Handle empty line and trim.

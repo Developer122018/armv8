@@ -6,19 +6,19 @@
 enum op_group get_group(int32_t instruction) {
     // Right shift 25 so bottom 4 bits are op group bits to match the mask.
     switch ((instruction >> 25) & OP_GROUP_MASK) {
-        case 1000:
-        case 1001:
+        case 0b1000:
+        case 0b1001:
             return DPI;
-        case 0101:
-        case 1101:
+        case 0b0101:
+        case 0b1101:
             return DPR;
-        case 0100:
-        case 0110:
-        case 1100:
-        case 1110:
+        case 0b0100:
+        case 0b0110:
+        case 0b1100:
+        case 0b1110:
             return LS;
-        case 1010:
-        case 1011:
+        case 0b1010:
+        case 0b1011:
             return BR;
         default:
             return INVALID;

@@ -1,0 +1,27 @@
+# Group 56 C Project
+
+![](https://gitlab.doc.ic.ac.uk/mt1325/ci_test/badges/master/pipeline.svg)
+
+Documentation for all functions is in the correspending header file.
+
+## Compiling
+
+Compile with the following command (optional arguments in `[]` for optimisations, in `<>` for a stricter compiler):
+
+```bash
+cd emulator
+gcc main.c src/* -o emulator [-O3 -march=native -flto] <-Wall -Werror -pedantic>
+```
+
+Similar for assembler and tests.`
+
+## Todo
+
+- Tests
+- May need to change emulator error handling
+- Parse and execute instructions in emulator
+- Format emulator output and load binary file into memory
+- Parse and assemble instructions in assembler
+- Pi light flashing
+- Extension
+- Documentation

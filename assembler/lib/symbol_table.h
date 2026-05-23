@@ -1,0 +1,27 @@
+#pragma once
+
+#include "vector.h"
+#include <stdint.h>
+
+#define NUM_BUCKETS 25
+
+struct entry {
+    char* label;
+    uint32_t hash;
+    uint32_t address;
+};
+
+typedef vector(struct entry) bucket;
+// A symbol table is a hash table containg label-address pairs.
+typedef bucket symbol_table[NUM_BUCKETS];
+
+// Initialise all the buckets in the table.
+int init_symbol_table(symbol_table* table);
+// Free all the buckets in the table.
+void deinit_symbol_table(symbol_table* table);
+// Using the djb2 hash function.
+uint32_t hash_label(char* label);
+// Returns the address of a given label, or -1 on failure.
+int lookup(symbol_table* table, char* label);
+// Adds a new label-address pair to the table.
+int add_entry(symbol_table* table, char* label, uint32_t address);

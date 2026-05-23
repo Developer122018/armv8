@@ -1,0 +1,26 @@
+workflow:
+  name: "C Project CI"
+
+default:
+  image: gcc:latest
+
+unit-tests:
+  stage: test
+  script:
+    - cd test
+    - gcc test.c src/* -o tests -O3 -march=native -flto -Wall -Werror -pedantic
+    - ./tests
+
+test-emulator:
+  stage: test
+  script:
+    - cd emulator
+    - gcc main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror -pedantic
+    - echo "We are just checking this compiles for now. Add test runs here later."
+
+test-assembler:
+  stage: test
+  script:
+    - cd assembler
+    - gcc main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror -pedantic
+    - echo "We are just checking this compiles for now. Add test runs here later."

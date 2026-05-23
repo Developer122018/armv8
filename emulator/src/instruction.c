@@ -40,13 +40,14 @@ void process_data_reg(struct machine* emulator, int32_t instruction) {
 }
 
 void transfer_data(struct machine* emulator, int32_t instruction) {
-    size_t type = instruction & DT_TYPE_MASK;
-    size_t sf = (instruction & SF_MASK_DT) ? 64 : 32;
-    size_t rt = (instruction & RT_MASK_DT);
+    uint32_t instr = (uint32_t)instruction;  // add this
+    size_t type = instr & DT_TYPE_MASK;
+    size_t sf = (instr & SF_MASK_DT) ? 64 : 32;
+    size_t rt = (instr & RT_MASK_DT);
     if (type == LOAD_LITERAL)
     {
         // Extract simm19 by shifting to the right then using mask
-        uint32_t simm19 = (instruction >> 5) & simm19_MASK_DT;
+        uint32_t simm19 = (instr >> 5) & simm19_MASK_DT;
 
         // Sign extend to 64-bit signed integer
         int64_t offset = (int64_t)((uint64_t)simm19 << 45) >> 45;
@@ -76,10 +77,10 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
     }
     else if (type == SINGLE_DATA_TRANSFER)
     {
-        uint32_t xn = (instruction >> 5) & RT_MASK_DT;
-        uint32_t is_unsigned = instruction & U_MASK_DT;
-        uint32_t is_reg_offset = instruction & BIT21_MASK;
-        uint32_t is_load = instruction & L_MASK_DT; // 1 = Load, 0 = Store
+        uint32_t xn = (instr >> 5) & RT_MASK_DT;
+        uint32_t is_unsigned = instr & U_MASK_DT;
+        uint32_t is_reg_offset = instr & BIT21_MASK;
+        uint32_t is_load = instr & L_MASK_DT; // 1 = Load, 0 = Store
 
         uint64_t target_address = 0;
         uint32_t bytes_to_transfer = (sf == 64) ? 8 : 4;
@@ -87,21 +88,21 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         if (is_unsigned)
         {
             // extract offset and add it to the target register
-            uint32_t imm12 = (instruction & imm12_MASK_DT) >> 10;
+            uint32_t imm12 = (instr & imm12_MASK_DT) >> 10;
             uint64_t uoffset = (sf == 64) ? ((uint64_t)imm12 * 8) : ((uint64_t)imm12 * 4);
             target_address = emulator->registers[xn] + uoffset;
         }
         else if (is_reg_offset)
         {
             // extract xm and add the values of xma nd rt
-            uint32_t xm = (instruction>>16) & RT_MASK_DT;
+            uint32_t xm = (instr>>16) & RT_MASK_DT;
             target_address = emulator->registers[xn] + emulator->registers[xm];
         }
         else
         {
             // extract I and simm9, remember to sign extend simm9
-            uint32_t I = (instruction >> 11) & 1;
-            uint32_t imm9 = (instruction & imm9_MASK_DT) >> 12;
+            uint32_t I = (instr >> 11) & 1;
+            uint32_t imm9 = (instr & imm9_MASK_DT) >> 12;
             uint64_t simm9 = (int64_t)((uint64_t)imm9 << 55) >> 55;
 
             if (I)

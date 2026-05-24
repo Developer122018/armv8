@@ -25,6 +25,45 @@ enum op_group get_group(int32_t instruction) {
     }
 }
 
+// Sign extend unsigned 32-bit integer to signed 64-bit integer
+int64_t sign_ext(uint32_t num, int8_t num_bits) {
+    int8_t to_shift = 64 - num_bits;
+    return (int64_t)((uint64_t)num << to_shift) >> to_shift;
+}
+
+uint32_t mask(enum mask mask_type, int32_t instruction) {
+    // Choose most significant bit and least significant bits of masked region, using mask type
+    // These are taken from the spec
+    // Make sure msb >= lsb
+    uint8_t msb = 0;
+    uint8_t lsb = 0;
+    switch (mask_type) {
+        // Data transfer:
+        case DT_TYPE:
+            msb = 31, lsb = 31; break;
+        case DT_simm19:
+            msb = 23; lsb = 5; break;
+            // Branch:
+        case B_TYPE:
+            msb = 31; lsb = 30; break;
+        case B_simm26:
+            msb = 25; /*lsb = 0*/ break;
+        case B_XN:
+            msb = 9; lsb = 5; break;
+        case B_COND:
+            msb = 3; lsb = 0; break;
+        case B_simm19:
+            msb = 23; lsb = 5; break;
+    }
+
+    uint8_t mask_width = msb - lsb + 1;
+    // Generate mask with mask_width by setting bit above to 1, then subtracting 1
+    uint32_t mask = (uint32_t)((1ull << (mask_width + 1)) - 1);
+
+    // Shift right and mask
+    return (instruction >> lsb) & mask;
+}
+
 void process_data_imm(struct machine* emulator, int32_t instruction) {
     // size_t
     //     rd = instruction & RD_MASK,
@@ -41,16 +80,16 @@ void process_data_reg(struct machine* emulator, int32_t instruction) {
 
 void transfer_data(struct machine* emulator, int32_t instruction) {
     uint32_t instr = (uint32_t)instruction;  // add this
-    size_t type = instr & DT_TYPE_MASK;
+    size_t type = mask(DT_TYPE, instr);
     size_t sf = (instr & SF_MASK_DT) ? 64 : 32;
     size_t rt = (instr & RT_MASK_DT);
-    if (type == LOAD_LITERAL)
+    if (type == DT_LOAD_LITERAL)
     {
         // Extract simm19 by shifting to the right then using mask
-        uint32_t simm19 = (instr >> 5) & simm19_MASK_DT;
+        uint32_t simm19 = mask(DT_simm19, instr);
 
         // Sign extend to 64-bit signed integer
-        int64_t offset = (int64_t)((uint64_t)simm19 << 45) >> 45;
+        int64_t offset = sign_ext(simm19, 19);
 
         // calculate target address: PC + (simm19*4)
         uint64_t target_address = emulator->registers[PC] + (offset * 4);
@@ -76,7 +115,7 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
             memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_read);
         }
     }
-    else if (type == SINGLE_DATA_TRANSFER)
+    else if (type == DT_SINGLE_DATA_TRANSFER)
     {
         uint32_t xn = (instr >> 5) & RT_MASK_DT;
         uint32_t is_unsigned = instr & U_MASK_DT;
@@ -104,7 +143,7 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
             // extract I and simm9, remember to sign extend simm9
             uint32_t I = (instr >> 11) & 1;
             uint32_t imm9 = (instr & imm9_MASK_DT) >> 12;
-            uint64_t simm9 = (int64_t)((uint64_t)imm9 << 55) >> 55;
+            int64_t simm9 = sign_ext(imm9, 9);
 
             if (I)
             {

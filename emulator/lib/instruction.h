@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // Exception/system instructions ignored.
-#define OP_GROUP_MASK 0b0001111
+// #define OP_GROUP_MASK 0b0001111
 #define RD_MASK 0b11111
 #define SF_MASK_DP (1 << 31)
 #define OPC_MASK (0b111 << 28)
@@ -45,7 +45,10 @@ enum op_group {
 enum op_group get_group(int32_t instruction);
 
 //mask for instructions
-enum mask {
+enum mask_type {
+    //
+    OP_GROUP_MASK,
+
     // Data transfer:
     DT_TYPE,
     DT_simm19,
@@ -77,7 +80,7 @@ enum mask {
 };
 
 // Extracts bits in range by shift right and mask
-uint32_t mask(enum mask mask_type, int32_t instruction);
+uint32_t mask(enum mask_type mask_type, int32_t instruction);
 
 // Sign extend unsigned 32-bit integer to signed 64-bit integer
 int64_t sign_ext(uint32_t num, int8_t num_bits);

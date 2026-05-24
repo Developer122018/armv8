@@ -2,27 +2,58 @@
 #include "../lib/machine.h"
 #include <stddef.h>
 #include <stdint.h>
+#include <stdarg.h>
+
+int are_bits_set(int32_t instruction, size_t n,...) {
+    va_list args;
+    va_start(args, n);
+    for (int i = 0; i < n; i++) {
+        if (va_arg(args,uint) > 31) {
+            return -1;
+        }
+        if (! (instruction >> va_arg(args,uint) & 1)) {
+            return 0;
+        }
+    }
+    va_end(args);
+    return 1;
+}
 
 enum op_group get_group(int32_t instruction) {
     // Right shift 25 so bottom 4 bits are op group bits to match the mask.
-    switch ((instruction >> 25) & OP_GROUP_MASK) {
-        case 0b1000:
-        case 0b1001:
-            return DPI;
-        case 0b0101:
-        case 0b1101:
-            return DPR;
-        case 0b0100:
-        case 0b0110:
-        case 0b1100:
-        case 0b1110:
-            return LS;
-        case 0b1010:
-        case 0b1011:
-            return BR;
-        default:
-            return INVALID;
+    const int32_t op0 = mask(OP_GROUP_MASK,instruction);
+    if (are_bits_set(op0, 1,3) && !are_bits_set(op0, 2, 1,2)) {
+        return DPI;
     }
+    if (are_bits_set(op0, 2, 2,0) && !are_bits_set(op0,1,1)) {
+        return DPR;
+    }
+    if (are_bits_set(op0, 1, 2) && !are_bits_set(op0,1,0)) {
+        return LS;
+    }
+    if (are_bits_set(op0,2,1,3) && !are_bits_set(op0,1,2) ) {
+        return BR;
+    }
+    return INVALID;
+
+    // switch () {
+    //     case 0b1000:
+    //     case 0b1001:
+    //         return DPI;
+    //     case 0b0101:
+    //     case 0b1101:
+    //         return DPR;
+    //     case 0b0100:
+    //     case 0b0110:
+    //     case 0b1100:
+    //     case 0b1110:
+    //         return LS;
+    //     case 0b1010:
+    //     case 0b1011:
+    //         return BR;
+    //     default:
+    //         return INVALID;
+    // }
 }
 
 // Sign extend unsigned 32-bit integer to signed 64-bit integer
@@ -31,13 +62,15 @@ int64_t sign_ext(uint32_t num, int8_t num_bits) {
     return (int64_t)((uint64_t)num << to_shift) >> to_shift;
 }
 
-uint32_t mask(enum mask mask_type, int32_t instruction) {
+uint32_t mask(const enum mask_type mask_type, int32_t instruction) {
     // Choose most significant bit and least significant bits of masked region, using mask type
     // These are taken from the spec
     // Make sure msb >= lsb
     uint8_t msb = 0;
     uint8_t lsb = 0;
     switch (mask_type) {
+        case OP_GROUP_MASK:
+            msb=28, lsb = 25; break;
         // Data transfer:
         case DT_TYPE:
             msb = 31, lsb = 31; break;
@@ -91,6 +124,8 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
     return (instruction >> lsb) & mask;
 }
 
+
+
 void process_data_imm(struct machine* emulator, int32_t instruction) {
     // size_t
     //     rd = instruction & RD_MASK,
@@ -102,10 +137,10 @@ void process_data_imm(struct machine* emulator, int32_t instruction) {
 }
 
 void set_flags(struct machine* emulator, const int64_t last_value, const int32_t sf) {
-    Z = last_value == 0;
-    N = sf == 32 ? (last_value & MSB_OF_REG_32)>>31: (last_value & MSB_OF_REG_64)>>63;
-    C = 0;
-    V = 0;
+    emulator->pstate[ZERO] = last_value == 0;
+    emulator->pstate[NEGATIVE] = sf == 32 ? (last_value & MSB_OF_REG_32)>>31: (last_value & MSB_OF_REG_64)>>63;
+    emulator->pstate[CARRY] = 0;
+    emulator->pstate[OVERFLOW] = 0;
 }
 
 int check_reg_is_zero(size_t reg){
@@ -138,13 +173,13 @@ int64_t shift(const struct machine* emulator, const int32_t opr, const int32_t s
     const int is_32 = sf == 32;
     const int64_t rm_value = emulator->registers[rm];
 
-    if (is_32 && shift_value>=32 || !is_32 && shift_value>=64) {
-        printf("Invalid shift size %d for instruction size of %d /n" ,shift_value,sf );
+    if ((is_32 && shift_value>=32) || (!is_32 && shift_value>=64)) {
+        printf("Invalid shift size %d for instruction size of %d \n" ,shift_value,sf );
         exit(1);
     }
     //instructions of form 1xx1 are not valid
     if (lsb == 1 && msb == 1) {
-        printf("Opr of form 1xx1 are not valid/n");
+        printf("Opr of form 1xx1 are not valid\n");
         exit(1);
     }
     switch(shift_op) {
@@ -168,22 +203,20 @@ int64_t shift(const struct machine* emulator, const int32_t opr, const int32_t s
                 shifted = (rm_value >> shift_value) | (rm_value << (sf - shift_value));
             }
             else {
-                printf("You cannot do a ROR for an arithmetic instruction/n");
+                printf("You cannot do a ROR for an arithmetic instruction\n");
                 exit(1);
             }
             break;
         default:
-            printf("Inavlid action taken for shifting in Data Processing (Register)/n");
+            printf("Inavlid action taken for shifting in Data Processing (Register)\n");
             exit(1);
     }
-    // if msb is 0, it is arithmetic and no further things are to be done
-    // if msb is 1 then we check where the LSB (N) is 1, in which case it is negated
+    // if msb is 1, it is arithmetic and no further things are to be done
+    // if msb is 0 then we check where the LSB (N) is 1, in which case it is negated
     if (msb == 0 && lsb == 1) {
         return ~shifted;
     }
     return shifted;
-    // return msb? shifted: (lsb? ~shifted: shifted);
-
 }
 
 void register_bit_logic(struct machine* emulator, const int32_t rm, const int32_t rn, const int32_t rd,
@@ -211,7 +244,7 @@ void register_bit_logic(struct machine* emulator, const int32_t rm, const int32_
             emulator->registers[rd] = value;
             break;
         default:
-            printf("Invalid option for opc in instruction/n");
+            printf("Invalid option for opc in instruction\n");
             exit(1);
     }
 }
@@ -229,54 +262,72 @@ void register_arithmetic(struct machine* emulator, const int32_t rm, const int32
     emulator->registers[rd] = res;
 }
 
-void process_data_reg(struct machine* emulator, int32_t instruction) {
-    const size_t
-     rd = check_reg_is_zero(mask(DPR_rm,instruction) );
-     if (rd == ZR) {
+
+
+void process_data_reg(struct machine* emulator, const int32_t instruction) {
+    const size_t rd = check_reg_is_zero(mask(DPR_rm,instruction));
+    if (rd == ZR) {
          return; // no writes to ZR
-     }
+    }
     const size_t
      rn = check_reg_is_zero(mask(DPR_rn, instruction)), // shift the instruction right by 5 to get the rn bits as LBSs
-     rm = check_reg_is_zero( mask(DPR_rn,instruction)), // shift the instruction right by 16 to get the rm bits as LSBs
-     sf = mask(DP_sf,instruction) ? 64 : 32,
+     rm = check_reg_is_zero(mask(DPR_rn,instruction)), // shift the instruction right by 16 to get the rm bits as LSBs
+     sf = mask(DP_sf, instruction) ? 64 : 32,
      opc = mask(DP_opc, instruction),
-     operand = mask(DPR_operand,instruction),
-     M = mask(DPR_M,instruction),
-     opr =  mask(DPR_opr,instruction);
-
-    switch(opr){
-        // register arithmetic case
-        case 0b1000:
-            // register multiplication case
-            if (M == 1) {
-                register_mul(emulator,operand,rd,rn,rm);
-                return;;
-            }
-        case 0b1010:
-        case 0b1100:
-        case 0b1110:
-            if (M == 0) {
-                register_arithmetic(emulator,  rm, rn,rd, opc,opr, operand, sf);
-                return;
-            }
-        // register bit logic case
-        case 0b0000:
-        case 0b0001:
-        case 0b0010:
-        case 0b0011:
-        case 0b0100:
-        case 0b0101:
-        case 0b0110:
-        case 0b0111:
-            if (M == 1) {
-                register_bit_logic(emulator, rm, rn, rd, opc, opr, operand, sf);
-                return;
-            }
-        default:
-            printf("Invalid values of M (%zu) and Opr (%zu)\n", M, opr);
-            exit(1);
+     operand = mask(DPR_operand, instruction),
+     M = mask(DPR_M, instruction),
+     opr =  mask(DPR_opr, instruction);
+    /*
+    // switch(opr){
+    //     // register arithmetic case
+    //     case 0b1000:
+    //         // register multiplication case
+    //         if (M) {
+    //             register_mul(emulator,operand,rd,rn,rm);
+    //             return;
+    //         }
+    //     case 0b1010:
+    //     case 0b1100:
+    //     case 0b1110:
+    //         if (!M) {
+    //             register_arithmetic(emulator, rm, rn, rd, opc, opr, operand, sf);
+    //             return;
+    //         }
+    //     // register bit logic case
+    //     case 0b0000:
+    //     case 0b0001:
+    //     case 0b0010:
+    //     case 0b0011:
+    //     case 0b0100:
+    //     case 0b0101:
+    //     case 0b0110:
+    //     case 0b0111:
+    //         if (!M) {
+    //             register_bit_logic(emulator, rm, rn, rd, opc, opr, operand, sf);
+    //             return;
+    //         }
+    //     default:
+    //         printf("Invalid values of M (%zu) and Opr (%zu)\n", M, opr);
+    //         terminate_machine(emulator);
+    //         exit(1);
+    // }
+    */
+    if (!M && !are_bits_set(opr,1,3)) {
+        register_bit_logic(emulator, rm, rn, rd, opc, opr, operand, sf);
+    }
+    else if (M && opr == 0b1000){ // from spec
+        register_mul(emulator,operand,rd,rn,rm);
+    }
+    else if (!M && are_bits_set(opr,1,3) && !are_bits_set(opc,1,0)) {
+        register_arithmetic(emulator, rm, rn, rd, opc, opr, operand, sf);
+    }
+    else {
+        printf("Invalid values of M (%zu) and Opr (%zu)\n", M, opr);
+        terminate_machine(emulator);
+        exit(1);
     }
 }
+
 
 
 void transfer_data(struct machine* emulator, int32_t instruction) {

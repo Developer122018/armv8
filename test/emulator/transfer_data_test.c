@@ -1,4 +1,4 @@
-#include "../../emulator/lib/instruction.h"   /* adjust to your actual header path */
+#include "../../emulator/lib/instruction.h"
 #include <assert.h>
 #include <string.h>
 #include <stdio.h>

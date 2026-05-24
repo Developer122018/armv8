@@ -1,12 +1,15 @@
 #include "./src/vector_test.c"
 #include "./src/symbol_table_test.c"
 #include "./src/parser_test.c"
+#include "./src/transfer_data_test.c"
 #include <stdio.h>
 
 int main() {
     printf("Starting emulator test suite...\n");
 
-    // Add emulator tests here...
+    printf("\nStarting transfer data instruction test\n");
+    test_transfer_data();
+    printf("\nAll transfer data instruction test passed!\n");
 
     printf("\nAll emulator tests passed!\n");
 

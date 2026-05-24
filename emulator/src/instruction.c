@@ -229,22 +229,22 @@ void branch(struct machine* emulator, int32_t instruction) {
         uint8_t condition = 0;
         switch (cond) {
             case 0b0000:
-                condition = (emulator->pstate[ZERO] == 1);
+                condition = emulator->pstate[ZERO];
                 break;
             case 0b0001:
-                condition = (emulator->pstate[ZERO] == 0);
+                condition = !emulator->pstate[ZERO];
                 break;
             case 0b1010:
-                condition = (emulator->pstate[NEGATIVE] == 1);
+                condition = emulator->pstate[NEGATIVE];
                 break;
             case 0b1011:
-                condition = (emulator->pstate[NEGATIVE] != 1);
+                condition = !emulator->pstate[NEGATIVE];
                 break;
             case 0b1100:
-                condition = (emulator->pstate[ZERO] == 1 == 0 && emulator->pstate[NEGATIVE] == emulator->pstate[OVERFLOW]);
+                condition = (!emulator->pstate[ZERO] && emulator->pstate[NEGATIVE] == emulator->pstate[OVERFLOW]);
                 break;
             case 0b1101:
-                condition = !(emulator->pstate[ZERO] == 1 == 0 && emulator->pstate[NEGATIVE] == emulator->pstate[OVERFLOW]);
+                condition = !(!emulator->pstate[ZERO] && emulator->pstate[NEGATIVE] == emulator->pstate[OVERFLOW]);
                 break;
             case 0b1110:
                 condition = 1;

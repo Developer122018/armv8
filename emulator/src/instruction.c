@@ -58,7 +58,7 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
 
     uint8_t mask_width = msb - lsb + 1;
     // Generate mask with mask_width by setting bit above to 1, then subtracting 1
-    uint32_t mask = (uint32_t)((1ull << (mask_width + 1)) - 1);
+    uint32_t mask = (uint32_t)((1ull << (mask_width)) - 1);
 
     // Shift right and mask
     return (instruction >> lsb) & mask;

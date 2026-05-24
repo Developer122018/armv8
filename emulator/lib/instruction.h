@@ -49,7 +49,7 @@ enum mask {
     B_simm26,
     B_XN,
     B_COND,
-    B_simm19,
+    B_simm19, // Pls keep this last for looping through values
 };
 
 // Extracts bits in range by shift right and mask

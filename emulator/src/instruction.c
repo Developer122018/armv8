@@ -1,4 +1,7 @@
 #include "../lib/instruction.h"
+
+#include <assert.h>
+
 #include "../lib/machine.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -27,6 +30,9 @@ enum op_group get_group(int32_t instruction) {
 
 // Sign extend unsigned 32-bit integer to signed 64-bit integer
 int64_t sign_ext(uint32_t num, int8_t num_bits) {
+    // Catch incorrectly written call
+    assert(num_bits >= 0 && num_bits <= 32);
+
     int8_t to_shift = 64 - num_bits;
     return (int64_t)((uint64_t)num << to_shift) >> to_shift;
 }
@@ -47,7 +53,7 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
         case B_TYPE:
             msb = 31; lsb = 30; break;
         case B_simm26:
-            msb = 25; /*lsb = 0*/ break;
+            msb = 25; lsb = 0; break;
         case B_XN:
             msb = 9; lsb = 5; break;
         case B_COND:
@@ -58,7 +64,7 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
 
     uint8_t mask_width = msb - lsb + 1;
     // Generate mask with mask_width by setting bit above to 1, then subtracting 1
-    uint32_t mask = (uint32_t)((1ull << (mask_width + 1)) - 1);
+    uint32_t mask = (uint32_t)((1ull << (mask_width)) - 1);
 
     // Shift right and mask
     return (instruction >> lsb) & mask;

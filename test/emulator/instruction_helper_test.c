@@ -29,7 +29,7 @@ void test_num_bits_32(void) {
 
     // Sign bit 1
     int64_t extended = sign_ext(0x8A000000, 32);
-    assert(extended == 0xFFFFFFFFFA000000);
+    assert(extended == 0xFFFFFFFF8A000000);
 
     // Sign bit 0
     uint32_t to_extend = 0x0A000000;
@@ -52,7 +52,7 @@ void test_num_bits_less_than_num_length(void) {
     extended = sign_ext(to_extend, 11);
     assert(extended == 0x0000000000000200);
 
-    printf("Passed test num bits num bits less than num length.\n");
+    printf("Passed test num bits less than num length.\n");
 }
 
 void test_adj_input_changes_sign_bit(void) {

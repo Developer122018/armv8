@@ -28,6 +28,11 @@
 #define B_REGISTER 0b11
 #define B_CONDITIONAL 0b01
 
+//Mask to isolate bits of registers
+#define BOTTOM_32 (0b11111111111111111111111111111111)
+#define MSB_OF_REG_64 (0b1ULL<<63)
+#define MSB_OF_REG_32 (0b1<<31)
+
 enum op_group {
     DPI, // Data Processing (Immediate)
     DPR, // Data Processing (Register)
@@ -39,6 +44,7 @@ enum op_group {
 // Returns the instruction group the argument is in.
 enum op_group get_group(int32_t instruction);
 
+//mask for instructions
 enum mask {
     // Data transfer:
     DT_TYPE,
@@ -50,6 +56,24 @@ enum mask {
     B_XN,
     B_COND,
     B_simm19,
+    //Data Processing Common
+    DP_sf,
+    DP_opc,
+
+    // Data Processing(registers)
+    DPR_rd,
+    DPR_rn,
+    DPR_rm,
+    DPR_operand,
+    DPR_opr,
+    DPR_M,
+        //multiplication type
+    DPR_mul_x,
+    DPR_mul_ra,
+        // logic and arithmetic shifts
+    DPR_shift,
+    //Data Processing Immediate
+
 };
 
 // Extracts bits in range by shift right and mask

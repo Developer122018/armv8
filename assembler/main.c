@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// It is safe to assume that each line of assembly is within 128 characters.
 #define BUFFER_SIZE 128
 
 int main(int argc, char** argv) {
@@ -33,7 +34,6 @@ int main(int argc, char** argv) {
         goto deinit;
     }
 
-    // It is safe to assume that each line of assembly is within 128 characters.
     char buffer[BUFFER_SIZE];
     uint32_t address = 0;
 

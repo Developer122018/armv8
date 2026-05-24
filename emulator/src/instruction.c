@@ -53,11 +53,11 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
         case B_TYPE:
             msb = 31; lsb = 30; break;
         case B_simm26:
-            msb = 25; /*lsb = 0*/ break;
+            msb = 25; lsb = 0; break;
         case B_XN:
             msb = 9; lsb = 5; break;
         case B_COND:
-            msb = 3; /*lsb = 0*/ break;
+            msb = 3; lsb = 0; break;
         case B_simm19:
             msb = 23; lsb = 5; break;
     }

@@ -9,7 +9,7 @@
 static uint32_t mk_load_literal(int sf, int32_t simm19, int rt) {
     uint32_t instr = DT_LOAD_LITERAL << 31;
     if (sf) instr |= (1u << 30);
-    instr |= (simm19 << 5);
+    instr |= ((simm19 & 0x7FFFF) << 5);
     instr |= (rt & 0x1F);
     return instr;
 }

@@ -229,19 +229,26 @@ void branch(struct machine* emulator, int32_t instruction) {
         uint8_t condition = 0;
         switch (cond) {
             case 0b0000:
-                condition = (Z == 1); break;
+                condition = emulator->pstate[ZERO];
+                break;
             case 0b0001:
-                condition = (Z == 0); break;
+                condition = !emulator->pstate[ZERO];
+                break;
             case 0b1010:
-                condition = (N == 1); break;
+                condition = emulator->pstate[NEGATIVE];
+                break;
             case 0b1011:
-                condition = (N != 1); break;
+                condition = !emulator->pstate[NEGATIVE];
+                break;
             case 0b1100:
-                condition = (Z == 0 && N == V); break;
+                condition = (!emulator->pstate[ZERO] && emulator->pstate[NEGATIVE] == emulator->pstate[OVERFLOW]);
+                break;
             case 0b1101:
-                condition = !(Z == 0 && N == V); break;
+                condition = !(!emulator->pstate[ZERO] && emulator->pstate[NEGATIVE] == emulator->pstate[OVERFLOW]);
+                break;
             case 0b1110:
-                condition = 1; break;
+                condition = 1;
+                break;
             default:
                 printf("ERROR: Invalid condition in branch instruction");
                 terminate_machine(emulator);

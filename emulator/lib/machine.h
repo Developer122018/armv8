@@ -16,11 +16,6 @@
 #define CARRY 2
 #define OVERFLOW 3
 
-#define Z (emulator->pstate[ZERO])
-#define N (emulator->pstate[NEGATIVE])
-#define C (emulator->pstate[CARRY])
-#define V (emulator->pstate[OVERFLOW])
-
 #define MEM_SIZE (2 * 1024 * 1024)
 #define TERMINATE 0x8a000000
 

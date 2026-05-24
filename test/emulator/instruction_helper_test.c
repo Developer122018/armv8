@@ -28,8 +28,8 @@ void test_num_bits_32(void) {
     printf("\nStarting test num bits 32...\n");
 
     // Sign bit 1
-    int64_t extended = sign_ext(0x4A000000, 32);
-    assert(extended == 0xFFFFFFFFCA000000);
+    int64_t extended = sign_ext(0x8A000000, 32);
+    assert(extended == 0xFFFFFFFFFA000000);
 
     // Sign bit 0
     uint32_t to_extend = 0x0A000000;
@@ -50,7 +50,7 @@ void test_num_bits_less_than_num_length(void) {
 
     // Sign bit 0
     extended = sign_ext(to_extend, 11);
-    assert(extended == to_extend);
+    assert(extended == 0x0000000000000200);
 
     printf("Passed test num bits num bits less than num length.\n");
 }

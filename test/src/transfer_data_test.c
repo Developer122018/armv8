@@ -7,16 +7,16 @@
 
 // Make a load literal instruction
 static uint32_t mk_load_literal(int sf, int32_t simm19, int rt) {
-    uint32_t instr = 0;
+    uint32_t instr = DT_LOAD_LITERAL << 31;
     if (sf) instr |= (1u << 30);
-    instr |= ((simm19 & simm19_MASK_DT) << 5);
+    instr |= (simm19 << 5);
     instr |= (rt & 0x1F);
     return instr;
 }
 
 // Make the base of a single data transfer instruction
 static uint32_t sdt_base(int sf, int U, int L) {
-    uint32_t instr = SINGLE_DATA_TRANSFER;
+    uint32_t instr = DT_SINGLE_DATA_TRANSFER << 31;
     if (sf) instr |= (1u << 30);
     instr |= (1u << 29) | (1u << 28) | (1u << 27);
     if (U) instr |= U_MASK_DT;

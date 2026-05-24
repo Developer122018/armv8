@@ -23,6 +23,11 @@
 #define DT_LOAD_LITERAL 0b0
 #define DT_SINGLE_DATA_TRANSFER 0b1
 
+// Branch types (instruction bits 31 and 30)
+#define B_UNCONDITIONAL 0b00
+#define B_REGISTER 0b11
+#define B_CONDITIONAL 0b01
+
 enum op_group {
     DPI, // Data Processing (Immediate)
     DPR, // Data Processing (Register)

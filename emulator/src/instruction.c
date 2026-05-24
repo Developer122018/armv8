@@ -193,5 +193,71 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
 }
 
 void branch(struct machine* emulator, int32_t instruction) {
+    uint32_t instr = (uint32_t)instruction;
+    size_t type = mask(B_TYPE, instr);
+    if (type == B_UNCONDITIONAL) {
+        // Extract simm26 from instruction using mask
+        uint32_t simm26 = mask(B_simm26, instr);
 
+        // Calculate offset as sign-ext(simm26 * 4)
+        int64_t pc_offset = sign_ext(simm26 << 2, 28);
+
+        // Apply PC offset
+        emulator->registers[PC] += pc_offset;
+
+    } else if (type == B_REGISTER) {
+        // Extract xn (register containing address to jump to) using mask
+        uint32_t xn = mask(B_XN, instr);
+
+        // Ignore case when xn is zero register, encoded by 11111
+        if (xn != 0b11111) {
+            // Jump to address stored in xn
+            emulator->registers[PC] = emulator->registers[xn];
+        }
+
+    } else if (type == B_CONDITIONAL) {
+        // Extract condition code (cond) from instruction using mask
+        uint32_t cond = mask(B_COND, instr);
+
+        // Extract condition from cond
+        uint8_t condition = 0;
+        switch (cond) {
+            case 0b0000:
+                condition = (Z == 1); break;
+            case 0b0001:
+                condition = (Z == 0); break;
+            case 0b1010:
+                condition = (N == 1); break;
+            case 0b1011:
+                condition = (N != 1); break;
+            case 0b1100:
+                condition = (Z == 0 && N == V); break;
+            case 0b1101:
+                condition = !(Z == 0 && N == V); break;
+            case 0b1110:
+                condition = 1; break;
+            default:
+                printf("ERROR: Invalid condition in branch instruction");
+                terminate_machine(emulator);
+                exit(1);
+        }
+
+        // Apply PC offset if PSTATE satisfies the condition
+        if (condition) {
+            // Extract simm19 from instruction using mask
+            uint32_t simm19 = mask(B_simm19, instr);
+
+            // Calculate offset as sign-ext(simm19 * 4)
+            int64_t pc_offset = sign_ext(simm19 << 2, 21);
+
+            // Apply PC offset
+            emulator->registers[PC] += pc_offset;
+        }
+
+    } else {
+        // Bits 31 and 30 = 10, doesn't occur in any branch
+        printf("ERROR: Invalid branch type");
+        terminate_machine(emulator);
+        exit(1);
+    }
 }

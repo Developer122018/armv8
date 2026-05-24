@@ -7,7 +7,9 @@
 int main() {
     printf("Starting emulator test suite...\n");
 
-    // Add emulator tests here...
+    printf("\nStarting transfer data instruction test\n");
+    test_transfer_data();
+    printf("\nAll transfer data instruction test passed!\n");
 
     printf("\nAll emulator tests passed!\n");
 
@@ -25,10 +27,6 @@ int main() {
     // Add assembler tests here...
 
     printf("\nAll assembler tests passed!\n");
-
-    printf("\nStarting transfer data instruction test\n");
-    test_transfer_data();
-    printf("\nAll transfer data instruction test passed!\n");
 
     return 0;
 }

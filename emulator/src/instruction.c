@@ -129,8 +129,8 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
 
         // Make sure we are not accessing memory that doesnt exist
         if (target_address + bytes_to_transfer > MEM_SIZE) {
-            printf("ERROR: Trying to access out of bounds memory\n");
-            return;
+            terminate_machine(emulator);
+            exit(1);
         }
 
         if (is_load && rt != ZR)

@@ -172,14 +172,14 @@ uint64_t shift(struct machine* emulator,
     }
     switch(shift_op) {
         case 0b00: // lsl
-            shifted = is_32 ? (rm_value & BOTTOM_32) << shift_value: rm_value << shift_value;
+            shifted= is_32 ?(rm_value& BOTTOM_32) << shift_value : rm_value <<shift_value;
             break;
         case 0b01: // lsr
-            shifted = is_32 ?(rm_value & BOTTOM_32) >> shift_value: rm_value >> shift_value;
+            shifted = is_32 ?(rm_value& BOTTOM_32)>> shift_value: rm_value >> shift_value;
             break;
         case 0b10: { // asr
-            uint64_t msb_sign_bit = is_32 ? (rm_value & MSB_OF_REG_32) >> 31:(rm_value & MSB_OF_REG_64) >> 63,
-                    base = is_32 ? (rm_value & BOTTOM_32) : rm_value;
+            uint64_t msb_sign_bit = is_32? (rm_value& MSB_OF_REG_32) >> 31:(rm_value & MSB_OF_REG_64) >> 63,
+                    base = is_32 ? rm_value & BOTTOM_32 : rm_value;
             if (msb_sign_bit) {
                 uint64_t extension = ((1ULL << shift_value) - 1) <<(sf - shift_value); // generates mask of width needed consisitng of 1s
                 shifted = (base >> shift_value) | extension;

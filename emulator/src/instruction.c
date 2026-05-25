@@ -91,7 +91,6 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
 
 #define sized_imm_arithmetic(T, UT) \
     T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
-    UT unsigned_result; \
     \
     switch (opc) { \
     case 0b00: \
@@ -101,7 +100,7 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
         emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
         emulator->pstate[ZERO] = result == 0; \
         emulator->pstate[NEGATIVE] = result < 0; \
-        emulator->pstate[CARRY] = __builtin_uadd_overflow(operand, imm12, &unsigned_result); \
+        emulator->pstate[CARRY] = __builtin_add_overflow((UT) operand, (UT) imm12, &result); \
         break; \
     case 0b10: \
         result = operand - imm12; \
@@ -110,7 +109,7 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
         emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
         emulator->pstate[ZERO] = result == 0; \
         emulator->pstate[NEGATIVE] = result < 0; \
-        emulator->pstate[CARRY] = __builtin_usub_overflow(operand, imm12, &unsigned_result); \
+        emulator->pstate[CARRY] = __builtin_sub_overflow((UT) operand, (UT) imm12, &result); \
         break; \
     default: \
         printf("Internal masking error on DPI_SH!"); \
@@ -121,15 +120,15 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
     write_to_register(emulator, rd, result)
 
 void process_data_imm(struct machine* emulator, int32_t instruction) {
-    int32_t rd = mask(DPI_RD, instruction);
+    int32_t
+        rd = mask(DPI_RD, instruction),
+        sf = mask(DPI_SF, instruction);
 
     if (rd == ZR) {
         return;
     }
 
     switch (mask(DPI_OPI, instruction)) {
-        int32_t sf = mask(DPI_SF, instruction);
-
         case 0b010: {
             int32_t
                 imm12 = mask(DPI_IMM12, instruction),

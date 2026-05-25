@@ -49,6 +49,26 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
             msb = 31, lsb = 31; break;
         case DT_simm19:
             msb = 23; lsb = 5; break;
+        case DT_SF:
+            msb = 30; lsb = 30; break;
+        case DT_RT:
+            msb = 4; lsb = 0; break;
+        case DT_L:
+            msb = 22; lsb = 22; break;
+        case DT_U:
+            msb = 24; lsb = 24; break;
+        case DT_Bit21:
+            msb = 21; lsb = 21; break;
+        case DT_I:
+            msb = 11; lsb = 11; break;
+        case DT_simm9:
+            msb = 20; lsb = 12; break;
+        case DT_imm12:
+            msb = 21; lsb = 10; break;
+        case DT_XM:
+            msb = 20; lsb = 16; break;
+        case DT_XN:
+            msb = 9; lsb = 5; break;
             // Branch:
         case B_TYPE:
             msb = 31; lsb = 30; break;
@@ -87,8 +107,8 @@ void process_data_reg(struct machine* emulator, int32_t instruction) {
 void transfer_data(struct machine* emulator, int32_t instruction) {
     uint32_t instr = (uint32_t)instruction;  // add this
     size_t type = mask(DT_TYPE, instr);
-    size_t sf = (instr & SF_MASK_DT) ? 64 : 32;
-    size_t rt = (instr & RT_MASK_DT);
+    size_t sf = mask(DT_SF, instr)? 64 : 32;
+    size_t rt = mask(DT_RT, instr);
     if (type == DT_LOAD_LITERAL)
     {
         // Extract simm19 by shifting to the right then using mask
@@ -123,10 +143,10 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
     }
     else if (type == DT_SINGLE_DATA_TRANSFER)
     {
-        uint32_t xn = (instr >> 5) & RT_MASK_DT;
-        uint32_t is_unsigned = instr & U_MASK_DT;
-        uint32_t is_reg_offset = instr & BIT21_MASK;
-        uint32_t is_load = instr & L_MASK_DT; // 1 = Load, 0 = Store
+        uint32_t xn = mask(DT_XN, instr);
+        uint32_t is_unsigned = mask(DT_U, instr);
+        uint32_t is_reg_offset = mask(DT_Bit21, instr);
+        uint32_t is_load = mask(DT_L, instr); // 1 = Load, 0 = Store
 
         uint64_t target_address = 0;
         uint32_t bytes_to_transfer = (sf == 64) ? 8 : 4;
@@ -134,21 +154,21 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         if (is_unsigned)
         {
             // extract offset and add it to the target register
-            uint32_t imm12 = (instr & imm12_MASK_DT) >> 10;
+            uint32_t imm12 = mask(DT_imm12, instr);
             uint64_t uoffset = (sf == 64) ? ((uint64_t)imm12 * 8) : ((uint64_t)imm12 * 4);
             target_address = emulator->registers[xn] + uoffset;
         }
         else if (is_reg_offset)
         {
             // extract xm and add the values of xma nd rt
-            uint32_t xm = (instr>>16) & RT_MASK_DT;
+            uint32_t xm = mask(DT_XM, instr);
             target_address = emulator->registers[xn] + emulator->registers[xm];
         }
         else
         {
             // extract I and simm9, remember to sign extend simm9
             uint32_t I = (instr >> 11) & 1;
-            uint32_t imm9 = (instr & imm9_MASK_DT) >> 12;
+            uint32_t imm9 = mask(DT_simm9, instr) ;
             int64_t simm9 = sign_ext(imm9, 9);
 
             if (I)
@@ -180,20 +200,31 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
             exit(1);
         }
 
-        if (is_load && rt != ZR)
+        if (is_load)
         {
             // load operation, reads from memory and stores in rt
-            if (sf == 32)
+            if (rt != ZR)
             {
-                // set rt to 0 before copying in 32 bit mode
-                emulator->registers[rt] = 0;
+                if (sf == 32)
+                {
+                    // set rt to 0 for 32 bit mode
+                    emulator->registers[rt] = 0;
+                }
+                memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_transfer);
             }
-            memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_transfer);
         }
         else
         {
             // store operation, reads from rt and stores in memory
-            memcpy(&emulator->memory[target_address], &emulator->registers[rt], bytes_to_transfer);
+            if (rt == ZR)
+            {
+                uint64_t zero = 0;
+                memcpy(&emulator->memory[target_address], &zero, bytes_to_transfer);
+            }
+            else
+            {
+                memcpy(&emulator->memory[target_address], &emulator->registers[rt], bytes_to_transfer);
+            }
         }
     }
 }

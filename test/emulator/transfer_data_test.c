@@ -19,8 +19,8 @@ static uint32_t sdt_base(int sf, int U, int L) {
     uint32_t instr = DT_SINGLE_DATA_TRANSFER << 31;
     if (sf) instr |= (1u << 30);
     instr |= (1u << 29) | (1u << 28) | (1u << 27);
-    if (U) instr |= U_MASK_DT;
-    if (L) instr |= L_MASK_DT;
+    if (U) instr |= (0b1 << 24); // U MASK
+    if (L) instr |= (0b1 << 22); // L MASK
     return instr;
 }
 
@@ -36,7 +36,7 @@ static uint32_t mk_sdt_unsigned(int sf, int L, uint32_t imm12, int xn, int rt) {
 // Make a register offset sdt instruction
 static uint32_t mk_sdt_reg_offset(int sf, int L, int xm, int xn, int rt) {
     uint32_t instr = sdt_base(sf, 0, L);
-    instr |= BIT21_MASK;
+    instr |= (0b1 << 21); // BIT 21 MASK
     instr |= ((xm & 0x1F) << 16);
     instr |= (1u << 14) | (1u << 13);
     instr |= ((xn & 0x1F) << 5);
@@ -48,7 +48,7 @@ static uint32_t mk_sdt_reg_offset(int sf, int L, int xm, int xn, int rt) {
 static uint32_t mk_sdt_prepost(int sf, int L, int32_t simm9, int I, int xn, int rt) {
     uint32_t instr = sdt_base(sf, 0, L);
     instr |= (((uint32_t)(simm9 & 0x1FF)) << 12);
-    if (I) instr |= I_MASK_DT;
+    if (I) instr |= (0b1 << 11); // I MASK
     instr |= (1u << 10);
     instr |= ((xn & 0x1F) << 5);
     instr |= (rt & 0x1F);
@@ -143,6 +143,9 @@ void test_unsigned_offset_load_64(void) {
     transfer_data(&m, (int32_t)mk_sdt_unsigned(1, 1, 1, 1, 4));
 
     // Check if val loaded into register 4 using an unsigned offset in 64 bit mode
+    for (size_t i = 0; i < REGISTER_COUNT - 3; i++) {
+        printf("R%lu: 0x%ld\n", i, m.registers[i]);
+    }
     assert(m.registers[4] == (int64_t)val);
 
     terminate_machine(&m);

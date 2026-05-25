@@ -29,7 +29,7 @@ int main(int argc, char* argv[]) {
     //     // fputs(instruction, file_out);
     // }
 
-    terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here...
+    terminate_machine(&emulator, NULL); // Depending on how the output is required, we may need to pass file_out here...
 
     fclose(file_in);
     fclose(file_out);

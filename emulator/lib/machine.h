@@ -44,7 +44,7 @@ void reset_pstate(struct machine* emulator);
 // Stop the emulator, printing the registers and non-zero memory addresses
 // and freeing the 2 MB allocated memory. TODO the `printf`s may need to be
 // replaced with writing to file_out (see `main.c`).
-void terminate_machine(struct machine* emulator);
+void terminate_machine(struct machine* emulator, FILE* output_stream);
 
 // Reads a specified register's value. Note that since the zero register's
 // value can never be changed in `write_to_register` and it is initialised

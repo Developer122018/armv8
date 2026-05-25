@@ -19,6 +19,28 @@ int main(int argc, char* argv[]) {
 
     struct machine emulator = init_machine();
 
+    // load input file into emulator memory
+    size_t bytes_read = fread(emulator.memory, 1, MEM_SIZE, file_in);
+
+    // close input file now, we are done with it
+    fclose(file_in);
+
+    while (emulator.registers[PC] < (int64_t)bytes_read) {
+        int64_t current_pc = emulator.registers[PC];
+
+        // fetch the 32 bit instruction at PC
+        int32_t instruction;
+        memcpy(&instruction, &emulator.memory[current_pc], sizeof(int32_t));
+
+        // execute the instruction
+        execute(&emulator, instruction);
+
+        // If a branch executed, the PC value changed. If it didn't change, we step ahead 4 bytes.
+        if (emulator.registers[PC] == current_pc) {
+            increment_pc(&emulator);
+        }
+    }
+
     // Ignore this for now: this reads every instruction from the binary file, which we'll then
     // allocate on the heap and go through for the program (by the way this allocation may just
     // be copying the entire file to emulator memory since the first instruction goes at address
@@ -29,9 +51,8 @@ int main(int argc, char* argv[]) {
     //     // fputs(instruction, file_out);
     // }
 
-    terminate_machine(&emulator, NULL); // Depending on how the output is required, we may need to pass file_out here...
+    terminate_machine(&emulator, file_out); // Depending on how the output is required, we may need to pass file_out here...
 
-    fclose(file_in);
     fclose(file_out);
 
     return 0;

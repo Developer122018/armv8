@@ -31,14 +31,14 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
     }
 
     // Print the registers
-    fprintf(output_stream, "Registers :\n");
+    fprintf(output_stream, "\nRegisters :\n");
     for (size_t i = 0; i < REGISTER_COUNT - 3; i++) {
         // Pads the 64-bit int to 16 hex digits with leading zeros
         fprintf(output_stream, "X%02lu = %016lx\n", i, emulator->registers[i]);
     }
 
     // Print PC
-    fprintf(output_stream, "PC = %016ld\n", emulator->registers[PC]);
+    fprintf(output_stream, "PC = %016lx\n", emulator->registers[PC]);
 
     // Print PSTATE
     fprintf(
@@ -52,10 +52,12 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
 
     // Print non zero memory
     fprintf(output_stream, "Non -zero memory:\n");
-    for (size_t i = 0; i < MEM_SIZE; i++) {
-        if (emulator->memory[i] != 0) {
-            // Pads address to 8 hex digits and word value to 8 hex digits
-            fprintf(output_stream, "0x%08lu: 0x%08x\n", i, emulator->memory[i]);
+    for (size_t i = 0; i < MEM_SIZE; i += 4) {
+        uint32_t instruction_word;
+        memcpy(&instruction_word, &emulator->memory[i], sizeof(uint32_t));
+
+        if (instruction_word != 0) {
+            fprintf(output_stream, "0 x%08lu : 0 x%08x\n", i, instruction_word);
         }
     }
 

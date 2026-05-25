@@ -32,6 +32,13 @@ int main(int argc, char* argv[]) {
         int32_t instruction;
         memcpy(&instruction, &emulator.memory[current_pc], sizeof(int32_t));
 
+        // Check for the HALT instruction before executing
+        if (instruction == TERMINATE) {
+            // Increment PC to account for fetching this instruction,
+            increment_pc(&emulator);
+            break;
+        }
+
         // execute the instruction
         execute(&emulator, instruction);
 
@@ -52,8 +59,6 @@ int main(int argc, char* argv[]) {
     // }
 
     terminate_machine(&emulator, file_out); // Depending on how the output is required, we may need to pass file_out here...
-
-    fclose(file_out);
 
     return 0;
 }

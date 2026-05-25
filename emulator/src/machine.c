@@ -32,7 +32,7 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
 
     // Print the registers
     fprintf(output_stream, "\nRegisters :\n");
-    for (size_t i = 0; i < REGISTER_COUNT - 3; i++) {
+    for (size_t i = 0; i < REGISTER_COUNT - 2; i++) {
         // Pads the 64-bit int to 16 hex digits with leading zeros
         fprintf(output_stream, "X%02lu = %016lx\n", i, emulator->registers[i]);
     }
@@ -51,13 +51,13 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
     );
 
     // Print non zero memory
-    fprintf(output_stream, "Non -zero memory:\n");
+    fprintf(output_stream, "Non-zero memory:\n");
     for (size_t i = 0; i < MEM_SIZE; i += 4) {
         uint32_t instruction_word;
         memcpy(&instruction_word, &emulator->memory[i], sizeof(uint32_t));
 
         if (instruction_word != 0) {
-            fprintf(output_stream, "0 x%08lu : 0 x%08x\n", i, instruction_word);
+            fprintf(output_stream, "0x%08lx : 0x%08x\n", i, instruction_word);
         }
     }
 
@@ -66,6 +66,7 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
     emulator->memory = NULL;
     memset(emulator->registers, 0, sizeof(int64_t) * REGISTER_COUNT);
     reset_pstate(emulator);
+    fclose(output_stream);
 }
 
 int64_t read_from_register(struct machine* emulator, size_t index) {

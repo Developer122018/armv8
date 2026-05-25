@@ -163,7 +163,7 @@ void register_mul(struct machine* emulator,
     emulator->registers[rd] = x? emulator->registers[ra] + multiplication : emulator->registers[ra] - multiplication;
 }
 
-uint64_t shift(const struct machine* emulator,
+uint64_t shift(struct machine* emulator,
                const int32_t opr, const uint32_t shift_value,
                const uint32_t sf, const uint32_t rm) {
 
@@ -178,11 +178,13 @@ uint64_t shift(const struct machine* emulator,
 
     if ((is_32 && shift_value>=32) || (!is_32 && shift_value>=64)) {
         printf("Invalid shift size %d for instruction size of %d \n" ,shift_value,sf );
+        terminate_machine(emulator);
         exit(1);
     }
     //instructions of form 1xx1 are not valid
     if (lsb == 1 && msb == 1) {
         printf("Opr of form 1xx1 are not valid\n");
+        terminate_machine(emulator);
         exit(1);
     }
     switch(shift_op) {
@@ -208,11 +210,13 @@ uint64_t shift(const struct machine* emulator,
             }
             else {
                 printf("You cannot do a ROR for an arithmetic instruction\n");
+                terminate_machine(emulator);
                 exit(1);
             }
             break;
         default:
             printf("Inavlid action taken for shifting in Data Processing (Register)\n");
+            terminate_machine(emulator);
             exit(1);
     }
     // if msb is 1, it is arithmetic and no further things are to be done
@@ -250,6 +254,7 @@ void register_bit_logic(struct machine* emulator, const uint32_t rm, const uint3
         }
         default:
             printf("Invalid option for opc in instruction\n");
+            terminate_machine(emulator);
             exit(1);
     }
 }

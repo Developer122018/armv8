@@ -200,20 +200,31 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
             exit(1);
         }
 
-        if (is_load && rt != ZR)
+        if (is_load)
         {
             // load operation, reads from memory and stores in rt
-            if (sf == 32)
+            if (rt != ZR)
             {
-                // set rt to 0 before copying in 32 bit mode
-                emulator->registers[rt] = 0;
+                if (sf == 32)
+                {
+                    // set rt to 0 for 32 bit mode
+                    emulator->registers[rt] = 0;
+                }
+                memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_transfer);
             }
-            memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_transfer);
         }
         else
         {
             // store operation, reads from rt and stores in memory
-            memcpy(&emulator->memory[target_address], &emulator->registers[rt], bytes_to_transfer);
+            if (rt == ZR)
+            {
+                uint64_t zero = 0;
+                memcpy(&emulator->memory[target_address], &zero, bytes_to_transfer);
+            }
+            else
+            {
+                memcpy(&emulator->memory[target_address], &emulator->registers[rt], bytes_to_transfer);
+            }
         }
     }
 }

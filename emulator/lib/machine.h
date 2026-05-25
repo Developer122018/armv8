@@ -31,7 +31,7 @@ typedef enum flag_set flags[4];
 struct machine {
     int64_t registers[REGISTER_COUNT];
     flags pstate;
-    char* memory;
+    uint8_t* memory;
 };
 
 // Create a machine with allocated memory and zeroed registers.

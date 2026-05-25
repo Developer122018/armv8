@@ -44,12 +44,31 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
     uint8_t msb = 0;
     uint8_t lsb = 0;
     switch (mask_type) {
+        // Data processing immediate:
+        case DPI_RD:
+            msb = 4, lsb = 0; break;
+        case DPI_SF:
+            msb = 31, lsb = 31; break;
+        case DPI_OPC:
+            msb = 30, lsb = 29; break;
+        case DPI_OPI:
+            msb = 25, lsb = 23; break;
+        case DPI_SH:
+            msb = 22, lsb = 22; break;
+        case DPI_IMM12:
+            msb = 21, lsb = 10; break;
+        case DPI_RN:
+            msb = 9, lsb = 5; break;
+        case DPI_HW:
+            msb = 22, lsb = 21; break;
+        case DPI_IMM16:
+            msb = 20, lsb = 5; break;
         // Data transfer:
         case DT_TYPE:
             msb = 31, lsb = 31; break;
         case DT_simm19:
             msb = 23; lsb = 5; break;
-            // Branch:
+        // Branch:
         case B_TYPE:
             msb = 31; lsb = 30; break;
         case B_simm26:
@@ -64,20 +83,108 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
 
     uint8_t mask_width = msb - lsb + 1;
     // Generate mask with mask_width by setting bit above to 1, then subtracting 1
-    uint32_t mask = (uint32_t)((1ull << (mask_width)) - 1);
+    uint32_t mask = (uint32_t) ((1ull << (mask_width)) - 1);
 
     // Shift right and mask
     return (instruction >> lsb) & mask;
 }
 
-void process_data_imm(struct machine* emulator, int32_t instruction) {
-    // size_t
-    //     rd = instruction & RD_MASK,
-    //     sf = (instruction & SF_MASK_DP) ? 64 : 32, // I don't know if this bit is useful, but we'll see.
-    //     opc = instruction & OPC_MASK,
-    //     opi = instruction & OPI_MASK;
+#define sized_imm_arithmetic(T, UT) \
+    T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
+    UT unsigned_result; \
+    \
+    switch (opc) { \
+    case 0b00: \
+        result = operand + imm12; \
+        break; \
+    case 0b01: \
+        emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
+        emulator->pstate[ZERO] = result == 0; \
+        emulator->pstate[NEGATIVE] = result < 0; \
+        emulator->pstate[CARRY] = __builtin_uadd_overflow(operand, imm12, &unsigned_result); \
+        break; \
+    case 0b10: \
+        result = operand - imm12; \
+        break; \
+    case 0b11: \
+        emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
+        emulator->pstate[ZERO] = result == 0; \
+        emulator->pstate[NEGATIVE] = result < 0; \
+        emulator->pstate[CARRY] = __builtin_usub_overflow(operand, imm12, &unsigned_result); \
+        break; \
+    default: \
+        printf("Internal masking error on DPI_SH!"); \
+        terminate_machine(emulator); \
+        exit(1); \
+    } \
+    \
+    write_to_register(emulator, rd, result)
 
-    // if (rd == 0b11111 && !arithmetic_with_cond_flags) rd = ZR;
+void process_data_imm(struct machine* emulator, int32_t instruction) {
+    int32_t rd = mask(DPI_RD, instruction);
+
+    if (rd == ZR) {
+        return;
+    }
+
+    switch (mask(DPI_OPI, instruction)) {
+        int32_t sf = mask(DPI_SF, instruction);
+
+        case 0b010: {
+            int32_t
+                imm12 = mask(DPI_IMM12, instruction),
+                sh = mask(DPI_SH, instruction),
+                opc = mask(DPI_OPC, instruction);
+
+            if (sh) {
+                imm12 <<= 12;
+            }
+
+            if (sf) {
+                sized_imm_arithmetic(int64_t, uint64_t);
+            } else {
+                sized_imm_arithmetic(int32_t, uint32_t);
+            }
+            break;
+        }
+        case 0b101: {
+            int64_t hw = mask(DPI_HW, instruction);
+
+            if (hw >= 2 && !sf) {
+                printf("Require hw <= 2 in 32 bit wide move!");
+                terminate_machine(emulator);
+                exit(1);
+            }
+
+            int64_t shifted = mask(DPI_IMM16, instruction) << (hw * 16);
+
+            switch (mask(DPI_OPC, instruction)) {
+                case 0b00:
+                    write_to_register(emulator, rd, ~shifted);
+                    break;
+                case 0b10:
+                    write_to_register(emulator, rd, shifted);
+                    break;
+                case 0b11: {
+                    int64_t keep = read_from_register(emulator, rd) & ~(0xFFFF << (hw * 16));
+                    if (!sf) {
+                        keep &= 0xFFFFFFFF; // Set top bits half to 0.
+                    }
+                    write_to_register(emulator, rd, keep | shifted);
+                    break;
+                }
+                default:
+                    printf("Invalid DPI_OPC in wide move!");
+                    terminate_machine(emulator);
+                    exit(1);
+            }
+            break;
+        }
+        default:
+            printf("Invalid OPI detected!");
+            terminate_machine(emulator);
+            exit(1);
+    }
 }
 
 void process_data_reg(struct machine* emulator, int32_t instruction) {

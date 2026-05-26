@@ -71,7 +71,7 @@ void test_load_literal_64bit(void) {
     // Check if val correctly loaded into regsiter 2 in 64 bit mode
     assert(m.registers[2] == (int64_t)val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
 
     printf("Passed load literal 64-bit test.\n");
 }
@@ -90,7 +90,7 @@ void test_load_literal_32bit(void) {
     assert((m.registers[3] >> 32) == 0);
     assert((m.registers[3] & 0xFFFFFFFF) == val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed load literal 32-bit test.\n");
 }
 
@@ -108,7 +108,7 @@ void test_load_literal_negative_offset(void) {
     // Check if val correctly loaded into register 5 even when offset is negative
     assert(m.registers[5] == (int64_t)val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed load literal negative offset test.\n");
 }
 
@@ -126,7 +126,7 @@ void test_load_literal_zr_ignored(void) {
     // Check that ZR has not changed value due to load
     assert(m.registers[ZR] == zr_before);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed load literal ZR destination ignored test.\n");
 }
 
@@ -145,7 +145,7 @@ void test_unsigned_offset_load_64(void) {
     // Check if val loaded into register 4 using an unsigned offset in 64 bit mode
     assert(m.registers[4] == (int64_t)val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed unsigned offset load 64-bit test.\n");
 }
 
@@ -165,7 +165,7 @@ void test_unsigned_offset_load_32(void) {
     assert((m.registers[5] >> 32) == 0);
     assert((m.registers[5] & 0xFFFFFFFF) == val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed unsigned offset load 32-bit test.\n");
 }
 
@@ -186,7 +186,7 @@ void test_unsigned_offset_store_64(void) {
     // Check that the contents of register 6 were loaded into memory address 0x418
     assert(read_back == val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed unsigned offset store 64-bit test.\n");
 }
 
@@ -207,7 +207,7 @@ void test_unsigned_offset_store_32(void) {
     // Check only the lower 32 bits of register 7 are stored in memory address 0x500
     assert(read_back == 0xCAFEBABE);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed unsigned offset store 32-bit test.\n");
 }
 
@@ -226,7 +226,7 @@ void test_register_offset_load(void) {
     // Check that regsiter 8 loaded the value from the memory address 0x620
     assert(m.registers[8] == (int64_t)val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed register offset load test.\n");
 }
 
@@ -248,7 +248,7 @@ void test_register_offset_store(void)
     // Check that the value in register 9 was stored into memory address 0x710
     assert(read_back == val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed register offset store test.\n");
 }
 
@@ -268,7 +268,7 @@ void test_pre_indexed_load(void) {
     assert(m.registers[10] == (int64_t)val);
     assert(m.registers[1]  == 0x808);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed pre-indexed load test.\n");
 }
 
@@ -291,7 +291,7 @@ void test_pre_indexed_store(void) {
     assert(read_back == val);
     assert(m.registers[2] == 0x910);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed pre-indexed store test.\n");
 }
 
@@ -311,7 +311,7 @@ void test_pre_indexed_negative_simm9(void) {
     assert(m.registers[12] == (int64_t)val);
     assert(m.registers[3]  == 0x9F8);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed pre-indexed negative simm9 test.\n");
 }
 
@@ -332,7 +332,7 @@ void test_post_indexed_load(void) {
     assert(m.registers[13] == (int64_t)val);
     assert(m.registers[4]  == 0xB10);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed post-indexed load test.\n");
 }
 
@@ -355,7 +355,7 @@ void test_post_indexed_store(void) {
     assert(read_back == val);
     assert(m.registers[5] == 0xC08);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed post-indexed store test.\n");
 }
 
@@ -375,7 +375,7 @@ void test_post_indexed_negative_simm9(void) {
     assert(m.registers[15] == (int64_t)val);
     assert(m.registers[6]  == 0xCF0);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed post-indexed negative simm9 test.\n");
 }
 
@@ -393,7 +393,7 @@ void test_store_does_not_modify_rt(void) {
     // Checks that a store using register 16 doesnt change its value
     assert(m.registers[16] == (int64_t)val);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed store does not modify rt test.\n");
 }
 
@@ -412,7 +412,7 @@ void test_32bit_load_zero_extends(void) {
     assert((m.registers[17] >> 32) == 0);
     assert((m.registers[17] & 0xFFFFFFFF) == small);
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed 32-bit load zero extends upper bits test.\n");
 }
 
@@ -433,7 +433,7 @@ void test_load_preserves_other_registers(void) {
         assert(m.registers[i] == 0x1234567812345678);
     }
 
-    terminate_machine(&m, NULL);
+    terminate_machine(&m, stdout);
     printf("Passed load preserves other registers test.\n");
 }
 

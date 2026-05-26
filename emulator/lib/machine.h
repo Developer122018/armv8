@@ -32,11 +32,12 @@ struct machine {
     int64_t registers[REGISTER_COUNT];
     flags pstate;
     uint8_t* memory;
+    FILE* file_out;
 };
 
 // Create a machine with allocated memory and zeroed registers.
 // Don't forget to terminate it later!
-struct machine init_machine();
+struct machine init_machine(FILE* file_out);
 
 // Sets the `pstate` register to default values.
 void reset_pstate(struct machine* emulator);

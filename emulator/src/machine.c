@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct machine init_machine() {
+struct machine init_machine(FILE* file_out) {
     struct machine emulator;
 
     emulator.memory = calloc(MEM_SIZE, 1);
@@ -50,6 +50,7 @@ void terminate_machine(struct machine* emulator) {
     free(emulator->memory);
     emulator->memory = NULL;
     memset(emulator->registers, 0, sizeof(int64_t) * REGISTER_COUNT);
+    fclose(emulator->file_out);
     reset_pstate(emulator);
 }
 

@@ -18,9 +18,6 @@ void register_mul(struct machine* emulator,
                              uint32_t rd,
                              uint32_t rn,
                              uint32_t rm);
-uint64_t shift(const struct machine* emulator,
-                int32_t opr,  uint32_t shift_value,
-                uint32_t sf,  uint32_t rm);
 void register_bit_logic(struct machine* emulator,  uint32_t rm,  uint32_t rn,  uint32_t rd,
                          uint32_t opc,  int32_t opr,  uint32_t operand,  uint32_t sf);
 void register_arithmetic(struct machine* emulator,  uint32_t rm,  uint32_t rn,  uint32_t rd,

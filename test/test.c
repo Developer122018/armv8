@@ -3,6 +3,7 @@
 #include "./assembler/parser_test.c"
 #include "./emulator/instruction_helper_test.c"
 #include "./emulator/transfer_data_test.c"
+#include "./emulator/branch_test.c"
 #include <stdio.h>
 
 int main() {
@@ -10,6 +11,7 @@ int main() {
 
     test_instruction_helpers();
     test_transfer_data();
+    test_branch();
 
     printf("\nAll emulator tests passed!\n");
 

@@ -246,8 +246,8 @@ void branch(struct machine* emulator, int32_t instruction) {
         // Extract xn (register containing address to jump to) using mask
         uint32_t xn = mask(B_XN, instr);
 
-        // Ignore case when xn is zero register, encoded by 11111
-        if (xn != 0b11111) {
+        // Ignore case when xn is zero register
+        if (xn != ZR) {
             // Jump to address stored in xn
             emulator->registers[PC] = emulator->registers[xn];
         }

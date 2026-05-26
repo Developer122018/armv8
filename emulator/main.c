@@ -49,9 +49,6 @@ int main(int argc, char* argv[]) {
     }
 
     terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here..
-    // write output
-
-    fclose(file_out);
 
     return 0;
 }

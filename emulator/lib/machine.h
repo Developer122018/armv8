@@ -37,7 +37,7 @@ struct machine {
 
 // Create a machine with allocated memory and zeroed registers.
 // Don't forget to terminate it later!
-struct machine init_machine(FILE* file_out);
+struct machine init_machine();
 
 // Sets the `pstate` register to default values.
 void reset_pstate(struct machine* emulator);

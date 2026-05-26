@@ -60,7 +60,7 @@ static uint32_t mk_sdt_prepost(int sf, int L, int32_t simm9, int I, int xn, int 
 void test_load_literal_64bit(void) {
     printf("\nStarting load literal 64-bit test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
 
     uint64_t val = 0xDEADBEEFCAFEBABE;
     memcpy(&m.memory[0x100], &val, 8);
@@ -79,7 +79,7 @@ void test_load_literal_64bit(void) {
 void test_load_literal_32bit(void) {
     printf("\nStarting load literal 32-bit test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint32_t val = 0xCAFEBABE;
     memcpy(&m.memory[0x100], &val, 4);
     m.registers[PC] = 0x00;
@@ -97,7 +97,7 @@ void test_load_literal_32bit(void) {
 void test_load_literal_negative_offset(void) {
     printf("\nStarting load literal negative offset test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x123456789ABCDEF0;
     /// PC=0x200, simm19=-4 => target = 0x200 + (-4 * 4) = 0x1F0
     memcpy(&m.memory[0x1F0], &val, 8);
@@ -115,7 +115,7 @@ void test_load_literal_negative_offset(void) {
 void test_load_literal_zr_ignored(void) {
     printf("\nStarting load literal ZR destination ignored test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0xFFFFFFFFFFFFFFFF;
     memcpy(&m.memory[0x100], &val, 8);
     m.registers[PC] = 0x00;
@@ -135,7 +135,7 @@ void test_load_literal_zr_ignored(void) {
 void test_unsigned_offset_load_64(void) {
     printf("\nStarting unsigned offset load 64-bit test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0xAABBCCDDEEFF0011;
     memcpy(&m.memory[0x208], &val, 8);
     m.registers[1] = 0x200;
@@ -155,7 +155,7 @@ void test_unsigned_offset_load_64(void) {
 void test_unsigned_offset_load_32(void) {
     printf("\nStarting unsigned offset load 32-bit test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint32_t val = 0x11223344;
     /* base=0x300, imm12=2 => uoffset=2*4=8 => addr=0x308 */
     memcpy(&m.memory[0x308], &val, 4);
@@ -175,7 +175,7 @@ void test_unsigned_offset_load_32(void) {
 void test_unsigned_offset_store_64(void) {
     printf("\nStarting unsigned offset store 64-bit test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x0102030405060708;
     m.registers[6] = (int64_t)val;
     m.registers[3] = 0x400;
@@ -196,7 +196,7 @@ void test_unsigned_offset_store_64(void) {
 void test_unsigned_offset_store_32(void) {
     printf("\nStarting unsigned offset store 32-bit test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
 
     m.registers[7] = (int64_t)0xDEADBEEFCAFEBABE;
     m.registers[4] = 0x500;
@@ -218,7 +218,7 @@ void test_unsigned_offset_store_32(void) {
 void test_register_offset_load(void) {
     printf("\nStarting register offset load test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0xFEDCBA9876543210;
     m.registers[1] = 0x600;  // xn
     m.registers[2] = 0x20;   // xm => addr = 0x620
@@ -237,7 +237,7 @@ void test_register_offset_store(void)
 {
     printf("\nStarting register offset store test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x1122334455667788;
     m.registers[9] = (int64_t)val;
     m.registers[1] = 0x700;  // xn
@@ -259,7 +259,7 @@ void test_register_offset_store(void)
 void test_pre_indexed_load(void) {
     printf("\nStarting pre-indexed load test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0xABCDEF0123456789;
     m.registers[1] = 0x800;
     // simm9=8 => addr = 0x808
@@ -278,7 +278,7 @@ void test_pre_indexed_load(void) {
 void test_pre_indexed_store(void) {
     printf("\nStarting pre-indexed store test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x5555555555555555;
     m.registers[11] = (int64_t)val;
     m.registers[2]  = 0x900;
@@ -301,7 +301,7 @@ void test_pre_indexed_store(void) {
 void test_pre_indexed_negative_simm9(void) {
     printf("\nStarting pre-indexed negative simm9 test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x9999999999999999;
     m.registers[3] = 0xA00;
     // simm9=-8 => addr = 0x9F8
@@ -322,7 +322,7 @@ void test_pre_indexed_negative_simm9(void) {
 void test_post_indexed_load(void) {
     printf("\nStarting post-indexed load test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x1234567890ABCDEF;
     m.registers[4] = 0xB00;
     // addr = 0xB00
@@ -342,7 +342,7 @@ void test_post_indexed_load(void) {
 void test_post_indexed_store(void) {
     printf("\nStarting post-indexed store test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0xAAAAAAAAAAAAAAAA;
     m.registers[14] = (int64_t)val;
     m.registers[5]  = 0xC00;
@@ -365,7 +365,7 @@ void test_post_indexed_store(void) {
 void test_post_indexed_negative_simm9(void) {
     printf("\nStarting post-indexed negative simm9 test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0xBBBBBBBBBBBBBBBB;
     m.registers[6] = 0xD00;
     // addr = 0xD00
@@ -386,7 +386,7 @@ void test_post_indexed_negative_simm9(void) {
 void test_store_does_not_modify_rt(void) {
     printf("\nStarting store does not modify rt test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     uint64_t val = 0x1111111111111111;
     m.registers[16] = (int64_t)val;
     m.registers[7]  = 0xE00;
@@ -403,7 +403,7 @@ void test_store_does_not_modify_rt(void) {
 void test_32bit_load_zero_extends(void) {
     printf("\nStarting 32-bit load zero extends upper bits test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     m.registers[17] = (int64_t)0xFFFFFFFFFFFFFFFF;  /* pre-dirty */
     uint32_t small  = 0x12345678U;
     m.registers[8]  = 0xF00;
@@ -422,7 +422,7 @@ void test_32bit_load_zero_extends(void) {
 void test_load_preserves_other_registers(void) {
     printf("\nStarting load preserves other registers test...\n");
 
-    struct machine m = init_machine(stdout);
+    struct machine m = init_machine();
     for (int i = 0; i < REGISTER_COUNT; i++) m.registers[i] = 0x1234567812345678;
     m.registers[PC] = 0x00;
     uint64_t val = 0xDEADBEEFDEADBEEF;

@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct machine init_machine(FILE* file_out) {
+struct machine init_machine() {
     struct machine emulator;
 
     emulator.memory = calloc(MEM_SIZE, 1);

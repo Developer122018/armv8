@@ -10,15 +10,7 @@
 int main(int argc, char* argv[]) {
     assert((argc == 2 || argc == 3) && "Wrong number of arguments. Use: './emulate <file_in> [<file_out>]'\n");
 
-
-    FILE* file_out;
-    if (argc > 2) {
-        file_out = fopen(argv[2], "w");
-    } else {
-        file_out = stdout;
-    }
-
-    struct machine emulator = init_machine(file_out);
+    struct machine emulator = init_machine();
 
     FILE* file_in = fopen(argv[1], "rb");
     if (file_in == NULL) {
@@ -46,6 +38,13 @@ int main(int argc, char* argv[]) {
             increment_pc(&emulator);
             execute(&emulator, instruction);
         }
+    }
+
+    FILE* file_out;
+    if (argc > 2) {
+        file_out = fopen(argv[2], "w");
+    } else {
+        file_out = stdout;
     }
 
     terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here..

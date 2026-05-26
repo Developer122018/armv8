@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <cstdio>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +48,8 @@ int main(int argc, char* argv[]) {
         file_out = stdout;
     }
 
-    terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here..
+    terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here.
+    fclose(stdout);
 
     return 0;
 }

@@ -342,8 +342,8 @@ void branch(struct machine* emulator, int32_t instruction) {
         // Extract simm26 from instruction using mask
         uint32_t simm26 = mask(B_simm26, instr);
 
-        // Calculate offset as sign-ext(simm26 * 4)
-        int64_t pc_offset = sign_ext(simm26 << 2, 28);
+        // Calculate offset as sign-ext(simm26) * 4
+        int64_t pc_offset = sign_ext(simm26, 26) * 4;
 
         // Apply PC offset
         emulator->registers[PC] += pc_offset;
@@ -352,8 +352,8 @@ void branch(struct machine* emulator, int32_t instruction) {
         // Extract xn (register containing address to jump to) using mask
         uint32_t xn = mask(B_XN, instr);
 
-        // Ignore case when xn is zero register, encoded by 11111
-        if (xn != 0b11111) {
+        // Ignore case when xn is zero register
+        if (xn != ZR) {
             // Jump to address stored in xn
             emulator->registers[PC] = emulator->registers[xn];
         }
@@ -397,8 +397,8 @@ void branch(struct machine* emulator, int32_t instruction) {
             // Extract simm19 from instruction using mask
             uint32_t simm19 = mask(B_simm19, instr);
 
-            // Calculate offset as sign-ext(simm19 * 4)
-            int64_t pc_offset = sign_ext(simm19 << 2, 21);
+            // Calculate offset as sign-ext(simm19) * 4
+            int64_t pc_offset = sign_ext(simm19, 19) * 4;
 
             // Apply PC offset
             emulator->registers[PC] += pc_offset;

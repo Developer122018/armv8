@@ -3,12 +3,8 @@
 #include "machine.h"
 #include <stdint.h>
 
-// Exception/system instructions ignored.
+// Remove the one below of Girisha pushes her code.
 #define OP_GROUP_MASK 0b0001111
-#define RD_MASK 0b11111
-#define SF_MASK_DP (1 << 31)
-#define OPC_MASK (0b111 << 28)
-#define OPI_MASK (0b111 << 23)
 
 // Data transfer types (instruction bit 31)
 #define DT_LOAD_LITERAL 0b0
@@ -31,6 +27,17 @@ enum op_group {
 enum op_group get_group(int32_t instruction);
 
 enum mask {
+    // Data processing immediate:
+    DPI_RD,
+    DPI_SF,
+    DPI_OPC,
+    DPI_OPI,
+    DPI_SH,
+    DPI_IMM12,
+    DPI_RN,
+    DPI_HW,
+    DPI_IMM16,
+
     // Data transfer:
     DT_TYPE,
     DT_simm19,

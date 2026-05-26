@@ -1,5 +1,7 @@
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "./lib/machine.h"
 
@@ -8,8 +10,36 @@
 int main(int argc, char* argv[]) {
     assert((argc == 2 || argc == 3) && "Wrong number of arguments. Use: './emulate <file_in> [<file_out>]'\n");
 
+    struct machine emulator = init_machine();
+
     FILE* file_in = fopen(argv[1], "rb");
-    assert(file_in != NULL && "Input file does not exist.\n");
+    if (file_in == NULL) {
+        printf("Input file does not exist.\n");
+        terminate_machine(&emulator);
+        exit(1);
+    }
+    fread(emulator.memory, 1, MEM_SIZE, file_in); // Reads up to MEM_SIZE instruction bytes.
+    fclose(file_in);
+
+    while (1) {
+        int64_t address = emulator.registers[PC];
+        if (address == TERMINATE) {
+            break;
+        } else if (address > MEM_SIZE) {
+            printf("Attempted to execute instruction out of memory bounds.\n");
+            terminate_machine(&emulator);
+            exit(1);
+        } else {
+            uint32_t instruction =
+                (uint32_t) emulator.memory[emulator.registers[PC]]
+                | ((uint32_t) emulator.memory[emulator.registers[PC] + 1] << 8)
+                | ((uint32_t) emulator.memory[emulator.registers[PC] + 2] << 16)
+                | ((uint32_t) emulator.memory[emulator.registers[PC] + 3] << 24);
+            increment_pc(&emulator);
+            execute(&emulator, instruction);
+        }
+    }
+
     FILE* file_out;
     if (argc > 2) {
         file_out = fopen(argv[2], "w");
@@ -17,21 +47,9 @@ int main(int argc, char* argv[]) {
         file_out = stdout;
     }
 
-    struct machine emulator = init_machine();
+    terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here..
+    // write output
 
-    // Ignore this for now: this reads every instruction from the binary file, which we'll then
-    // allocate on the heap and go through for the program (by the way this allocation may just
-    // be copying the entire file to emulator memory since the first instruction goes at address
-    // 0, in which case we don't even need to read from the file in 4 byte chunks).
-    //
-    // char instruction[INSTRUCTION_SIZE];
-    // while (fread(instruction, 1, INSTRUCTION_SIZE, file_in)) {
-    //     // fputs(instruction, file_out);
-    // }
-
-    terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here...
-
-    fclose(file_in);
     fclose(file_out);
 
     return 0;

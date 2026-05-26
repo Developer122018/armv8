@@ -23,30 +23,41 @@ void reset_pstate(struct machine* emulator) {
     emulator->pstate[OVERFLOW] = UNSET;
 }
 
-void terminate_machine(struct machine* emulator) {
+void terminate_machine(struct machine* emulator, FILE* output_stream) {
     assert(emulator->memory != NULL && "Double free of machine!");
 
-    printf("GENERAL PURPOSE REGISTERS:\n");
-    for (size_t i = 0; i < REGISTER_COUNT - 3; i++) {
-        printf("R%lu: 0x%ld\n", i, emulator->registers[i]);
+    // Print the registers
+    fprintf(output_stream, "\nRegisters :\n");
+    for (size_t i = 0; i < REGISTER_COUNT - 2; i++) {
+        // Pads the 64-bit int to 16 hex digits with leading zeros
+        fprintf(output_stream, "X%02lu = %016lx\n", i, emulator->registers[i]);
     }
-    printf("\nSPECIAL REGISTERS:\n");
-    printf("ZR: 0x%ld\n", emulator->registers[ZR]);
-    printf("PC: 0x%ld\n", emulator->registers[PC]);
-    printf(
-        "PSTATE: zero %d, negative %d, carry %d, overflow %d\n",
-        emulator->pstate[ZERO],
-        emulator->pstate[NEGATIVE],
-        emulator->pstate[CARRY],
-        emulator->pstate[OVERFLOW]
+
+    // Print PC
+    fprintf(output_stream, "PC = %016lx\n", emulator->registers[PC]);
+
+    // Print PSTATE
+    fprintf(
+        output_stream,
+        "PSTATE : %c%c%c%c\n",
+        emulator->pstate[NEGATIVE] ? 'N' : '-',
+        emulator->pstate[ZERO]     ? 'Z' : '-',
+        emulator->pstate[CARRY]    ? 'C' : '-',
+        emulator->pstate[OVERFLOW] ? 'V' : '-'
     );
-    printf("\nNON-ZERO MEMORY LOCATIONS:\n");
-    for (size_t i = 0; i < MEM_SIZE; i++) {
-        if (emulator->memory[i] != 0) {
-            printf("Byte %lu: %#04x\n", i, emulator->memory[i]);
+
+    // Print non zero memory
+    fprintf(output_stream, "Non-zero memory:\n");
+    for (size_t i = 0; i < MEM_SIZE; i += 4) {
+        uint32_t instruction_word;
+        memcpy(&instruction_word, &emulator->memory[i], sizeof(uint32_t));
+
+        if (instruction_word != 0) {
+            fprintf(output_stream, "0x%08lx : 0x%08x\n", i, instruction_word);
         }
     }
 
+    // Free the memory
     free(emulator->memory);
     emulator->memory = NULL;
     memset(emulator->registers, 0, sizeof(int64_t) * REGISTER_COUNT);
@@ -56,7 +67,7 @@ void terminate_machine(struct machine* emulator) {
 
 int64_t read_from_register(struct machine* emulator, size_t index) {
     if (index >= REGISTER_COUNT) {
-        terminate_machine(emulator);
+        terminate_machine(emulator, NULL);
         printf("Register index must be between 0 and 32!");
         exit(1);
     }
@@ -66,7 +77,7 @@ int64_t read_from_register(struct machine* emulator, size_t index) {
 
 void write_to_register(struct machine* emulator, size_t index, int64_t value) {
     if (index >= REGISTER_COUNT) {
-        terminate_machine(emulator);
+        terminate_machine(emulator, NULL);
         printf("Register index must be between 0 and 32!");
         exit(1);
     }
@@ -98,7 +109,7 @@ void execute(struct machine* emulator, int32_t instruction) {
             break;
         case INVALID:
             printf("Invalid instruction received (undefined group): %d", instruction);
-            terminate_machine(emulator);
+            terminate_machine(emulator, NULL);
             exit(1);
     }
 }

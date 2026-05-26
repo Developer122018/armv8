@@ -231,7 +231,7 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         if (target_address + bytes_to_read > MEM_SIZE)
         {
             printf("ERROR: Trying to access out of bounds memory");
-            terminate_machine(emulator);
+            terminate_machine(emulator, stdout);
             exit(1);
         }
 
@@ -302,7 +302,7 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         // Make sure we are not accessing memory that doesnt exist
         if (target_address + bytes_to_transfer > MEM_SIZE) {
             printf("ERROR: Trying to access out of bounds memory\n");
-            terminate_machine(emulator);
+            terminate_machine(emulator, stdout);
             exit(1);
         }
 
@@ -388,7 +388,7 @@ void branch(struct machine* emulator, int32_t instruction) {
                 break;
             default:
                 printf("ERROR: Invalid condition in branch instruction");
-                terminate_machine(emulator);
+                terminate_machine(emulator, stdout);
                 exit(1);
         }
 
@@ -407,7 +407,7 @@ void branch(struct machine* emulator, int32_t instruction) {
     } else {
         // Bits 31 and 30 = 10, doesn't occur in any branch
         printf("ERROR: Invalid branch type");
-        terminate_machine(emulator);
+        terminate_machine(emulator, stdout);
         exit(1);
     }
 }

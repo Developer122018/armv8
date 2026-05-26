@@ -6,15 +6,6 @@
 // Remove the one below of Girisha pushes her code.
 #define OP_GROUP_MASK 0b0001111
 
-#define SF_MASK_DT (0b1 << 30)
-#define U_MASK_DT (0b1 << 24)
-#define L_MASK_DT (0b1 << 22)
-#define RT_MASK_DT (0b11111)
-#define BIT21_MASK (0b1 << 21)
-#define I_MASK_DT (0b1 << 11)
-#define imm12_MASK_DT 0x003FFC00
-#define imm9_MASK_DT 0x001FF000
-
 // Data transfer types (instruction bit 31)
 #define DT_LOAD_LITERAL 0b0
 #define DT_SINGLE_DATA_TRANSFER 0b1
@@ -50,7 +41,16 @@ enum mask {
     // Data transfer:
     DT_TYPE,
     DT_simm19,
-
+    DT_SF,
+    DT_RT,
+    DT_U,
+    DT_L,
+    DT_Bit21,
+    DT_I,
+    DT_XM,
+    DT_simm9,
+    DT_imm12,
+    DT_XN,
     // Branch:
     B_TYPE,
     B_simm26,

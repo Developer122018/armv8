@@ -44,11 +44,50 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
     uint8_t msb = 0;
     uint8_t lsb = 0;
     switch (mask_type) {
+        // Data processing immediate:
+        case DPI_RD:
+            msb = 4, lsb = 0; break;
+        case DPI_SF:
+            msb = 31, lsb = 31; break;
+        case DPI_OPC:
+            msb = 30, lsb = 29; break;
+        case DPI_OPI:
+            msb = 25, lsb = 23; break;
+        case DPI_SH:
+            msb = 22, lsb = 22; break;
+        case DPI_IMM12:
+            msb = 21, lsb = 10; break;
+        case DPI_RN:
+            msb = 9, lsb = 5; break;
+        case DPI_HW:
+            msb = 22, lsb = 21; break;
+        case DPI_IMM16:
+            msb = 20, lsb = 5; break;
         // Data transfer:
         case DT_TYPE:
             msb = 31, lsb = 31; break;
         case DT_simm19:
             msb = 23; lsb = 5; break;
+        case DT_SF:
+            msb = 30; lsb = 30; break;
+        case DT_RT:
+            msb = 4; lsb = 0; break;
+        case DT_L:
+            msb = 22; lsb = 22; break;
+        case DT_U:
+            msb = 24; lsb = 24; break;
+        case DT_Bit21:
+            msb = 21; lsb = 21; break;
+        case DT_I:
+            msb = 11; lsb = 11; break;
+        case DT_simm9:
+            msb = 20; lsb = 12; break;
+        case DT_imm12:
+            msb = 21; lsb = 10; break;
+        case DT_XM:
+            msb = 20; lsb = 16; break;
+        case DT_XN:
+            msb = 9; lsb = 5; break;
             // Branch:
         case B_TYPE:
             msb = 31; lsb = 30; break;
@@ -64,20 +103,107 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
 
     uint8_t mask_width = msb - lsb + 1;
     // Generate mask with mask_width by setting bit above to 1, then subtracting 1
-    uint32_t mask = (uint32_t)((1ull << (mask_width)) - 1);
+    uint32_t mask = (uint32_t) ((1ull << (mask_width)) - 1);
 
     // Shift right and mask
     return (instruction >> lsb) & mask;
 }
 
-void process_data_imm(struct machine* emulator, int32_t instruction) {
-    // size_t
-    //     rd = instruction & RD_MASK,
-    //     sf = (instruction & SF_MASK_DP) ? 64 : 32, // I don't know if this bit is useful, but we'll see.
-    //     opc = instruction & OPC_MASK,
-    //     opi = instruction & OPI_MASK;
+#define sized_imm_arithmetic(T, UT) \
+    T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
+    \
+    switch (opc) { \
+        case 0b00: \
+            result = operand + imm12; \
+            break; \
+        case 0b01: \
+            emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
+            emulator->pstate[ZERO] = result == 0; \
+            emulator->pstate[NEGATIVE] = result < 0; \
+            emulator->pstate[CARRY] = __builtin_add_overflow((UT) operand, (UT) imm12, &result); \
+            break; \
+        case 0b10: \
+            result = operand - imm12; \
+            break; \
+        case 0b11: \
+            emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
+            emulator->pstate[ZERO] = result == 0; \
+            emulator->pstate[NEGATIVE] = result < 0; \
+            emulator->pstate[CARRY] = __builtin_sub_overflow((UT) operand, (UT) imm12, &result); \
+            break; \
+        default: \
+            printf("Internal masking error on DPI_SH!"); \
+            terminate_machine(emulator); \
+            exit(1); \
+    } \
+    \
+    write_to_register(emulator, rd, result)
 
-    // if (rd == 0b11111 && !arithmetic_with_cond_flags) rd = ZR;
+void process_data_imm(struct machine* emulator, int32_t instruction) {
+    int32_t
+        rd = mask(DPI_RD, instruction),
+        sf = mask(DPI_SF, instruction);
+
+    if (rd == ZR) {
+        return;
+    }
+
+    switch (mask(DPI_OPI, instruction)) {
+        case 0b010: {
+            int32_t
+                imm12 = mask(DPI_IMM12, instruction),
+                sh = mask(DPI_SH, instruction),
+                opc = mask(DPI_OPC, instruction);
+
+            if (sh) {
+                imm12 <<= 12;
+            }
+
+            if (sf) {
+                sized_imm_arithmetic(int64_t, uint64_t);
+            } else {
+                sized_imm_arithmetic(int32_t, uint32_t);
+            }
+            break;
+        }
+        case 0b101: {
+            int64_t hw = mask(DPI_HW, instruction);
+
+            if (hw >= 2 && !sf) {
+                printf("Require hw <= 2 in 32 bit wide move!");
+                terminate_machine(emulator);
+                exit(1);
+            }
+
+            int64_t shifted = mask(DPI_IMM16, instruction) << (hw * 16);
+
+            switch (mask(DPI_OPC, instruction)) {
+                case 0b00:
+                    write_to_register(emulator, rd, ~shifted);
+                    break;
+                case 0b10:
+                    write_to_register(emulator, rd, shifted);
+                    break;
+                case 0b11: {
+                    int64_t keep = read_from_register(emulator, rd) & ~(0xFFFF << (hw * 16));
+                    if (!sf) {
+                        keep &= 0xFFFFFFFF; // Set top bits half to 0.
+                    }
+                    write_to_register(emulator, rd, keep | shifted);
+                    break;
+                }
+                default:
+                    printf("Invalid DPI_OPC in wide move!");
+                    terminate_machine(emulator);
+                    exit(1);
+            }
+            break;
+        }
+        default:
+            printf("Invalid OPI detected!");
+            terminate_machine(emulator);
+            exit(1);
+    }
 }
 
 void process_data_reg(struct machine* emulator, int32_t instruction) {
@@ -87,8 +213,8 @@ void process_data_reg(struct machine* emulator, int32_t instruction) {
 void transfer_data(struct machine* emulator, int32_t instruction) {
     uint32_t instr = (uint32_t)instruction;  // add this
     size_t type = mask(DT_TYPE, instr);
-    size_t sf = (instr & SF_MASK_DT) ? 64 : 32;
-    size_t rt = (instr & RT_MASK_DT);
+    size_t sf = mask(DT_SF, instr)? 64 : 32;
+    size_t rt = mask(DT_RT, instr);
     if (type == DT_LOAD_LITERAL)
     {
         // Extract simm19 by shifting to the right then using mask
@@ -101,7 +227,7 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         uint64_t target_address = emulator->registers[PC] + (offset * 4);
 
         // Make sure we are not accessing memory that doesnt exist
-        uint32_t bytes_to_read = (sf == 64) ? 8:4;
+        uint32_t bytes_to_read = (sf == 64) ? 8 : 4;
         if (target_address + bytes_to_read > MEM_SIZE)
         {
             printf("ERROR: Trying to access out of bounds memory");
@@ -123,10 +249,10 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
     }
     else if (type == DT_SINGLE_DATA_TRANSFER)
     {
-        uint32_t xn = (instr >> 5) & RT_MASK_DT;
-        uint32_t is_unsigned = instr & U_MASK_DT;
-        uint32_t is_reg_offset = instr & BIT21_MASK;
-        uint32_t is_load = instr & L_MASK_DT; // 1 = Load, 0 = Store
+        uint32_t xn = mask(DT_XN, instr);
+        uint32_t is_unsigned = mask(DT_U, instr);
+        uint32_t is_reg_offset = mask(DT_Bit21, instr);
+        uint32_t is_load = mask(DT_L, instr); // 1 = Load, 0 = Store
 
         uint64_t target_address = 0;
         uint32_t bytes_to_transfer = (sf == 64) ? 8 : 4;
@@ -134,21 +260,21 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         if (is_unsigned)
         {
             // extract offset and add it to the target register
-            uint32_t imm12 = (instr & imm12_MASK_DT) >> 10;
+            uint32_t imm12 = mask(DT_imm12, instr);
             uint64_t uoffset = (sf == 64) ? ((uint64_t)imm12 * 8) : ((uint64_t)imm12 * 4);
             target_address = emulator->registers[xn] + uoffset;
         }
         else if (is_reg_offset)
         {
             // extract xm and add the values of xma nd rt
-            uint32_t xm = (instr>>16) & RT_MASK_DT;
+            uint32_t xm = mask(DT_XM, instr);
             target_address = emulator->registers[xn] + emulator->registers[xm];
         }
         else
         {
             // extract I and simm9, remember to sign extend simm9
             uint32_t I = (instr >> 11) & 1;
-            uint32_t imm9 = (instr & imm9_MASK_DT) >> 12;
+            uint32_t imm9 = mask(DT_simm9, instr) ;
             int64_t simm9 = sign_ext(imm9, 9);
 
             if (I)
@@ -180,20 +306,31 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
             exit(1);
         }
 
-        if (is_load && rt != ZR)
+        if (is_load)
         {
             // load operation, reads from memory and stores in rt
-            if (sf == 32)
+            if (rt != ZR)
             {
-                // set rt to 0 before copying in 32 bit mode
-                emulator->registers[rt] = 0;
+                if (sf == 32)
+                {
+                    // set rt to 0 for 32 bit mode
+                    emulator->registers[rt] = 0;
+                }
+                memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_transfer);
             }
-            memcpy(&emulator->registers[rt], &emulator->memory[target_address], bytes_to_transfer);
         }
         else
         {
             // store operation, reads from rt and stores in memory
-            memcpy(&emulator->memory[target_address], &emulator->registers[rt], bytes_to_transfer);
+            if (rt == ZR)
+            {
+                uint64_t zero = 0;
+                memcpy(&emulator->memory[target_address], &zero, bytes_to_transfer);
+            }
+            else
+            {
+                memcpy(&emulator->memory[target_address], &emulator->registers[rt], bytes_to_transfer);
+            }
         }
     }
 }

@@ -31,7 +31,7 @@ void test_unconditional(void) {
     // Negative simm26
     m.registers[PC] = pc_value;
     branch(&m, make_unconditional_instr(0x3FFFFF6)); // -10
-    assert(m.registers[PC] == 0x3FFD8); // pc_value - 40
+    assert(m.registers[PC] == 0x3FFFD8); // pc_value - 40
 
     // Zero simm26
     m.registers[PC] = pc_value;

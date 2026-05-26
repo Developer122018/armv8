@@ -20,7 +20,7 @@ int32_t make_b_instr(char* operands, symbol_table* table) {
 }
 
 int32_t make_br_instr(char* operands) {
-    uint32_t xn;
+    unsigned int xn;
     sscanf(operands, "%d", &xn);
     xn &= mask_to_width(5);
 

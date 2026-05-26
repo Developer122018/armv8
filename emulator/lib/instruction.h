@@ -3,8 +3,6 @@
 #include "machine.h"
 #include <stdint.h>
 
-// Remove the one below of Girisha pushes her code.
-#define OP_GROUP_MASK 0b0001111
 
 // Data transfer types (instruction bit 31)
 #define DT_LOAD_LITERAL 0b0
@@ -14,6 +12,11 @@
 #define B_UNCONDITIONAL 0b00
 #define B_REGISTER 0b11
 #define B_CONDITIONAL 0b01
+
+//Mask to isolate bits of registers
+#define BOTTOM_32 (0b11111111111111111111111111111111)
+#define MSB_OF_REG_64 (0b1ULL<<63)
+#define MSB_OF_REG_32 (0b1<<31)
 
 enum op_group {
     DPI, // Data Processing (Immediate)
@@ -26,7 +29,8 @@ enum op_group {
 // Returns the instruction group the argument is in.
 enum op_group get_group(int32_t instruction);
 
-enum mask {
+enum mask_type {
+    OP_GROUP_MASK,
     // Data processing immediate:
     DPI_RD,
     DPI_SF,
@@ -57,10 +61,29 @@ enum mask {
     B_XN,
     B_COND,
     B_simm19, // Pls keep this last for looping through values
+
+    //Data Processing Common
+        DP_sf,
+        DP_opc,
+
+        // Data Processing(registers)
+        DPR_rd,
+        DPR_rn,
+        DPR_rm,
+        DPR_operand,
+        DPR_opr,
+        DPR_M,
+            //multiplication type
+        DPR_mul_x,
+        DPR_mul_ra,
+            // logic and arithmetic shifts
+        DPR_shift,
+
+
 };
 
 // Extracts bits in range by shift right and mask
-uint32_t mask(enum mask mask_type, int32_t instruction);
+uint32_t mask(enum mask_type mask_type, int32_t instruction);
 
 // Sign extend unsigned 32-bit integer to signed 64-bit integer
 int64_t sign_ext(uint32_t num, int8_t num_bits);

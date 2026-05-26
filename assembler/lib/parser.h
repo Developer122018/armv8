@@ -11,6 +11,18 @@
 // as an octal).
 int32_t parse_int(char* integer);
 
+// Creates a mask between bits 0 and width inclusive
+uint32_t mask_to_width(uint8_t width);
+
+// For each instruction type: given a space separated string of
+// operands and a symbol table, return the assembled instruction word.
+
+// Unconditional branch
+int32_t make_b_instr(char* operands, symbol_table* table);
+
+// Register branch
+int32_t make_br_instr(char* operands);
+
 // Given a null terminated string containing an instruction and
 // a symbol table, return the assembled instruction word.
 int32_t parse_instruction(char* instruction, symbol_table* table);

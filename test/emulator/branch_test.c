@@ -38,7 +38,7 @@ void test_unconditional(void) {
     branch(&m, make_unconditional_instr(0x0));
     assert(m.registers[PC] == pc_value);
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test unconditional branch.\n");
 }
 
@@ -54,7 +54,7 @@ void test_register(void) {
         assert(m.registers[PC] == m.registers[xn]);
     }
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test register branch.\n");
 }
 
@@ -69,7 +69,7 @@ void test_register_ignores_xzr(void) {
         assert(m.registers[PC] == pc_value);
     }
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test register branch ignores XZR.\n");
 }
 
@@ -122,7 +122,7 @@ void test_conditional_true(void) {
     branch(&m, make_conditional_instr(simm19, 0b1110));
     assert(m.registers[PC] == expected_pc_value);
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test conditional branch true.\n");
 }
 
@@ -150,7 +150,7 @@ void test_conditional_false(void) {
     branch(&m, make_conditional_instr(simm19, 0b1100));
     assert(m.registers[PC] == pc_value);
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test conditional branch false.\n");
 }
 
@@ -175,7 +175,7 @@ void test_conditional_simm19_sign(void) {
     branch(&m, make_conditional_instr(0x0, al_cond));
     assert(m.registers[PC] == pc_value);
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test conditional branch simm19 sign.\n");
 }
 
@@ -206,7 +206,7 @@ void test_branch_preserves_other_registers() {
         assert(m.pstate[i] == 1);
     }
 
-    terminate_machine(&m);
+    terminate_machine(&m, stdout);
     printf("Passed test branch preserves other registers.\n");
 }
 

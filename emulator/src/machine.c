@@ -26,10 +26,6 @@ void reset_pstate(struct machine* emulator) {
 void terminate_machine(struct machine* emulator, FILE* output_stream) {
     assert(emulator->memory != NULL && "Double free of machine!");
 
-    if (output_stream == NULL) {
-        output_stream = stdout;
-    }
-
     // Print the registers
     fprintf(output_stream, "\nRegisters :\n");
     for (size_t i = 0; i < REGISTER_COUNT - 2; i++) {
@@ -66,7 +62,6 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
     emulator->memory = NULL;
     memset(emulator->registers, 0, sizeof(int64_t) * REGISTER_COUNT);
     reset_pstate(emulator);
-    fclose(output_stream);
 }
 
 int64_t read_from_register(struct machine* emulator, size_t index) {

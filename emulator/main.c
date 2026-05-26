@@ -48,17 +48,8 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    // Ignore this for now: this reads every instruction from the binary file, which we'll then
-    // allocate on the heap and go through for the program (by the way this allocation may just
-    // be copying the entire file to emulator memory since the first instruction goes at address
-    // 0, in which case we don't even need to read from the file in 4 byte chunks).
-    //
-    // char instruction[INSTRUCTION_SIZE];
-    // while (fread(instruction, 1, INSTRUCTION_SIZE, file_in)) {
-    //     // fputs(instruction, file_out);
-    // }
-
     terminate_machine(&emulator, file_out); // Depending on how the output is required, we may need to pass file_out here...
+    fclose(file_out);
 
     return 0;
 }

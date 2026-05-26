@@ -315,7 +315,7 @@ void branch(struct machine* emulator, int32_t instruction) {
         int64_t pc_offset = sign_ext(simm26 << 2, 28);
 
         // Apply PC offset
-        emulator->registers[PC] += pc_offset;
+        emulator->registers[PC] += pc_offset - 4;
 
     } else if (type == B_REGISTER) {
         // Extract xn (register containing address to jump to) using mask
@@ -324,7 +324,7 @@ void branch(struct machine* emulator, int32_t instruction) {
         // Ignore case when xn is zero register, encoded by 11111
         if (xn != 0b11111) {
             // Jump to address stored in xn
-            emulator->registers[PC] = emulator->registers[xn];
+            emulator->registers[PC] = emulator->registers[xn] - 4;
         }
 
     } else if (type == B_CONDITIONAL) {
@@ -370,7 +370,7 @@ void branch(struct machine* emulator, int32_t instruction) {
             int64_t pc_offset = sign_ext(simm19 << 2, 21);
 
             // Apply PC offset
-            emulator->registers[PC] += pc_offset;
+            emulator->registers[PC] += pc_offset - 4;
         }
 
     } else {

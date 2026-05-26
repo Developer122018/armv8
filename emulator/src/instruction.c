@@ -207,7 +207,7 @@ void transfer_data(struct machine* emulator, int32_t instruction) {
         uint64_t target_address = emulator->registers[PC] + (offset * 4);
 
         // Make sure we are not accessing memory that doesnt exist
-        uint32_t bytes_to_read = (sf == 64) ? 8:4;
+        uint32_t bytes_to_read = (sf == 64) ? 8 : 4;
         if (target_address + bytes_to_read > MEM_SIZE)
         {
             printf("ERROR: Trying to access out of bounds memory");
@@ -315,7 +315,7 @@ void branch(struct machine* emulator, int32_t instruction) {
         int64_t pc_offset = sign_ext(simm26 << 2, 28);
 
         // Apply PC offset
-        emulator->registers[PC] += pc_offset - 4;
+        emulator->registers[PC] += pc_offset;
 
     } else if (type == B_REGISTER) {
         // Extract xn (register containing address to jump to) using mask
@@ -324,7 +324,7 @@ void branch(struct machine* emulator, int32_t instruction) {
         // Ignore case when xn is zero register, encoded by 11111
         if (xn != 0b11111) {
             // Jump to address stored in xn
-            emulator->registers[PC] = emulator->registers[xn] - 4;
+            emulator->registers[PC] = emulator->registers[xn];
         }
 
     } else if (type == B_CONDITIONAL) {
@@ -370,7 +370,7 @@ void branch(struct machine* emulator, int32_t instruction) {
             int64_t pc_offset = sign_ext(simm19 << 2, 21);
 
             // Apply PC offset
-            emulator->registers[PC] += pc_offset - 4;
+            emulator->registers[PC] += pc_offset;
         }
 
     } else {

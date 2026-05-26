@@ -35,8 +35,8 @@ int main(int argc, char* argv[]) {
                 | ((uint32_t) emulator.memory[emulator.registers[PC] + 1] << 8)
                 | ((uint32_t) emulator.memory[emulator.registers[PC] + 2] << 16)
                 | ((uint32_t) emulator.memory[emulator.registers[PC] + 3] << 24);
-            execute(&emulator, instruction);
             increment_pc(&emulator);
+            execute(&emulator, instruction);
         }
     }
 

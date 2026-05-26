@@ -21,7 +21,7 @@ int32_t make_b_instr(char* operands, symbol_table* table) {
 
 int32_t make_br_instr(char* operands) {
     unsigned int xn;
-    sscanf(operands, "%d", &xn);
+    sscanf(operands, "%u", &xn);
     xn &= mask_to_width(5);
 
     return (0xD61F << 16) | (xn << 5);

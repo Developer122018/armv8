@@ -61,7 +61,6 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
     free(emulator->memory);
     emulator->memory = NULL;
     memset(emulator->registers, 0, sizeof(int64_t) * REGISTER_COUNT);
-    fclose(emulator->file_out);
     reset_pstate(emulator);
 }
 

@@ -133,7 +133,7 @@ uint32_t mask(enum mask mask_type, int32_t instruction) {
             break; \
         default: \
             printf("Internal masking error on DPI_SH!"); \
-            terminate_machine(emulator); \
+            terminate_machine(emulator, stdout); \
             exit(1); \
     } \
     \
@@ -171,7 +171,7 @@ void process_data_imm(struct machine* emulator, int32_t instruction) {
 
             if (hw >= 2 && !sf) {
                 printf("Require hw <= 2 in 32 bit wide move!");
-                terminate_machine(emulator);
+                terminate_machine(emulator, stdout);
                 exit(1);
             }
 
@@ -194,14 +194,14 @@ void process_data_imm(struct machine* emulator, int32_t instruction) {
                 }
                 default:
                     printf("Invalid DPI_OPC in wide move!");
-                    terminate_machine(emulator);
+                    terminate_machine(emulator, stdout);
                     exit(1);
             }
             break;
         }
         default:
             printf("Invalid OPI detected!");
-            terminate_machine(emulator);
+            terminate_machine(emulator, stdout);
             exit(1);
     }
 }

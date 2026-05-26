@@ -1,5 +1,4 @@
 #include <assert.h>
-#include <cstdio>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +15,7 @@ int main(int argc, char* argv[]) {
     FILE* file_in = fopen(argv[1], "rb");
     if (file_in == NULL) {
         printf("Input file does not exist.\n");
-        terminate_machine(&emulator);
+        terminate_machine(&emulator, stdout);;
         exit(1);
     }
     fread(emulator.memory, 1, MEM_SIZE, file_in); // Reads up to MEM_SIZE instruction bytes.
@@ -28,7 +27,7 @@ int main(int argc, char* argv[]) {
             break;
         } else if (address > MEM_SIZE) {
             printf("Attempted to execute instruction out of memory bounds.\n");
-            terminate_machine(&emulator);
+            terminate_machine(&emulator, stdout);;
             exit(1);
         } else {
             uint32_t instruction =
@@ -48,8 +47,8 @@ int main(int argc, char* argv[]) {
         file_out = stdout;
     }
 
-    terminate_machine(&emulator); // Depending on how the output is required, we may need to pass file_out here.
-    fclose(stdout);
+    terminate_machine(&emulator, file_out);; // Depending on how the output is required, we may need to pass file_out here.
+    fclose(file_out);
 
     return 0;
 }

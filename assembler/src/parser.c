@@ -28,7 +28,7 @@ int32_t make_br_instr(char* operands) {
 }
 
 // TODO: fill in cases
-int32_t parse_instruction(char* instruction, symbol_table* table) {
+int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     // Separate opcode and operands by first space
     char* operands;
     remove_commas(instruction);

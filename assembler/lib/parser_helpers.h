@@ -1,8 +1,8 @@
 #pragma once
 #include "symbol_table.h"
 
-// stops execution safely by deallocating memory
-void terminate_execution(int exit_cond,char* error_message,symbol_table* table);
+// stops execution safely by deallocating memory, and throws an error message
+void terminate_execution(int exit_cond, symbol_table* table, const char* error_format, ...);
 
 //removes all commas from instruction
 void remove_commas(char *string);

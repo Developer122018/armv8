@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../lib/symbol_table.h"
+#include "../lib/data_transfer_helpers.h"
+#include "../lib/parser_helpers.h"
 #include <stdint.h>
 
 #define equals(s1, s2) strcmp(s1, s2) == 0

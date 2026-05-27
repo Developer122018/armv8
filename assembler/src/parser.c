@@ -31,6 +31,7 @@ int32_t make_br_instr(char* operands) {
 int32_t parse_instruction(char* instruction, symbol_table* table) {
     // Separate opcode and operands by first space
     char* operands;
+    remove_commas(instruction);
     char* opcode = strtok_r(instruction, " ", &operands);
     // For instructions with multiple operands, extract each one with `strtok_r(NULL, " ", &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.

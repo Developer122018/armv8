@@ -171,65 +171,66 @@ uint32_t mask(enum mask_type mask_type, int32_t instruction) {
     // Shift right and mask
     return (instruction >> lsb) & mask;
 }
+/*
+#define sized_imm_arithmetic(T, UT) \
+    T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
+    \
+    switch (opc) { \
+        case 0b00: \
+            result = operand + imm12; \
+            break; \
+        case 0b01: \
+            emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
+            emulator->pstate[ZERO] = result == 0; \
+            emulator->pstate[NEGATIVE] = result < 0; \
+            emulator->pstate[CARRY] = __builtin_add_overflow((UT) operand, (UT) imm12, &result); \
+            break; \
+        case 0b10: \
+            result = operand - imm12; \
+            break; \
+        case 0b11: \
+            emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
+            emulator->pstate[ZERO] = result == 0; \
+            emulator->pstate[NEGATIVE] = result < 0; \
+            emulator->pstate[CARRY] = __builtin_sub_overflow((UT) operand, (UT) imm12, &result); \
+            break; \
+        default: \
+            printf("Internal masking error on DPI_SH!"); \
+            terminate_machine(emulator, stdout); \
+            exit(1); \
+    } \
+    \
+    write_to_register(emulator, rd, result)
 
-// #define sized_imm_arithmetic(T, UT) \
-//     T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
-//     \
-//     switch (opc) { \
-//         case 0b00: \
-//             result = operand + imm12; \
-//             break; \
-//         case 0b01: \
-//             emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
-//             emulator->pstate[ZERO] = result == 0; \
-//             emulator->pstate[NEGATIVE] = result < 0; \
-//             emulator->pstate[CARRY] = __builtin_add_overflow((UT) operand, (UT) imm12, &result); \
-//             break; \
-//         case 0b10: \
-//             result = operand - imm12; \
-//             break; \
-//         case 0b11: \
-//             emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
-//             emulator->pstate[ZERO] = result == 0; \
-//             emulator->pstate[NEGATIVE] = result < 0; \
-//             emulator->pstate[CARRY] = __builtin_sub_overflow((UT) operand, (UT) imm12, &result); \
-//             break; \
-//         default: \
-//             printf("Internal masking error on DPI_SH!"); \
-//             terminate_machine(emulator, stdout); \
-//             exit(1); \
-//     } \
-//     \
-//     write_to_register(emulator, rd, result)
-
-//     T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
-//     \
-//     switch (opc) { \
-//         case 0b00: \
-//             result = operand + imm12; \
-//             break; \
-//         case 0b01: \
-//             emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
-//             emulator->pstate[ZERO] = result == 0; \
-//             emulator->pstate[NEGATIVE] = result < 0; \
-//             emulator->pstate[CARRY] = __builtin_add_overflow((UT) operand, (UT) imm12, &result); \
-//             break; \
-//         case 0b10: \
-//             result = operand - imm12; \
-//             break; \
-//         case 0b11: \
-//             emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
-//             emulator->pstate[ZERO] = result == 0; \
-//             emulator->pstate[NEGATIVE] = result < 0; \
-//             emulator->pstate[CARRY] = __builtin_sub_overflow((UT) operand, (UT) imm12, &result); \
-//             break; \
-//         default: \
-//             printf("Internal masking error on DPI_SH!"); \
-//             terminate_machine(emulator, stdout); \
-//             exit(1); \
-//     } \
-//     \
-//     write_to_register(emulator, rd, result)
+    T operand = read_from_register(emulator, mask(DPI_RN, instruction)), result; \
+    \
+    switch (opc) { \
+        case 0b00: \
+            result = operand + imm12; \
+            break; \
+        case 0b01: \
+            emulator->pstate[OVERFLOW] = __builtin_add_overflow(operand, imm12, &result); \
+            emulator->pstate[ZERO] = result == 0; \
+            emulator->pstate[NEGATIVE] = result < 0; \
+            emulator->pstate[CARRY] = __builtin_add_overflow((UT) operand, (UT) imm12, &result); \
+            break; \
+        case 0b10: \
+            result = operand - imm12; \
+            break; \
+        case 0b11: \
+            emulator->pstate[OVERFLOW] = __builtin_sub_overflow(operand, imm12, &result); \
+            emulator->pstate[ZERO] = result == 0; \
+            emulator->pstate[NEGATIVE] = result < 0; \
+            emulator->pstate[CARRY] = __builtin_sub_overflow((UT) operand, (UT) imm12, &result); \
+            break; \
+        default: \
+            printf("Internal masking error on DPI_SH!"); \
+            terminate_machine(emulator, stdout); \
+            exit(1); \
+    } \
+    \
+    write_to_register(emulator, rd, result)
+*/
 
 /*
     FIXES (basically made it more explicit):

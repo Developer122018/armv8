@@ -64,7 +64,7 @@ int32_t get_valid_register(symbol_table* table, char* reg) {
 
     char * end;
     int32_t val = (int32_t)strtol(reg+1, &end, 10); // ignore the first character of the reg
-    terminate_execution(end == reg+1 || end != '\0', "Unable to parse register value",table);
+    terminate_execution(end == reg+1 || *end != '\0', "Unable to parse register value",table);
     // for debugging purposes
     printf("%s corresponds to register %d\n", reg, val);
     terminate_execution(val>31 || val<0, "Register value should be between 31 and 0", table);

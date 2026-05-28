@@ -51,19 +51,23 @@ run-testsuite:
     - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
     - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
-    # 1. Find your absolute binary locations from the build artifacts
+    # 1. Locate absolute binary paths from the build artifacts stage
     - ASSEMBLER_BIN=$(find $(pwd) -type f -path "*/assembler/assembler" | head -n 1)
     - EMULATOR_BIN=$(find $(pwd) -type f -path "*/emulator/emulator" | head -n 1)
 
-    - echo "Copying binaries directly into the testsuite expectations..."
-    # 2. Force-copy your binaries to overwrite their hardcoded targets
+    - echo "Creating the expected solution directory inside the test suite..."
+    # 2. Create the solution directory inside the freshly cloned repository folder
+    - mkdir -p armv8_testsuite/solution
+
+    - echo "Copying binaries directly into the test suite..."
+    # 3. Copy your compiled binaries into the newly created folder
     - cp "$ASSEMBLER_BIN" armv8_testsuite/solution/assemble
     - cp "$EMULATOR_BIN" armv8_testsuite/solution/emulate
 
-    # 3. Enter the test suite directory
+    # 4. Enter the test suite directory
     - cd armv8_testsuite
 
-    # 4. Make sure everything is executable and run it cleanly without arguments
+    # 5. Ensure execution permissions are active and run the tests!
     - chmod +x run solution/assemble solution/emulate
     - ./run -pf
   artifacts:

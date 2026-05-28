@@ -2,6 +2,7 @@ workflow:
   name: "C Project CI"
 
 default:
+  # This image includes both Python 3.10+ and standard C build tools (gcc, make)
   image: python:3.10-bullseye
 
 stages:
@@ -14,7 +15,8 @@ compile-emulator:
   stage: build
   script:
     - cd emulator
-    - gcc main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror -pedantic
+    # Added -std=gnu11 to safely support binary constants
+    - gcc -std=gnu11 main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror -pedantic
   artifacts:
     paths:
       - emulator/emulator
@@ -24,7 +26,8 @@ compile-assembler:
   stage: build
   script:
     - cd assembler
-    - gcc main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror -pedantic
+    # Added -std=gnu11 to safely support binary constants
+    - gcc -std=gnu11 main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror -pedantic
   artifacts:
     paths:
       - assembler/assembler
@@ -37,12 +40,13 @@ unit-tests:
   stage: test
   script:
     - cd test
-    - gcc test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
+    # Added -std=gnu11 here as well just in case your unit tests or src files use binary constants
+    - gcc -std=gnu11 test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
     - ./test
 
 run-testsuite:
   stage: test
-  # This makes sure we don't bother running the test suite if compilation failed
+  # Ensures this only runs if both compilation jobs finish successfully
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
@@ -50,7 +54,7 @@ run-testsuite:
     - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
     - echo "Running ARMv8 Testsuite against compiled binaries..."
-    # Pointing to the absolute paths of executables
+    # Points the test suite to your custom binary locations and names
     - python3 armv8_testsuite/run.py -a ./assembler/assembler -e ./emulator/emulator -pf
   artifacts:
     when: always

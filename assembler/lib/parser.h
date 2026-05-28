@@ -22,6 +22,9 @@ uint32_t mask_to_width(uint8_t width);
 // Unconditional branch
 int32_t make_b_instr(char* operands, symbol_table* table);
 
+// Conditional branch
+int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table);
+
 // Register branch
 int32_t make_br_instr(char* operands);
 

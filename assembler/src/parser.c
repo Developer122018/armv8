@@ -26,6 +26,35 @@ int32_t make_b_instr(char* operands, symbol_table* table) {
     return (0b101 << 26) | simm26;
 }
 
+int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
+{
+    // Get condition code (cond) from opcode
+    uint32_t cond = 0;
+    if (equals(opcode, "b.eq")) {
+        cond = 0b0000;
+    } else if (equals(opcode, "b.ne")) {
+        cond = 0b0001;
+    } else if (equals(opcode, "b.ge")) {
+        cond = 0b1010;
+    } else if (equals(opcode, "b.lt")) {
+        cond = 0b1011;
+    } else if (equals(opcode, "b.gt")) {
+        cond = 0b1100;
+    } else if (equals(opcode, "b.le")) {
+        cond = 0b1101;
+    } else if (equals(opcode, "b.al")) {
+        cond = 0b1110;
+    } else {
+        printf("ERROR: Invalid condition opcode in b.cond instruction");
+        exit(1);
+    }
+
+    // Get simm19 from label in lookup table
+    uint32_t simm19 = lookup(table, operands) & mask_to_width(19);
+
+    return (0b10101 << 26) | (simm19 << 5) | cond;
+}
+
 int32_t make_br_instr(char* operands) {
     unsigned int xn;
     sscanf(operands, "%u", &xn);
@@ -174,6 +203,8 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     // For instructions with multiple operands, extract each one with `strtok_r(NULL, " ", &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.
 
+    // char* x1 = strtok_r(NULL, ", ", &operands)
+
     if (equals(opcode, "add")) {
 
     } else if (equals(opcode, "adds")) {
@@ -230,7 +261,7 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         return make_b_instr(operands, table);
     } else if (strncmp(opcode, "b.", 2) == 0) {
         // Conditional branch - check opcode starts with "b."
-
+        return make_b_cond_instr(opcode, operands, table);
     } else if (equals(opcode, "br")) {
         return make_br_instr(operands);
     } else if (equals(opcode, "str")) {

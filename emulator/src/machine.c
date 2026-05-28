@@ -108,8 +108,7 @@ void execute(struct machine* emulator, int32_t instruction) {
             branch(emulator, instruction);
             break;
         case INVALID:
-            // In the case of an invalid instruction we terminate gracefully, because this is what the tests expect
-            //printf("Invalid instruction received (undefined group): %d", instruction);
+            // In the case of an invalid instruction we terminate gracefully
             terminate_machine(emulator, stdout);
             exit(0);
     }

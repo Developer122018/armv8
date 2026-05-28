@@ -33,37 +33,37 @@ void data_transfer_tests() {
     // Test 1: LDR (64-bit Unsigned Immediate Offset)
     // Layout: 1 sf 1 1 1 0 0 U 0 L [imm12] xn rt
     // ldr x0, [x1, #16] -> imm12 encoded as 16 / 8 = 2.
-    run_test("64-bit Unsigned Load", "ldr X0 [X1 #16]", 0xF9400820, 0x1000, &table);
+    run_test("64-bit Unsigned Load", "ldr x0 [x1 #16]", 0xF9400820, 0x1000, &table);
 
     // Test 2: STR (32-bit Unsigned Immediate Offset)
     // lstr w5, [x2, #16] -> imm12 encoded as 16 / 4 = 4.
-    run_test("32-bit Unsigned Store", "str W5 [X2 #16]", 0xB9001045, 0x1000, &table);
+    run_test("32-bit Unsigned Store", "str w5 [x2 #16]", 0xB9001045, 0x1000, &table);
 
     // Test 3: LDR (Omitted Offset defaults to 0)
     // ldr x10, [x11] -> imm12 encoded as 0.
-    run_test("Omitted Offset Load", "ldr X10 [X11]", 0xF940016A, 0x1000, &table);
+    run_test("Omitted Offset Load", "ldr x10 [x11]", 0xF940016A, 0x1000, &table);
 
     // Test 4: STR (64-bit Pre-Indexed with negative offset)
     // str x2, [x3, #-16]! -> simm9 encoded as -16 (masked to 9 bits), I = 1.
-    run_test("Pre-Indexed Store", "str X2 [X3 #-16]!", 0xF81F0C62, 0x1000, &table);
+    run_test("Pre-Indexed Store", "str x2 [x3 #-16]!", 0xF81F0C62, 0x1000, &table);
 
     // Test 5: LDR (32-bit Post-Indexed)
     // ldr w4, [x5], #8 -> simm9 encoded as 8, I = 0.
-    run_test("Post-Indexed Load", "ldr W4 [X5] #8", 0xB84084A4, 0x1000, &table);
+    run_test("Post-Indexed Load", "ldr w4 [x5] #8", 0xB84084A4, 0x1000, &table);
 
     // Test 6: STR (Register Offset)
     // str x0, [x1, x2] -> xm = 2, Bit 21 = 1.
-    run_test("Register Offset Store", "str X0 [X1 X2]", 0xF8226820, 0x1000, &table);
+    run_test("Register Offset Store", "str x0 [x1 x2]", 0xF8226820, 0x1000, &table);
 
     // Test 7: LDR (Load Literal using Label offset)
     // ldr x0, my_loop -> target 0x1020 - PC 0x1000 = 32 bytes offset.
     // simm19 encoded as 32 / 4 = 8.
-    run_test("Load Literal (Label)", "ldr X0 my_loop", 0x58000100, 0x1000, &table);
+    run_test("Load Literal (Label)", "ldr x0 my_loop", 0x58000100, 0x1000, &table);
 
     // Test 8: LDR (Load Literal using Immediate Address target)
     // ldr w1, #4076 -> target 4076 - PC 4096 = -20 bytes offset.
     // simm19 encoded as -20 / 4 = -5.
-    run_test("Load Literal (Immediate)", "ldr W1 #4076", 0x18FFFEE1, 0x1000 + 16, &table);
+    run_test("Load Literal (Immediate)", "ldr w1 #4076", 0x18FFFEE1, 0x1000 + 16, &table);
 
     printf("\n================ ALL TESTS PASSED SUCCESSFULLY! ================\n");
 

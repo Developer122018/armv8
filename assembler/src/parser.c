@@ -4,6 +4,11 @@
 #include <stdio.h>
 #include <ctype.h>
 
+#define getRtSF char* dest = strtok_r(NULL, " ", &operands);\
+    if (dest == NULL) { printf("ERROR: Missing destination register\n"); exit(1); } \
+    int sf = (dest[0] == 'x') ? 1 : 0; \
+    int rt = strtol(dest + 1, NULL , 10); \
+
 int32_t parse_int(char* integer) {
     return strtol(integer, NULL, 0);
 }
@@ -46,10 +51,10 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     }
 
     // Skip the 'X' or 'W' register size prefix
-    if (base_reg_str[0] == 'X' || base_reg_str[0] == 'W') {
+    if (base_reg_str[0] == 'x' || base_reg_str[0] == 'w') {
         base_reg_str++;
     }
-    int xn = atoi(base_reg_str);
+    int xn = strtol(base_reg_str, NULL, 10);
 
 
     // Check if the bracket closed only contained one register
@@ -61,7 +66,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     if (bracket_closed_early) {
         if (token2 != NULL && token2[0] == '#') {
             // Post index mode
-            int offset = atoi(token2 + 1);
+            int offset = strtol(token2 + 1, NULL, 10);
             int encoded_simm9 = offset & 0x1FF;
             return mk_sdt_prepost(sf, L, encoded_simm9, 0, xn, rt);
         } else {
@@ -76,7 +81,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
         }
 
         if (token2[0] == '#') {
-            int offset = atoi(token2 + 1);
+            int offset = strtol(token2 + 1, NULL, 10);
 
             if (token2[strlen(token2) - 1] == '!') {
                 // Pre indexed mode
@@ -95,9 +100,9 @@ int32_t make_store(int L, int sf, int rt, char* operands)
                 return mk_sdt_unsigned(sf, L, encoded_imm12, xn, rt);
             }
         }
-        else if (token2[0] == 'X' || token2[0] == 'x' ) {
+        else if (token2[0] == 'x' ) {
             // Register offset mode
-            int xm = atoi(token2 + 1);
+            int xm = strtol(token2 + 1, NULL, 10);
             return mk_sdt_reg_offset(sf, L, xm, xn, rt);
         }
     }
@@ -123,7 +128,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
         int address = 0;
         if (token[0] == '#')
         {
-            address = (int32_t)atoi(token + 1);
+            address = (int32_t)strtol(token + 1, NULL, 10);
         }
         else if ((address = (int32_t)lookup(table, token)) != -1)
             ;
@@ -229,18 +234,10 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     } else if (equals(opcode, "br")) {
         return make_br_instr(operands);
     } else if (equals(opcode, "str")) {
-        char* dest = strtok_r(NULL, " ", &operands);
-        if (dest == NULL) { printf("ERROR: Missing destination register\n"); exit(1); }
-        // Check for X or W register
-        int sf = (dest[0] == 'X') ? 1 : 0;
-        int rt = atoi(dest + 1);
+        getRtSF
         return make_store(0, sf, rt, operands);
     } else if (equals(opcode, "ldr")) {
-        char* dest = strtok_r(NULL, " ", &operands);
-        if (dest == NULL) { printf("ERROR: Missing target register\n"); exit(1); }
-        // Check for X or W register
-        int sf = (dest[0] == 'X') ? 1 : 0;
-        int rt = atoi(dest + 1);
+        getRtSF
         return make_load(sf, rt, operands, table, pc);
     } else {
         printf("ERROR: Invalid opcode in assembly instruction");

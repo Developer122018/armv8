@@ -28,12 +28,6 @@ int32_t make_b_instr(char* operands, symbol_table* table) {
     return (0b101 << 26) | simm26;
 }
 
-int32_t make_reg_mul_intr(uint32_t x, char* operands) {
-    char* rd_r = strtok(operands, " ");
-    char* rn_r = strtok(NULL, " ");
-    char* rm_r = strtok(NULL, " ");
-    char* ra_r = strtok(NULL, " ");
-     // assume syntactically correct so only gets 4 args
 int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
 {
     // Get condition code (cond) from opcode
@@ -63,16 +57,17 @@ int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
     return (0b10101 << 26) | (simm19 << 5) | cond;
 }
 
-uint32_t make_reg_mul_intr(uint32_t x, char* operands, symbol_table* table) {
+int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     char* operands_copy = strdup(operands); // for error messaged
     char* rd_r = strtok_r(NULL, " ", &operands);
     char* rn_r = strtok_r(NULL, " ", &operands);
     char* rm_r = strtok_r(NULL, " ", &operands);
     char* ra_r = strtok_r(NULL, " ", &operands);
     // NULL evaluates to 0 and anythign else evaluates to 1
-    terminate_execution(!rd_r || !ra_r || !rn_r || !rm_r ,table,
-        "madd requires 4 arguments, got too few: %s",operands_copy);         //checks too few arguments
-
+    terminate_execution(!rd_r || !ra_r || !rn_r || !rm_r ,
+        "Data processing mul-type got too few arguments: %s",operands_copy);         //checks too few arguments
+    terminate_execution(strtok_r(NULL, " ", &operands)!= NULL,
+        "Data processing mul-type got too many arguments: %s",operands_copy );      //checks too many arguments
     uint32_t sf = check_single_mode( 4,rd_r,rn_r,rm_r,ra_r); // ensure they are all the same type
 
     //get the actual register values
@@ -297,12 +292,26 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
 
     } else if (equals(opcode, "msub")) {
         //format: msub rd, rn, rm, ra
-        // for madd , x = 1,
+        // for msub , x = 1,
         return make_reg_mul_intr(1,operands);
 
     } else if (equals(opcode, "mul")) {
+        //alias for madd rd, rn, rm, rzr
+        //for madd , x=0
+        char *operands_mul;
+        //create new operands list with an extra instr taking the mode from the first reg, then input validation later will check if this is fine
+        asprintf(&operands_mul, "%s%s%c%s", operands," ", operands[0], "zr");
+        printf("%s\n", operands_mul);
+        return make_reg_mul_intr(0,operands_mul);
 
     } else if (equals(opcode, "mneg")) {
+        //alias for msub rd, rn, rm, rzr
+        //for msub, x =1
+        char *operands_mul;
+        //create new operands list with an extra instr taking the mode from the first reg, then input validation later will check if this is fine
+        asprintf(&operands_mul, "%s%s%c%s", operands," ", operands[0], "zr");
+        printf("%s\n", operands_mul);
+        return make_reg_mul_intr(1,operands_mul);
 
     // Branch
     } else if (equals(opcode, "b")) {

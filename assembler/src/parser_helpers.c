@@ -44,7 +44,9 @@ int check_single_mode( int count, ...) {
     for (int i = 0; i < count; i++) {
         char *reg = va_arg(args, char*);
         int current_type = (reg[0] == 'x') ? 1 : ((reg[0] == 'w') ? 0 : -1);
-
+        if (equals(reg,"wzr")|| equals(reg,"xzr")) {
+            continue;
+        }
         terminate_execution(current_type == -1, "Invalid register prefix %s", reg[0]);
 
         if (expected_type == -1) {
@@ -54,7 +56,7 @@ int check_single_mode( int count, ...) {
                                 "Cannot have more than a single mode for this instruction");
         }
 
-        // ensure no more letters encountered after type
+        // ensure no more letters encountered after type unless xzr or wzr
         char *ptr = reg + 1; // skip the type of register
         terminate_execution(*ptr == '\0',"Register missing index in %s",reg); // Ensure it's not just a singular letter
         while (*ptr != '\0') {

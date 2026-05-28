@@ -16,15 +16,18 @@ void parse_int_test(void) {
 
 void parse_b_instr_test(void) {
     printf("\nStarting test parse b instruction...\n");
-
     symbol_table table;
     init_symbol_table(&table);
+
+    // Add label and address to symbol table for testing
     add_entry(&table, "label", 0x6);
 
-    assert(parse_instruction("b label", &table, 0x0) == 0x14000006);
+    // Create a buffer for the instruction "b label" and check it's parsed correctly
+    char buffer[128];
+    snprintf(buffer, sizeof(buffer), "%s", "b label");
+    assert(parse_instruction(buffer, &table, 0x0) == 0x14000006);
 
     deinit_symbol_table(&table);
-
     printf("\nPassed test parse b instruction.\n");
 }
 

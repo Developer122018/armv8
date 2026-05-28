@@ -48,32 +48,11 @@ run-testsuite:
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
-    # Force git to clone explicitly into a predictable folder named 'testsuite_files'
     - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git testsuite_files
-    # Navigate in, install requirements, and navigate back out safely
     - cd testsuite_files && python3 -m pip install -r requirements.txt && cd ..
   script:
-    - echo "Locating run script inside testsuite_files..."
-    # Only search inside the cloned testsuite folder to avoid matching root repo files
-    - SCRIPT_PATH=$(find testsuite_files -name "run.py" | head -n 1)
-    - SCRIPT_DIR=$(dirname "$SCRIPT_PATH")
-
-    - echo "Found test suite runner at $SCRIPT_PATH. Navigating to its location..."
-    - cd "$SCRIPT_DIR"
-
-    - echo "Running ARMv8 Testsuite against compiled binaries..."
-    # Locate your compiled binaries from your workspace build artifacts using absolute paths
-    - ASSEMBLER_BIN=$(find /builds -type f -name "assembler" | head -n 1)
-    - EMULATOR_BIN=$(find /builds -type f -name "emulator" | head -n 1)
-
-    - echo "Using Assembler at $ASSEMBLER_BIN"
-    - echo "Using Emulator at $EMULATOR_BIN"
-
-    # Execute the test suite
-    - python3 run.py -a "$ASSEMBLER_BIN" -e "$EMULATOR_BIN" -pf
-  artifacts:
-    when: always
-    paths:
-      # Wildcard captures the test results regardless of how deep the directory is
-      - "**/test/actual_results/"
-    expire_in: 1 week
+    - echo "--- DEBUGGING: Printing all files inside testsuite_files ---"
+    - find testsuite_files -maxdepth 3
+    - echo "--------------------------------------------------------"
+    # Keeping a dummy exit code failure so the pipeline stops here cleanly while you inspect the logs
+    - exit 1

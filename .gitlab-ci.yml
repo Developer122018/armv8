@@ -46,15 +46,15 @@ unit-tests:
 
 run-testsuite:
   stage: test
-  # Ensures this only runs if both compilation jobs finish successfully
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
-    - git clone https://gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
+    # --- CHANGED LINE BELOW ---
+    # Authenticates the clone using your pipeline's built-in temporary token
+    - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
     - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
     - echo "Running ARMv8 Testsuite against compiled binaries..."
-    # Points the test suite to your custom binary locations and names
     - python3 armv8_testsuite/run.py -a ./assembler/assembler -e ./emulator/emulator -pf
   artifacts:
     when: always

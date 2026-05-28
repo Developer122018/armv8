@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../lib/symbol_table.h"
+#include "../lib/data_transfer_helpers.h"
+#include "../lib/parser_helpers.h"
 #include <stdint.h>
 
 #define equals(s1, s2) strcmp(s1, s2) == 0
@@ -20,9 +22,12 @@ uint32_t mask_to_width(uint8_t width);
 // Unconditional branch
 int32_t make_b_instr(char* operands, symbol_table* table);
 
+// Conditional branch
+int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table);
+
 // Register branch
 int32_t make_br_instr(char* operands);
 
 // Given a null terminated string containing an instruction and
 // a symbol table, return the assembled instruction word.
-int32_t parse_instruction(char* instruction, symbol_table* table);
+int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc);

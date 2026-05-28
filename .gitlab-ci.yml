@@ -49,15 +49,18 @@ run-testsuite:
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
-    # --- CHANGED LINE BELOW ---
-    # Authenticates the clone using your pipeline's built-in temporary token
     - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
+    # Stay in the root directory after installing requirements
     - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
+    - echo "Navigating into testsuite directory..."
+    - cd armv8_testsuite
     - echo "Running ARMv8 Testsuite against compiled binaries..."
-    - python3 armv8_testsuite/run.py -a ./assembler/assembler -e ./emulator/emulator -pf
+    # Paths to binaries are now relative to the armv8_testsuite folder (../)
+    - python3 run.py -a ../assembler/assembler -e ../emulator/emulator -pf
   artifacts:
     when: always
     paths:
+      # Relative to the root project workspace
       - armv8_testsuite/test/actual_results/
     expire_in: 1 week

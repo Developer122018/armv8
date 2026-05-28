@@ -52,7 +52,8 @@ run-testsuite:
     - cd testsuite_files && python3 -m pip install -r requirements.txt && cd ..
   script:
     - echo "--- DEBUGGING: Printing all files inside testsuite_files ---"
+    # Lists the files up to 3 levels deep so we can see what's inside
     - find testsuite_files -maxdepth 3
     - echo "--------------------------------------------------------"
-    # Keeping a dummy exit code failure so the pipeline stops here cleanly while you inspect the logs
+    # Forces the pipeline to stop here so you can read the printed file list safely
     - exit 1

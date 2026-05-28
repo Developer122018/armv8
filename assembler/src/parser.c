@@ -1,4 +1,6 @@
 #include "../lib/parser.h"
+#include "../lib/parser_helpers.h"
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -54,6 +56,39 @@ int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
 
     return (0b10101 << 26) | (simm19 << 5) | cond;
 }
+
+uint32_t make_reg_mul_intr(uint32_t x, char* operands, symbol_table* table) {
+    char* operands_copy = strdup(operands); // for error messaged
+    char* rd_r = strtok_r(NULL, " ", &operands);
+    char* rn_r = strtok_r(NULL, " ", &operands);
+    char* rm_r = strtok_r(NULL, " ", &operands);
+    char* ra_r = strtok_r(NULL, " ", &operands);
+    // NULL evaluates to 0 and anythign else evaluates to 1
+    terminate_execution(!rd_r || !ra_r || !rn_r || !rm_r ,table,
+        "madd requires 4 arguments, got too few: %s",operands_copy);         //checks too few arguments
+
+    terminate_execution(strtok_r(NULL, " ", &operands) != NULL,
+        table,"madd requires 4 arguments, got too many: %s", operands_copy); // checks too many arguments
+
+    uint32_t sf = check_single_mode(table,4,rd_r,rn_r,rm_r,ra_r); // ensure they are all the same type
+
+    //get the actual register values
+    uint32_t rd = get_valid_register(table,rd_r);
+    uint32_t rn = get_valid_register(table,rn_r);
+    uint32_t rm = get_valid_register(table,rm_r);
+    uint32_t ra = get_valid_register(table,ra_r);
+
+    //create the instruction using the specification
+    uint32_t instr = rd;
+    instr |= rn<<5;
+    instr |= ra<<10;
+    instr |= x<<15;
+    instr |= rm<<16;
+    instr |= 0b0011011000<<21;
+    instr |= sf<<31;
+    return instr;
+}
+
 
 int32_t make_br_instr(char* operands) {
     unsigned int xn;
@@ -197,6 +232,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 // TODO: fill in cases
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     // Separate opcode and operands by first space
+    remove_commas(instruction);
     char* operands;
     remove_commas(instruction);
     char* opcode = strtok_r(instruction, " ", &operands);
@@ -205,7 +241,9 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
 
     // char* x1 = strtok_r(NULL, ", ", &operands)
 
+    // Data Processing
     if (equals(opcode, "add")) {
+        // add rd, rn, <op2>
 
     } else if (equals(opcode, "adds")) {
 
@@ -250,13 +288,20 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     } else if (equals(opcode, "mvn")) {
 
     } else if (equals(opcode, "madd")) {
+        //format: madd rd, rn, rm, ra
+        // for madd , x = 0,
+        make_reg_mul_intr(0,operands,table);
 
     } else if (equals(opcode, "msub")) {
+        //format: madd rd, rn, rm, ra
+        // for madd , x = 1,
+        make_reg_mul_intr(0,operands,table);
 
     } else if (equals(opcode, "mul")) {
 
     } else if (equals(opcode, "mneg")) {
 
+    // Branch
     } else if (equals(opcode, "b")) {
         return make_b_instr(operands, table);
     } else if (strncmp(opcode, "b.", 2) == 0) {

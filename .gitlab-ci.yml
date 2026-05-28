@@ -43,24 +43,36 @@ unit-tests:
     # Removed -pedantic here as well to keep test compilations consistent
     - gcc -std=gnu11 test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror
     - ./test
-
 run-testsuite:
   stage: test
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
-    - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
-    # Stay in the root directory after installing requirements
-    - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
+    # Force git to clone explicitly into a predictable folder named 'testsuite_files'
+    - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git testsuite_files
+    # Navigate in, install requirements, and navigate back out safely
+    - cd testsuite_files && python3 -m pip install -r requirements.txt && cd ..
   script:
-    - echo "Navigating into testsuite directory..."
-    - cd armv8_testsuite
+    - echo "Locating run script..."
+    # This ensures we find run.py even if it is nested deep inside the cloned repo
+    - SCRIPT_PATH=$(find . -name "run.py" | head -n 1)
+    - SCRIPT_DIR=$(dirname "$SCRIPT_PATH")
+
+    - echo "Found run.py at $SCRIPT_PATH. Navigating to its location..."
+    - cd "$SCRIPT_DIR"
+
     - echo "Running ARMv8 Testsuite against compiled binaries..."
-    # Paths to binaries are now relative to the armv8_testsuite folder (../)
-    - python3 run.py -a ../assembler/assembler -e ../emulator/emulator -pf
+    # Dynamically locate your compiled binaries from the script's current directory
+    - ASSEMBLER_BIN=$(find /builds -type f -name "assembler" | head -n 1)
+    - EMULATOR_BIN=$(find /builds -type f -name "emulator" | head -n 1)
+
+    - echo "Using Assembler at $ASSEMBLER_BIN"
+    - echo "Using Emulator at $EMULATOR_BIN"
+
+    - python3 run.py -a "$ASSEMBLER_BIN" -e "$EMULATOR_BIN" -pf
   artifacts:
     when: always
     paths:
-      # Relative to the root project workspace
-      - armv8_testsuite/test/actual_results/
+      # Wildcard ensures test outputs are captured wherever the framework stored them
+      - "**/test/actual_results/"
     expire_in: 1 week

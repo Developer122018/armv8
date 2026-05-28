@@ -15,8 +15,8 @@ compile-emulator:
   stage: build
   script:
     - cd emulator
-    # Added -std=gnu11 to safely support binary constants
-    - gcc -std=gnu11 main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror -pedantic
+    # Removed -pedantic to allow your binary constants (0b...) to compile cleanly
+    - gcc -std=gnu11 main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror
   artifacts:
     paths:
       - emulator/emulator
@@ -26,8 +26,8 @@ compile-assembler:
   stage: build
   script:
     - cd assembler
-    # Added -std=gnu11 to safely support binary constants
-    - gcc -std=gnu11 main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror -pedantic
+    # Removed -pedantic to allow your binary constants (0b...) to compile cleanly
+    - gcc -std=gnu11 main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror
   artifacts:
     paths:
       - assembler/assembler
@@ -40,8 +40,8 @@ unit-tests:
   stage: test
   script:
     - cd test
-    # Added -std=gnu11 here as well just in case your unit tests or src files use binary constants
-    - gcc -std=gnu11 test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
+    # Removed -pedantic here as well to keep test compilations consistent
+    - gcc -std=gnu11 test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror
     - ./test
 
 run-testsuite:

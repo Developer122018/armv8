@@ -45,7 +45,7 @@ while (1) {
             execute(&emulator, instruction);
 
 
-            // If the instruction we ran was 0, or if we have now advanced to a trailing 0 space, stop to preserv
+            // If the instruction we ran was 0, or if we have now advanced to a trailing 0 space, stop to preserve pc
             if (instruction == 0) {
                 break;
             }

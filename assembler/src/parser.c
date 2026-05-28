@@ -15,41 +15,36 @@ uint32_t mask_to_width(uint8_t width) {
 
 int32_t make_b_instr(char* operands, symbol_table* table) {
     // Get simm26 from label in lookup table
-    uint32_t simm26 = lookup(table, operands) & mask_to_width(26);
+    uint32_t simm26 = lookup( table, operands) & mask_to_width(26);
     // TODO: assume lookup succeeds?
 
     return (0b101 << 26) | simm26;
 }
 
-uint32_t make_reg_mul_intr(uint32_t x, char* operands, symbol_table* table) {
-    char* operands_copy = strdup(operands); // for error messaged
-    char* rd_r = strtok_r(NULL, " ", &operands);
-    char* rn_r = strtok_r(NULL, " ", &operands);
-    char* rm_r = strtok_r(NULL, " ", &operands);
-    char* ra_r = strtok_r(NULL, " ", &operands);
-    // NULL evaluates to 0 and anythign else evaluates to 1
-    terminate_execution(!rd_r || !ra_r || !rn_r || !rm_r ,table,
-        "madd requires 4 arguments, got too few: %s",operands_copy);         //checks too few arguments
+int32_t make_reg_mul_intr(uint32_t x, char* operands) {
+    char* rd_r = strtok(operands, " ");
+    char* rn_r = strtok(NULL, " ");
+    char* rm_r = strtok(NULL, " ");
+    char* ra_r = strtok(NULL, " ");
+     // assume syntactically correct so only gets 4 args
 
-    terminate_execution(strtok_r(NULL, " ", &operands) != NULL,
-        table,"madd requires 4 arguments, got too many: %s", operands_copy); // checks too many arguments
-
-    uint32_t sf = check_single_mode(table,4,rd_r,rn_r,rm_r,ra_r); // ensure they are all the same type
+    uint32_t sf = check_single_mode( 4,rd_r,rn_r,rm_r,ra_r); // ensure they are all the same type
 
     //get the actual register values
-    uint32_t rd = get_valid_register(table,rd_r);
-    uint32_t rn = get_valid_register(table,rn_r);
-    uint32_t rm = get_valid_register(table,rm_r);
-    uint32_t ra = get_valid_register(table,ra_r);
+    uint32_t rd = get_valid_register(rd_r);
+    uint32_t rn = get_valid_register(rn_r);
+    uint32_t rm = get_valid_register(rm_r);
+    uint32_t ra = get_valid_register(ra_r);
 
     //create the instruction using the specification
-    uint32_t instr = rd;
+    int32_t instr = rd;
     instr |= rn<<5;
     instr |= ra<<10;
     instr |= x<<15;
     instr |= rm<<16;
     instr |= 0b0011011000<<21;
     instr |= sf<<31;
+
     return instr;
 }
 
@@ -120,12 +115,12 @@ int32_t parse_instruction(char* instruction, symbol_table* table) {
     } else if (equals(opcode, "madd")) {
         //format: madd rd, rn, rm, ra
         // for madd , x = 0,
-        make_reg_mul_intr(0,operands,table);
+        return make_reg_mul_intr(0,operands);
 
     } else if (equals(opcode, "msub")) {
-        //format: madd rd, rn, rm, ra
+        //format: msub rd, rn, rm, ra
         // for madd , x = 1,
-        make_reg_mul_intr(0,operands,table);
+        return make_reg_mul_intr(1,operands);
 
     } else if (equals(opcode, "mul")) {
 

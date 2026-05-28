@@ -26,3 +26,5 @@ int32_t make_br_instr(char* operands);
 // Given a null terminated string containing an instruction and
 // a symbol table, return the assembled instruction word.
 int32_t parse_instruction(char* instruction, symbol_table* table);
+
+int32_t make_reg_mul_intr(uint32_t x, char* operands);

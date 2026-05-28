@@ -26,6 +26,7 @@ int main() {
     symbol_table_add_lookup_test();
 
     parse_int_test();
+    parse_instr_tests();
 
     // Add assembler tests here...
     data_transfer_tests();

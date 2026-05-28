@@ -48,12 +48,27 @@ run-testsuite:
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
-    - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git testsuite_files
-    - cd testsuite_files && python3 -m pip install -r requirements.txt && cd ..
+    # Clone normally into the default folder name
+    - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
+    # Move inside and install the python dependencies
+    - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
-    - echo "--- DEBUGGING: Printing all files inside testsuite_files ---"
-    # Lists the files up to 3 levels deep so we can see what's inside
-    - find testsuite_files -maxdepth 3
-    - echo "--------------------------------------------------------"
-    # Forces the pipeline to stop here so you can read the printed file list safely
-    - exit 1
+    # Safely look up absolute paths for your compiled binaries
+    - ASSEMBLER_BIN=$(find $(pwd) -type f -path "*/assembler/assembler" | head -n 1)
+    - EMULATOR_BIN=$(find $(pwd) -type f -path "*/emulator/emulator" | head -n 1)
+
+    - echo "Using Assembler at $ASSEMBLER_BIN"
+    - echo "Using Emulator at $EMULATOR_BIN"
+
+    # Navigate directly into the test suite where the 'run' script lives
+    - cd armv8_testsuite
+
+    # Ensure the 'run' script has execution permissions, then run it!
+    - chmod +x run
+    - ./run -a "$ASSEMBLER_BIN" -e "$EMULATOR_BIN" -pf
+  artifacts:
+    when: always
+    paths:
+      # Captures the output results from the test folder
+      - armv8_testsuite/test/actual_results/
+    expire_in: 1 week

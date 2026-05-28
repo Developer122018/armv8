@@ -40,12 +40,17 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     }
 
     // Parse Xn from token1 (skip the initial '[')
-    int xn;
-    if (strncmp(token1 + 1, "SP", 2) == 0 || strncmp(token1 + 1, "sp", 2) == 0) {
-        xn = 31;
-    } else {
-        xn = atoi(token1 + 1);
+    char* base_reg_str = token1;
+    if (base_reg_str[0] == '[') {
+        base_reg_str++;
     }
+
+    // Skip the 'X' or 'W' register size prefix
+    if (base_reg_str[0] == 'X' || base_reg_str[0] == 'W') {
+        base_reg_str++;
+    }
+    int xn = atoi(base_reg_str);
+
 
     // Check if the bracket closed only contained one register
     int bracket_closed_early = (strchr(token1, ']') != NULL);

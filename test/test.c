@@ -4,6 +4,7 @@
 #include "./emulator/instruction_helper_test.c"
 #include "./emulator/transfer_data_test.c"
 #include "./emulator/branch_test.c"
+#include "./assembler/data_transfer_tests.c"
 #include <stdio.h>
 
 int main() {
@@ -27,6 +28,7 @@ int main() {
     parse_int_test();
 
     // Add assembler tests here...
+    data_transfer_tests();
 
     printf("\nAll assembler tests passed!\n");
 

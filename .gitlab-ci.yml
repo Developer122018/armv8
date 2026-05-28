@@ -53,26 +53,27 @@ run-testsuite:
     # Navigate in, install requirements, and navigate back out safely
     - cd testsuite_files && python3 -m pip install -r requirements.txt && cd ..
   script:
-    - echo "Locating run script..."
-    # This ensures we find run.py even if it is nested deep inside the cloned repo
-    - SCRIPT_PATH=$(find . -name "run.py" | head -n 1)
+    - echo "Locating run script inside testsuite_files..."
+    # Only search inside the cloned testsuite folder to avoid matching root repo files
+    - SCRIPT_PATH=$(find testsuite_files -name "run.py" | head -n 1)
     - SCRIPT_DIR=$(dirname "$SCRIPT_PATH")
 
-    - echo "Found run.py at $SCRIPT_PATH. Navigating to its location..."
+    - echo "Found test suite runner at $SCRIPT_PATH. Navigating to its location..."
     - cd "$SCRIPT_DIR"
 
     - echo "Running ARMv8 Testsuite against compiled binaries..."
-    # Dynamically locate your compiled binaries from the script's current directory
+    # Locate your compiled binaries from your workspace build artifacts using absolute paths
     - ASSEMBLER_BIN=$(find /builds -type f -name "assembler" | head -n 1)
     - EMULATOR_BIN=$(find /builds -type f -name "emulator" | head -n 1)
 
     - echo "Using Assembler at $ASSEMBLER_BIN"
     - echo "Using Emulator at $EMULATOR_BIN"
 
+    # Execute the test suite
     - python3 run.py -a "$ASSEMBLER_BIN" -e "$EMULATOR_BIN" -pf
   artifacts:
     when: always
     paths:
-      # Wildcard ensures test outputs are captured wherever the framework stored them
+      # Wildcard captures the test results regardless of how deep the directory is
       - "**/test/actual_results/"
     expire_in: 1 week

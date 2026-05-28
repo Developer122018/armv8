@@ -48,27 +48,26 @@ run-testsuite:
   needs: ["compile-emulator", "compile-assembler"]
   before_script:
     - apt-get update && apt-get install -y git build-essential
-    # Clone normally into the default folder name
     - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
-    # Move inside and install the python dependencies
     - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
-    # Safely look up absolute paths for your compiled binaries
+    # 1. Find your absolute binary locations from the build artifacts
     - ASSEMBLER_BIN=$(find $(pwd) -type f -path "*/assembler/assembler" | head -n 1)
     - EMULATOR_BIN=$(find $(pwd) -type f -path "*/emulator/emulator" | head -n 1)
 
-    - echo "Using Assembler at $ASSEMBLER_BIN"
-    - echo "Using Emulator at $EMULATOR_BIN"
+    - echo "Copying binaries directly into the testsuite expectations..."
+    # 2. Force-copy your binaries to overwrite their hardcoded targets
+    - cp "$ASSEMBLER_BIN" armv8_testsuite/solution/assemble
+    - cp "$EMULATOR_BIN" armv8_testsuite/solution/emulate
 
-    # Navigate directly into the test suite where the 'run' script lives
+    # 3. Enter the test suite directory
     - cd armv8_testsuite
 
-    # Ensure the 'run' script has execution permissions, then run it!
-    - chmod +x run
-    - ./run -a "$ASSEMBLER_BIN" -e "$EMULATOR_BIN" -pf
+    # 4. Make sure everything is executable and run it cleanly without arguments
+    - chmod +x run solution/assemble solution/emulate
+    - ./run -pf
   artifacts:
     when: always
     paths:
-      # Captures the output results from the test folder
       - armv8_testsuite/test/actual_results/
     expire_in: 1 week

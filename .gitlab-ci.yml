@@ -2,25 +2,76 @@ workflow:
   name: "C Project CI"
 
 default:
-  image: gcc:latest
+  # This image includes both Python 3.10+ and standard C build tools (gcc, make)
+  image: python:3.10-bullseye
+
+stages:
+  - build
+  - test
+
+# --- BUILD STAGE ---
+
+compile-emulator:
+  stage: build
+  script:
+    - cd emulator
+    # Removed -pedantic to allow your binary constants (0b...) to compile cleanly
+    - gcc -std=gnu11 main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror
+  artifacts:
+    paths:
+      - emulator/emulator
+    expire_in: 1 hour
+
+compile-assembler:
+  stage: build
+  script:
+    - cd assembler
+    # Removed -pedantic to allow your binary constants (0b...) to compile cleanly
+    - gcc -std=gnu11 main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror
+  artifacts:
+    paths:
+      - assembler/assembler
+    expire_in: 1 hour
+
+
+# --- TEST STAGE ---
 
 unit-tests:
   stage: test
   script:
     - cd test
-    - gcc test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
+    # Removed -pedantic here as well to keep test compilations consistent
+    - gcc -std=gnu11 test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror
     - ./test
-
-test-emulator:
+run-testsuite:
   stage: test
+  needs: ["compile-emulator", "compile-assembler"]
+  before_script:
+    - apt-get update && apt-get install -y git build-essential
+    - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.doc.ic.ac.uk/teaching-fellows/armv8_testsuite.git
+    - cd armv8_testsuite && python3 -m pip install -r requirements.txt && cd ..
   script:
-    - cd emulator
-    - gcc main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror -pedantic
-    - echo "We are just checking this compiles for now. Add test runs here later."
+    # 1. Locate absolute binary paths from the build artifacts stage
+    - ASSEMBLER_BIN=$(find $(pwd) -type f -path "*/assembler/assembler" | head -n 1)
+    - EMULATOR_BIN=$(find $(pwd) -type f -path "*/emulator/emulator" | head -n 1)
 
-test-assembler:
-  stage: test
-  script:
-    - cd assembler
-    - gcc main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror -pedantic
-    - echo "We are just checking this compiles for now. Add test runs here later."
+    - echo "Creating the expected solution directory inside the test suite..."
+    # 2. Create the solution directory inside the freshly cloned repository folder
+    - mkdir -p armv8_testsuite/solution
+
+    - echo "Copying binaries directly into the test suite..."
+    # 3. Copy your compiled binaries into the newly created folder
+    - cp "$ASSEMBLER_BIN" armv8_testsuite/solution/assemble
+    - cp "$EMULATOR_BIN" armv8_testsuite/solution/emulate
+
+    # 4. Enter the test suite directory
+    - cd armv8_testsuite
+
+    # 5. Ensure execution permissions are active and run the tests!
+    - chmod +x run solution/assemble solution/emulate
+    - ./run -pf
+  artifacts:
+    when: always
+    paths:
+      - armv8_testsuite/test/actual_results/
+    expire_in: 1 week

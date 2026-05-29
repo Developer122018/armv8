@@ -31,7 +31,40 @@ void parse_b_instr_test(void) {
     printf("\nPassed test parse b instruction.\n");
 }
 
+void parse_b_cond_instr_test(void) {
+    printf("\nStarting test parse b.cond instruction...\n");
+    symbol_table table;
+    init_symbol_table(&table);
+
+    // Add label and address to symbol table for testing
+    add_entry(&table, "label", 0x6);
+
+    // Create a buffer for the instruction "b.ge label" and check it's parsed correctly
+    char buffer[128];
+    snprintf(buffer, sizeof(buffer), "%s", "b.ge label");
+    assert(parse_instruction(buffer, &table, 0x0) == 0x540000CA);
+
+    deinit_symbol_table(&table);
+    printf("\nPassed test parse b.cond instruction.\n");
+}
+
+void parse_br_instr_test(void) {
+    printf("\nStarting test parse br instruction...\n");
+    symbol_table table;
+    init_symbol_table(&table);
+
+    // Create a buffer for the instruction "br x5" and check it's parsed correctly
+    char buffer[128];
+    snprintf(buffer, sizeof(buffer), "%s", "br x5");
+    assert(parse_instruction(buffer, &table, 0x0) == 0xD61F00A0);
+
+    deinit_symbol_table(&table);
+    printf("\nPassed test parse br instruction.\n");
+}
+
 // Run all tests
 void parse_instr_tests(void) {
     parse_b_instr_test();
+    parse_b_cond_instr_test();
+    parse_br_instr_test();
 }

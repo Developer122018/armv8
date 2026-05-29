@@ -97,9 +97,128 @@ void mneg_tests() {
     deinit_symbol_table(&table);
 }
 
+void and_tests() {
+    symbol_table table;
+    init_symbol_table(&table);
+    char buffer[256];
+    strcpy(buffer, "and w0, w1, w2");
+    //printf("%0x",parse_instruction(buffer,&table,0));
+
+    strcpy(buffer, "and w0, w1, w2, lsl, #10");
+    //printf("%0x",parse_instruction(buffer,&table,0));
+
+    deinit_symbol_table(&table);
+}
+
+void add_tests() {
+    symbol_table table;
+    init_symbol_table(&table);
+    char buffer[256];
+
+    strcpy(buffer, "add w0, w1, #15");
+    assert(0x11003C20 == parse_instruction(buffer,&table,0));
+
+    strcpy(buffer, "add x5, x6, #2, lsl #12");
+    assert(0x914008C5 == parse_instruction(buffer,&table,0));
+
+    deinit_symbol_table(&table);
+}
+
+void adds_tests() {
+    symbol_table table;
+    init_symbol_table(&table);
+    char buffer[256];
+
+    strcpy(buffer, "adds w2, w3, #0");
+    assert(0x31000062 == parse_instruction(buffer,&table,0));
+
+    strcpy(buffer, "adds w4, w5, #1");
+    assert(0x310004A4 == parse_instruction(buffer,&table,0));
+
+    strcpy(buffer, "adds x10, x11, #1");
+    assert(0xB100056A == parse_instruction(buffer,&table,0));
+
+    deinit_symbol_table(&table);
+}
+
+void sub_tests() {
+    symbol_table table;
+    init_symbol_table(&table);
+    char buffer[256];
+
+    strcpy(buffer, "sub x20, x21, #1000");
+    assert(0xd10fa2b4 == parse_instruction(buffer,&table,0));
+
+    deinit_symbol_table(&table);
+}
+
+void subs_tests() {
+    symbol_table table;
+    init_symbol_table(&table);
+    char buffer[256];
+
+    strcpy(buffer, "subs w12, w13, #10");
+    assert(0x710029AC == parse_instruction(buffer,&table,0));
+
+    strcpy(buffer, "subs w14, w15, #20");
+    assert(0x710051EE == parse_instruction(buffer,&table,0));
+
+    strcpy(buffer, "subs xzr, x0, #5");
+    assert(0xF100141F == parse_instruction(buffer,&table,0));
+
+    deinit_symbol_table(&table);
+}
+
+void test_cmp() {
+    char instr1[] = "cmp x0, x1";
+
+    int32_t res1 = parse_instruction(instr1, NULL, 0);
+    assert(res1 == 0xeb01001f);
+
+    char instr2[] = "cmp w5, #10";
+    int32_t res2 = parse_instruction(instr2, NULL, 0);
+    assert(res2 == 0x710028bf);
+}
+
+void test_cmn() {
+    char instr1[] = "cmn x2, x3";
+    int32_t res1 = parse_instruction(instr1, NULL, 0);
+    assert(res1 == 0xab03005f);
+
+    char instr2[] = "cmn w4, #5";
+    int32_t res2 = parse_instruction(instr2, NULL, 0);
+    assert(res2 == 0x3100149f);
+}
+
+void test_neg() {
+    char instr1[] = "neg x5, x6";
+    int32_t res1 = parse_instruction(instr1, NULL, 0);
+    assert(res1 == 0xcb0603e5);
+
+    char instr2[] = "neg w10, w11";
+    int32_t res2 = parse_instruction(instr2, NULL, 0);
+    assert(res2 == 0x4b0b03ea);
+}
+
+void test_negs() {
+    char instr1[] = "negs x12, x13";
+    int32_t res1 = parse_instruction(instr1, NULL, 0);
+    assert(res1 == 0xeb0d03ec);
+}
+
 void data_processing_tests() {
     madd_tests();
     msub_tests();
     mul_tests();
     mneg_tests();
+    and_tests();
+    add_tests();
+    adds_tests();
+    sub_tests();
+    subs_tests();
+    test_cmp();
+    test_cmn();
+    test_neg();
+    test_negs();
+    printf("--- ALL DATA PROCESSING TESTS PASSED SUCCESSFULLY ---\n");
 }

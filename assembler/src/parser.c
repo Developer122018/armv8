@@ -57,6 +57,18 @@ int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
     return (0b10101 << 26) | (simm19 << 5) | cond;
 }
 
+int32_t make_br_instr(char* operands) {
+    uint32_t xn;
+    if (equals(operands, "xzr")) {
+        xn = 0b11111;
+    } else {
+        // operands + 1 points to the next character after the 'x', which is a decimal number
+        xn = strtol(operands + 1, NULL, 10) & mask_to_width(5);
+    }
+
+    return (0xD61F << 16) | (xn << 5);
+}
+
 int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     char* operands_copy = strdup(operands); // for error messaged
     char* rd_r = strtok_r(NULL, " ", &operands);
@@ -156,15 +168,6 @@ int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
     return instr;
 
 }
-
-int32_t make_br_instr(char* operands) {
-    unsigned int xn;
-    sscanf(operands, "%u", &xn);
-    xn &= mask_to_width(5);
-
-    return (0xD61F << 16) | (xn << 5);
-}
-
 
 int32_t make_store(int L, int sf, int rt, char* operands)
 {
@@ -304,8 +307,6 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     char* opcode = strtok_r(instruction, " ", &operands);
     // For instructions with multiple operands, extract each one with `strtok_r(NULL, " ", &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.
-
-    // char* x1 = strtok_r(NULL, ", ", &operands)
 
     // Data Processing
     if (equals(opcode, "add")) {

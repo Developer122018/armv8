@@ -106,16 +106,19 @@ int32_t get_shift(char* shift) {
     if (equals("lsl",shift)) {
         return 0b00;
     }
-     if (equals("lsr",shift)) {
+    if (equals("lsr",shift)) {
         return 0b01;
     }
-     if (equals("asr",shift)) {
+    if (equals("asr",shift)) {
         return 0b10;
     }
-     if (equals("ror",shift)) {
+    if (equals("ror",shift)) {
         return 0b11;
     }
-    terminate_execution(1,"Incorrect shift type: %s",shift);
+
+    printf("Incorrect shift type: %s\n",shift);
+    exit(1);
+
 }
 
 

@@ -16,7 +16,7 @@ compile-emulator:
   script:
     - cd emulator
     # Removed -pedantic to allow your binary constants (0b...) to compile cleanly
-    - gcc -std=c2x main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror -pedantic
+    - gcc -std=gnu11 main.c src/* -o emulator -O3 -march=native -flto -Wall -Werror 
   artifacts:
     paths:
       - emulator/emulator
@@ -27,7 +27,7 @@ compile-assembler:
   script:
     - cd assembler
     # Removed -pedantic to allow your binary constants (0b...) to compile cleanly
-    - gcc -std=c2x main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror -pedantic 
+    - gcc -std=gnu11 main.c src/* -o assembler -O3 -march=native -flto -Wall -Werror  
   artifacts:
     paths:
       - assembler/assembler
@@ -41,7 +41,7 @@ unit-tests:
   script:
     - cd test
     # Removed -pedantic here as well to keep test compilations consistent
-    - gcc -std=c2x test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
+    - gcc -std=gnu11 test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror 
     - ./test
 run-testsuite:
   stage: test

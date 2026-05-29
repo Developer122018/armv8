@@ -88,6 +88,74 @@ int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     return instr;
 }
 
+int32_t get_shift(char* shift) {
+    // gives opc for a shift type
+    if (equals("lsl",shift)) {
+        return 0b00;
+    }
+    else if (equals("lsr",shift)) {
+        return 0b01;
+    }
+    else if (equals("asr",shift)) {
+        return 0b10;
+    }
+    else if (equals("ror",shift)) {
+        return 0b11;
+    }
+    terminate_execution(1,"Incorrect shift type: %s",shift);
+}
+
+int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
+    // logical so bit 24 is 0 and bit 21 is N
+    // since this is the bit-logic group which requires 0xxx and M = 1
+    char* operands_copy = strdup(operands); // for error messaged
+    char* rd_r = strtok_r(operands, " ", &operands);
+    char* rn_r = strtok_r(NULL, " ", &operands);
+    char* rm_r = strtok_r(NULL, " ", &operands);
+    //either has value or null
+    char* possible_shift = strtok_r(NULL, " ", &operands); // lsl/lsr/ror,asr
+    char* imm_c = strtok_r(NULL, " ", &operands);  //#imm value
+    int32_t imm;
+    int32_t shift;
+
+    if (possible_shift != NULL) {  //ensures that there is a shift
+        shift = get_shift(possible_shift);
+        terminate_execution(imm_c[0] != '#', "Incorrecectly formatted immediate: %s",imm_c);
+        imm = strtol(imm_c+1,NULL,10); //ignores the #
+    }
+    else {  //no shift so set arb shift with shift value as 0
+        shift = 0b00;
+        imm = 0;
+    }
+
+    //get the actual register values
+    uint32_t rd = get_valid_register(rd_r);
+    uint32_t rn = get_valid_register(rn_r);
+    uint32_t rm = get_valid_register(rm_r);
+
+    int sf = check_single_mode(3,rd_r,rn_r,rm_r);
+    terminate_execution((sf?imm>63: imm>31),"Shift too big for this instruction");
+
+    //make speciifc opr according to instr
+    int32_t opr = N;
+    opr |= shift<<1;
+    opr |= 0 << 3; // should not be required but putting in for clarity
+
+    //making final instr
+    int32_t instr;
+    instr = rd;
+    instr |= rn<<5;
+    instr |= imm<<10;  // our imm is our operand
+    instr |= rm<<16;
+    instr |= opr<<21;
+    instr |= 0b101<<25;
+    instr |= 0b0 <<28;  // M = 0 should not be required but put in for clarity
+    instr |= opc <<29;
+    instr |= sf<<31;
+
+    return instr;
+
+}
 
 int32_t make_br_instr(char* operands) {
     unsigned int xn;
@@ -258,20 +326,36 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     } else if (equals(opcode, "negs")) {
 
     } else if (equals(opcode, "and")) {
+        //opc = 00, N = 0
+        return make_reg_bit_logic_instr(0b00,0b0,operands);
 
     } else if (equals(opcode, "ands")) {
+        //opc = 11, N = 0
+        return make_reg_bit_logic_instr(0b11,0b0,operands);
 
     } else if (equals(opcode, "bic")) {
+        //opc = 00, N = 1
+        return make_reg_bit_logic_instr(0b00,0b1,operands);
 
     } else if (equals(opcode, "bics")) {
+        //opc = 11, N = 1
+        return make_reg_bit_logic_instr(0b11,0b1,operands);
 
     } else if (equals(opcode, "eor")) {
+        //opc = 10, N = 0
+        return make_reg_bit_logic_instr(0b10,0b0,operands);
 
     } else if (equals(opcode, "orr")) {
+        //opc = 01, N = 0
+        return make_reg_bit_logic_instr(0b01,0b0,operands);
 
     } else if (equals(opcode, "eon")) {
+        //opc = 10, N = 1
+        return make_reg_bit_logic_instr(0b10,0b1,operands);
 
     } else if (equals(opcode, "orn")) {
+        //opc = 01, N = 1
+        return make_reg_bit_logic_instr(0b01,0b1,operands);
 
     } else if (equals(opcode, "tst")) {
 
@@ -301,7 +385,6 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         char *operands_mul;
         //create new operands list with an extra instr taking the mode from the first reg, then input validation later will check if this is fine
         asprintf(&operands_mul, "%s%s%c%s", operands," ", operands[0], "zr");
-        printf("%s\n", operands_mul);
         return make_reg_mul_intr(0,operands_mul);
 
     } else if (equals(opcode, "mneg")) {
@@ -310,7 +393,6 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         char *operands_mul;
         //create new operands list with an extra instr taking the mode from the first reg, then input validation later will check if this is fine
         asprintf(&operands_mul, "%s%s%c%s", operands," ", operands[0], "zr");
-        printf("%s\n", operands_mul);
         return make_reg_mul_intr(1,operands_mul);
 
     // Branch

@@ -3,12 +3,16 @@
 #include <stdio.h>
 #include "../lib/parser.h"
 #include <ctype.h>
-
-
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+
+int32_t parse_int(char* integer) {
+    return strtol(integer, NULL, 0); // Base 0 detects hexadecimal (prefix "0x") or decimal (no prefix)
+}
+
+uint32_t mask_to_width(uint8_t width) {
+    // Generate mask with mask_width by setting bit above to 1, then subtracting 1
+    return (uint32_t) ((1ull << (width + 1)) - 1);
+}
 
 void terminate_execution(int exit_cond, const char* error_format, ...) {
     if (exit_cond) {

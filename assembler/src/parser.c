@@ -224,7 +224,7 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
     if (possible_shift != NULL) {
         terminate_execution(!(equals(possible_shift ,"lsl")),
             "Incorrect shift type: %s. Can only use lsl in wide move.", possible_shift);
-        hw = strtol(operands + 1, NULL, 10); // Skip '#'
+        hw = strtol(operands + 1, NULL, 10) / 16; // Skip '#'
     }
 
     return sf << 31 | opc << 29 | 0b100101 << 23 | hw << 21 | imm16 << 5 | rd;

@@ -209,6 +209,27 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
 
     }
 
+int32_t make_wide_move_instr(uint8_t opc, char* operands) {
+    char* rd_r = strtok_r(NULL, " ", &operands);
+    char* imm = strtok_r(NULL, " ", &operands);
+    char* possible_shift = strtok_r(NULL, " ", &operands);
+
+    int sf = check_single_mode(1, rd_r);
+    uint32_t rd = get_valid_register(rd_r);
+    uint16_t imm16 = strtol(imm + 1, NULL, 10); // Skip '#'
+    uint8_t hw = 0;
+
+    terminate_execution(imm16 >= pow(2,16),"The immediate value %s is too large.", imm);
+
+    if (possible_shift != NULL) {
+        terminate_execution(!(equals(possible_shift ,"lsl")),
+            "Incorrect shift type: %s. Can only use lsl in wide move.", possible_shift);
+        hw = strtol(operands + 1, NULL, 10); // Skip '#'
+    }
+
+    return sf << 31 | opc << 29 | 0b100101 << 23 | hw << 21 | imm16 << 5 | rd;
+}
+
 int32_t make_data_processing_arithmetic_instr(uint32_t opc, char* operands) {
     // this deals with both reg type and imm type
     char* rd_r = strtok_r(operands, " ", &operands);
@@ -367,10 +388,10 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 
 }
 
-// TODO: fill in cases
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
-    // Separate opcode and operands by first space
     remove_commas(instruction);
+
+    // Separate opcode and operands by first space
     char* operands;
     char* opcode = strtok_r(instruction, " ", &operands);
     // For instructions with multiple operands, extract each one with `strtok_r(NULL, " ", &operands);`
@@ -465,20 +486,40 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     } if (equals(opcode, "orn")) {
         //opc = 01, N = 1
         return make_reg_bit_logic_instr(0b01,0b1,operands);
-
-    } if (equals(opcode, "tst")) {
-
-    } if (equals(opcode, "movk")) {
-
-    } if (equals(opcode, "movn")) {
-
-    } if (equals(opcode, "movz")) {
-
-    } if (equals(opcode, "mov")) {
-
-    } if (equals(opcode, "mvn")) {
-
-    } if (equals(opcode, "madd")) {
+    }
+    if (equals(opcode, "tst")) { // `tst rn, <op2>` is alias of `ands rzr, rn, <op2>`
+        char* operands_ands;
+        asprintf(&operands_ands, "%czr %s", operands[0], operands); // operands[0] is 'x' or 'w'
+        int32_t res = make_reg_bit_logic_instr(0b11, 0b0, operands_ands);
+        free(operands_ands);
+        return res;
+    }
+    if (equals(opcode, "movk")) {
+        return make_wide_move_instr(0b11, operands);
+    }
+    if (equals(opcode, "movn")) {
+        return make_wide_move_instr(0b00, operands);
+    }
+    if (equals(opcode, "movz")) {
+        return make_wide_move_instr(0b10, operands);
+    }
+    if (equals(opcode, "mov")) { // `mov rd, rm` is alias of `orr rd, rzr, rm`
+        char* operands_orr;
+        char* rd_r = strtok_r(NULL, " ", &operands);
+        asprintf(&operands_orr, "%s %czr %s", rd_r, rd_r[0], operands); // rd_r[0] is 'x' or 'w'
+        int32_t res = make_reg_bit_logic_instr(0b01, 0b0, operands_orr);
+        free(operands_orr);
+        return res;
+    }
+    if (equals(opcode, "mvn")) { // `mvn rd, <op2>` is alias of `orn rd, rzr, <op2>`
+        char* operands_orn;
+        char* rd_r = strtok_r(NULL, " ", &operands);
+        asprintf(&operands_orn, "%s %czr %s", rd_r, rd_r[0], operands); // rd_r[0] is 'x' or 'w'
+        int32_t res = make_reg_bit_logic_instr(0b01, 0b1, operands_orn);
+        free(operands_orn);
+        return res;
+    }
+    if (equals(opcode, "madd")) {
         //format: madd rd, rn, rm, ra
         //for madd , x = 0,
         return make_reg_mul_intr(0,operands);

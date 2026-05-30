@@ -388,6 +388,14 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 
 }
 
+void make_compare_alias_operands(char** operands_ptr) {
+    char* temp;
+    // operands[0] is 'x' or 'w', use same prefix for rzr
+    asprintf(&temp, "%czr %s", *operands_ptr[0], *operands_ptr);
+    free(*operands_ptr);
+    *operands_ptr = temp;
+}
+
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     remove_commas(instruction);
 
@@ -396,6 +404,20 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     char* opcode = strtok_r(instruction, " ", &operands);
     // For instructions with multiple operands, extract each one with `strtok_r(NULL, " ", &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.
+
+    // Replace alias opcode and operands in place, then falls through to the right condition below
+    if (equals(opcode, "cmp")) { // `cmp rn, <op2>` is alias of `subs rzr, rn, <op2>`
+        opcode = "subs";
+        make_compare_alias_operands(&operands);
+    }
+    else if (equals(opcode, "cmn")) { // `cmn rn, <op2>` is alias of `adds rzr, rn, <op2>`
+        opcode = "adds";
+        make_compare_alias_operands(&operands);
+    }
+    else if (equals(opcode, "tst")) { // `tst rn, <op2>` is alias of `ands rzr, rn, <op2>`
+        opcode = "ands";
+        make_compare_alias_operands(&operands);
+    }
 
     // Data Processing
     if (equals(opcode, "add")) {
@@ -416,24 +438,6 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         // subs rd, rn, <op2>
         //opc = 11
         return make_data_processing_arithmetic_instr(0b11,operands);
-
-    } if (equals(opcode, "cmp")) {
-        // subs xzr, rn, rm
-        // opc = 11
-        char *operands_cmp;
-        asprintf(&operands_cmp, "%czr %s", operands[0], operands);
-        int32_t res = make_data_processing_arithmetic_instr(0b11, operands_cmp);
-        free(operands_cmp);
-        return res;
-
-    } if (equals(opcode, "cmn")) {
-        // adds xzr, rn, rm
-        // opc = 0b01
-        char *operands_cmn;
-        asprintf(&operands_cmn, "%czr %s", operands[0], operands);
-        int32_t res = make_data_processing_arithmetic_instr(0b01, operands_cmn);
-        free(operands_cmn);
-        return res;
 
     } if (equals(opcode, "neg")) {
         //sub rd, xzr, rm
@@ -486,13 +490,6 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     } if (equals(opcode, "orn")) {
         //opc = 01, N = 1
         return make_reg_bit_logic_instr(0b01,0b1,operands);
-    }
-    if (equals(opcode, "tst")) { // `tst rn, <op2>` is alias of `ands rzr, rn, <op2>`
-        char* operands_ands;
-        asprintf(&operands_ands, "%czr %s", operands[0], operands); // operands[0] is 'x' or 'w'
-        int32_t res = make_reg_bit_logic_instr(0b11, 0b0, operands_ands);
-        free(operands_ands);
-        return res;
     }
     if (equals(opcode, "movk")) {
         return make_wide_move_instr(0b11, operands);

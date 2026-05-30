@@ -391,7 +391,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 void make_compare_alias_operands(char** operands_ptr) {
     char* temp;
     // operands[0] is 'x' or 'w', use same prefix for rzr
-    asprintf(&temp, "%czr %s", *operands_ptr[0], *operands_ptr);
+    asprintf(&temp, "%czr %s", (*operands_ptr)[0], *operands_ptr);
     free(*operands_ptr);
     *operands_ptr = temp;
 }

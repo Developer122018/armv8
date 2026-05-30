@@ -1,6 +1,5 @@
 #include "../lib/parser.h"
 #include "../lib/parser_helpers.h"
-#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -10,64 +9,6 @@
     if (dest == NULL) { printf("ERROR: Missing destination register\n"); exit(1); } \
     int sf = (dest[0] == 'x') ? 1 : 0; \
     int rt = parse_int(dest + 1); \
-
-int32_t parse_int(char* integer) {
-    return strtol(integer, NULL, 0); // Base 0 detects hexadecimal (prefix "0x") or decimal (no prefix)
-}
-
-uint32_t mask_to_width(uint8_t width) {
-    // Generate mask with mask_width by setting bit above to 1, then subtracting 1
-    return (uint32_t) ((1ull << (width + 1)) - 1);
-}
-
-int32_t make_b_instr(char* operands, symbol_table* table) {
-    // Get simm26 from label in lookup table
-    uint32_t simm26 = lookup( table, operands) & mask_to_width(26);
-    // TODO: assume lookup succeeds?
-
-    return (0b101 << 26) | simm26;
-}
-
-int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
-{
-    // Get condition code (cond) from opcode
-    uint32_t cond = 0;
-    if (equals(opcode, "b.eq")) {
-        cond = 0b0000;
-    } else if (equals(opcode, "b.ne")) {
-        cond = 0b0001;
-    } else if (equals(opcode, "b.ge")) {
-        cond = 0b1010;
-    } else if (equals(opcode, "b.lt")) {
-        cond = 0b1011;
-    } else if (equals(opcode, "b.gt")) {
-        cond = 0b1100;
-    } else if (equals(opcode, "b.le")) {
-        cond = 0b1101;
-    } else if (equals(opcode, "b.al")) {
-        cond = 0b1110;
-    } else {
-        printf("ERROR: Invalid condition opcode in b.cond instruction");
-        exit(1);
-    }
-
-    // Get simm19 from label in lookup table
-    uint32_t simm19 = lookup(table, operands) & mask_to_width(19);
-
-    return (0b10101 << 26) | (simm19 << 5) | cond;
-}
-
-int32_t make_br_instr(char* operands) {
-    uint32_t xn;
-    if (equals(operands, "xzr")) {
-        xn = 0b11111;
-    } else {
-        // operands + 1 points to the next character after the 'x', which is a decimal number
-        xn = parse_int(operands + 1) & mask_to_width(5);
-    }
-
-    return (0xD61F << 16) | (xn << 5);
-}
 
 int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     char* operands_copy = strdup(operands); // for error messaged
@@ -256,6 +197,55 @@ int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
     char* rm_r = strtok_r(NULL, " ", &operands);
     //M = 0 and bit_24 =0 from spec
     return make_data_processing_reg_instr(opc, N, 0b0, 0b0, operands, rd_r, rn_r, rm_r);
+}
+
+int32_t make_b_instr(char* operands, symbol_table* table) {
+    // Get simm26 from label in lookup table
+    uint32_t simm26 = lookup( table, operands) & mask_to_width(26);
+    // TODO: assume lookup succeeds?
+
+    return (0b101 << 26) | simm26;
+}
+
+int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
+{
+    // Get condition code (cond) from opcode
+    uint32_t cond = 0;
+    if (equals(opcode, "b.eq")) {
+        cond = 0b0000;
+    } else if (equals(opcode, "b.ne")) {
+        cond = 0b0001;
+    } else if (equals(opcode, "b.ge")) {
+        cond = 0b1010;
+    } else if (equals(opcode, "b.lt")) {
+        cond = 0b1011;
+    } else if (equals(opcode, "b.gt")) {
+        cond = 0b1100;
+    } else if (equals(opcode, "b.le")) {
+        cond = 0b1101;
+    } else if (equals(opcode, "b.al")) {
+        cond = 0b1110;
+    } else {
+        printf("ERROR: Invalid condition opcode in b.cond instruction");
+        exit(1);
+    }
+
+    // Get simm19 from label in lookup table
+    uint32_t simm19 = lookup(table, operands) & mask_to_width(19);
+
+    return (0b10101 << 26) | (simm19 << 5) | cond;
+}
+
+int32_t make_br_instr(char* operands) {
+    uint32_t xn;
+    if (equals(operands, "xzr")) {
+        xn = 0b11111;
+    } else {
+        // operands + 1 points to the next character after the 'x', which is a decimal number
+        xn = parse_int(operands + 1) & mask_to_width(5);
+    }
+
+    return (0xD61F << 16) | (xn << 5);
 }
 
 int32_t make_store(int L, int sf, int rt, char* operands)

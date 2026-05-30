@@ -201,10 +201,9 @@ int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
 
 int32_t make_b_instr(char* operands, symbol_table* table) {
     // Get simm26 from label in lookup table
-    uint32_t simm26 = lookup( table, operands) & mask_to_width(26);
-    // TODO: assume lookup succeeds?
+    uint32_t simm26 = lookup(table, operands) & mask_to_width(26);
 
-    return (0b101 << 26) | simm26;
+    return 0b101 << 26 | simm26;
 }
 
 int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
@@ -226,26 +225,25 @@ int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
     } else if (equals(opcode, "b.al")) {
         cond = 0b1110;
     } else {
-        printf("ERROR: Invalid condition opcode in b.cond instruction");
-        exit(1);
+        terminate_execution(1, "ERROR: Invalid opcode in b.cond instruction: %s", opcode);
     }
 
     // Get simm19 from label in lookup table
     uint32_t simm19 = lookup(table, operands) & mask_to_width(19);
 
-    return (0b10101 << 26) | (simm19 << 5) | cond;
+    return 0b10101 << 26 | simm19 << 5 | cond;
 }
 
 int32_t make_br_instr(char* operands) {
-    uint32_t xn;
-    if (equals(operands, "xzr")) {
-        xn = 0b11111;
-    } else {
-        // operands + 1 points to the next character after the 'x', which is a decimal number
-        xn = parse_int(operands + 1) & mask_to_width(5);
-    }
+    uint32_t xn = get_valid_register(operands);
+    // if (equals(operands, "xzr")) {
+    //     xn = 0b11111;
+    // } else {
+    //     // operands + 1 points to the next character after the 'x', which is a decimal number
+    //     xn = parse_int(operands + 1) & mask_to_width(5);
+    // }
 
-    return (0xD61F << 16) | (xn << 5);
+    return 0xD61F << 16 | xn << 5;
 }
 
 int32_t make_store(int L, int sf, int rt, char* operands)
@@ -452,50 +450,51 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         // add rd, rn, <op2>
         //opc = 00
         return make_data_processing_arithmetic_instr(0b00,operands);
-
-    } if (equals(opcode, "adds")) {
+    }
+    if (equals(opcode, "adds")) {
         // adds rd, rn, <op2>
         //opc = 01
         return make_data_processing_arithmetic_instr(0b01,operands);
-    } if (equals(opcode, "sub")) {
+    }
+    if (equals(opcode, "sub")) {
         // sub rd, rn, <op2>
         //opc = 10
         return make_data_processing_arithmetic_instr(0b10,operands);
-
-    } if (equals(opcode, "subs")) {
+    }
+    if (equals(opcode, "subs")) {
         // subs rd, rn, <op2>
         //opc = 11
         return make_data_processing_arithmetic_instr(0b11,operands);
-
-    }  if (equals(opcode, "and")) {
+    }
+    if (equals(opcode, "and")) {
         //opc = 00, N = 0
         return make_reg_bit_logic_instr(0b00,0b0,operands);
-
-    } if (equals(opcode, "ands")) {
+    }
+    if (equals(opcode, "ands")) {
         //opc = 11, N = 0
         return make_reg_bit_logic_instr(0b11,0b0,operands);
-
-    } if (equals(opcode, "bic")) {
+    }
+    if (equals(opcode, "bic")) {
         //opc = 00, N = 1
         return make_reg_bit_logic_instr(0b00,0b1,operands);
-
-    } if (equals(opcode, "bics")) {
+    }
+    if (equals(opcode, "bics")) {
         //opc = 11, N = 1
         return make_reg_bit_logic_instr(0b11,0b1,operands);
-
-    } if (equals(opcode, "eor")) {
+    }
+    if (equals(opcode, "eor")) {
         //opc = 10, N = 0
         return make_reg_bit_logic_instr(0b10,0b0,operands);
-
-    } if (equals(opcode, "orr")) {
+    }
+    if (equals(opcode, "orr")) {
         //opc = 01, N = 0
         return make_reg_bit_logic_instr(0b01,0b0,operands);
-
-    } if (equals(opcode, "eon")) {
+    }
+    if (equals(opcode, "eon")) {
         //opc = 10, N = 1
         return make_reg_bit_logic_instr(0b10,0b1,operands);
-
-    } if (equals(opcode, "orn")) {
+    }
+    if (equals(opcode, "orn")) {
         //opc = 01, N = 1
         return make_reg_bit_logic_instr(0b01,0b1,operands);
     }
@@ -520,20 +519,22 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     }
     if (equals(opcode, "b")) {
         return make_b_instr(operands, table);
-    } if (strncmp(opcode, "b.", 2) == 0) {
+    }
+    if (strncmp(opcode, "b.", 2) == 0) {
         // Conditional branch - check opcode starts with "b."
         return make_b_cond_instr(opcode, operands, table);
-    } if (equals(opcode, "br")) {
+    }
+    if (equals(opcode, "br")) {
         return make_br_instr(operands);
-    } if (equals(opcode, "str")) {
+    }
+    if (equals(opcode, "str")) {
         getRtSF
         return make_store(0, sf, rt, operands);
-    } if (equals(opcode, "ldr")) {
+    }
+    if (equals(opcode, "ldr")) {
         getRtSF
         return make_load(sf, rt, operands, table, pc);
-    } else {
-        printf("ERROR: Invalid opcode in assembly instruction");
-        exit(1);
     }
+    terminate_execution(1, "ERROR: Invalid opcode in assembly instruction: %s", opcode);
     return 0;
 }

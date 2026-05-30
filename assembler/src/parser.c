@@ -377,9 +377,10 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 }
 
 void make_compare_alias_operands(char** operands_ptr) {
+    char* rd_r = strtok_r(NULL, " ", operands_ptr);
     char buffer[50];
     // operands[0] is 'x' or 'w', use same prefix for rzr
-    snprintf(buffer, sizeof(buffer),"%czr %s", (*operands_ptr)[0], *operands_ptr);
+    snprintf(buffer, sizeof(buffer),"%czr %s", rd_r[0], rd_r, *operands_ptr);
     *operands_ptr = strdup(buffer);
 }
 
@@ -392,10 +393,10 @@ void make_move_alias_operands(char** operands_ptr) {
 }
 
 void make_multiply_alias_operands(char** operands_ptr) {
-    char* temp;
     // operands[0] is 'x' or 'w', use same prefix for rzr
+    char* rd_r = strtok_r(NULL, " ", operands_ptr);
     char buffer[50];
-    snprintf(buffer, sizeof(buffer), "%s %czr", *operands_ptr, (*operands_ptr)[0]);
+    snprintf(buffer, sizeof(buffer), "%s %czr", *operands_ptr, rd_r[0], rd_r);
     *operands_ptr = strdup(buffer);
 }
 

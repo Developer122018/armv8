@@ -9,10 +9,10 @@
 #define getRtSF char* dest = strtok_r(NULL, " ", &operands);\
     if (dest == NULL) { printf("ERROR: Missing destination register\n"); exit(1); } \
     int sf = (dest[0] == 'x') ? 1 : 0; \
-    int rt = strtol(dest + 1, NULL , 10); \
+    int rt = parse_int(dest + 1); \
 
 int32_t parse_int(char* integer) {
-    return strtol(integer, NULL, 0);
+    return strtol(integer, NULL, 0); // Base 0 detects hexadecimal (prefix "0x") or decimal (no prefix)
 }
 
 uint32_t mask_to_width(uint8_t width) {
@@ -63,7 +63,7 @@ int32_t make_br_instr(char* operands) {
         xn = 0b11111;
     } else {
         // operands + 1 points to the next character after the 'x', which is a decimal number
-        xn = strtol(operands + 1, NULL, 10) & mask_to_width(5);
+        xn = parse_int(operands + 1) & mask_to_width(5);
     }
 
     return (0xD61F << 16) | (xn << 5);
@@ -135,7 +135,7 @@ int32_t make_data_processing_reg_instr(uint32_t opc, uint32_t N, uint32_t M, uin
     if (possible_shift != NULL) {  //ensures that there is a shift
         shift = get_shift(possible_shift);
         terminate_execution(imm_c[0] != '#', "Incorrecectly formatted immediate: %s",imm_c);
-        imm = strtol(imm_c+1,NULL,10); //ignores the #
+        imm = parse_int(imm_c + 1); // Skip '#'
     }
 
     //get the actual register values
@@ -179,7 +179,7 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
 
     // When no shift occuring, use shift of 0
     int32_t sh = 0;
-    int32_t imm12 = strtol(imm,NULL,10);
+    int32_t imm12 = parse_int(imm);
 
     if (shift_type != NULL) {  // shift occurs
         terminate_execution(!(equals(shift_type ,"lsl")), "Incorrect shift used with this instr. Can only use lsl, used:%s", shift_type);
@@ -216,7 +216,7 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
 
     int sf = check_single_mode(1, rd_r);
     uint32_t rd = get_valid_register(rd_r);
-    uint16_t imm16 = strtol(imm + 1, NULL, 10); // Skip '#'
+    uint16_t imm16 = parse_int(imm + 1); // Skip '#'
     uint8_t hw = 0;
 
     terminate_execution(imm16 >= pow(2,16),"The immediate value %s is too large.", imm);
@@ -224,7 +224,7 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
     if (possible_shift != NULL) {
         terminate_execution(!(equals(possible_shift ,"lsl")),
             "Incorrect shift type: %s. Can only use lsl in wide move.", possible_shift);
-        hw = strtol(operands + 1, NULL, 10) / 16; // Skip '#'
+        hw = parse_int(operands + 1) / 16; // Skip '#'
     }
 
     return sf << 31 | opc << 29 | 0b100101 << 23 | hw << 21 | imm16 << 5 | rd;
@@ -277,7 +277,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     if (base_reg_str[0] == 'x' || base_reg_str[0] == 'w') {
         base_reg_str++;
     }
-    int xn = strtol(base_reg_str, NULL, 10);
+    int xn = parse_int(base_reg_str);
 
 
     // Check if the bracket closed only contained one register
@@ -289,7 +289,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     if (bracket_closed_early) {
         if (token2 != NULL && token2[0] == '#') {
             // Post index mode
-            int offset = strtol(token2 + 1, NULL, 10);
+            int offset = parse_int(token2 + 1);
             int encoded_simm9 = offset & 0x1FF;
             return mk_sdt_prepost(sf, L, encoded_simm9, 0, xn, rt);
         } else {
@@ -304,7 +304,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
         }
 
         if (token2[0] == '#') {
-            int offset = strtol(token2 + 1, NULL, 10);
+            int offset = parse_int(token2 + 1);
 
             if (token2[strlen(token2) - 1] == '!') {
                 // Pre indexed mode
@@ -325,7 +325,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
         }
         else if (token2[0] == 'x' ) {
             // Register offset mode
-            int xm = strtol(token2 + 1, NULL, 10);
+            int xm = parse_int(token2 + 1);
             return mk_sdt_reg_offset(sf, L, xm, xn, rt);
         }
     }
@@ -351,7 +351,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
         int address = 0;
         if (token[0] == '#')
         {
-            address = (int32_t)strtol(token + 1, NULL, 10);
+            address = parse_int(token + 1);
         }
         else if ((address = (int32_t)lookup(table, token)) != -1)
             ;

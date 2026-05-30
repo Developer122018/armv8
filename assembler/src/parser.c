@@ -395,6 +395,21 @@ void make_compare_alias_operands(char** operands_ptr) {
     *operands_ptr = temp;
 }
 
+void make_move_alias_operands(char** operands_ptr) {
+    char* rd_r = strtok_r(NULL, " ", operands_ptr);
+    char* temp;
+    // rd_r[0] is 'x' or 'w', use same prefix for rzr
+    asprintf(&temp, "%s %czr %s", rd_r, rd_r[0], *operands_ptr);
+    *operands_ptr = temp;
+}
+
+void make_multiply_alias_operands(char** operands_ptr) {
+    char* temp;
+    // operands[0] is 'x' or 'w', use same prefix for rzr
+    asprintf(&temp, "%s %czr", *operands_ptr, (*operands_ptr)[0]);
+    *operands_ptr = temp;
+}
+
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     remove_commas(instruction);
 
@@ -413,9 +428,33 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         opcode = "adds";
         make_compare_alias_operands(&operands);
     }
+    else if (equals(opcode, "neg")) { // `neg rd, <op2>` is alias of `sub rd, rzr, <op2>`
+        opcode = "sub";
+        make_move_alias_operands(&operands);
+    }
+    else if (equals(opcode, "negs")) { // `negs rd, <op2>` is alias of `subs rd, rzr, <op2>`
+        opcode = "subs";
+        make_move_alias_operands(&operands);
+    }
     else if (equals(opcode, "tst")) { // `tst rn, <op2>` is alias of `ands rzr, rn, <op2>`
         opcode = "ands";
         make_compare_alias_operands(&operands);
+    }
+    else if (equals(opcode, "mvn")) { // `mvn rd, <op2>` is alias of `orn rd, rzr, <op2>`
+        opcode = "orn";
+        make_move_alias_operands(&operands);
+    }
+    else if (equals(opcode, "mov")) { // `mov rd, rm` is alias of `orr rd, rzr, rm`
+        opcode = "orr";
+        make_move_alias_operands(&operands);
+    }
+    else if (equals(opcode, "mul")) { // `mul rd, rn, rm` is alias of `madd rd, rn, rm, rzr`
+        opcode = "madd";
+        make_multiply_alias_operands(&operands);
+    }
+    else if (equals(opcode, "mneg")) { // `mneg rd, rn, rm` is alias of `msub rd, rn, rm, rzr`
+        opcode = "msub";
+        make_multiply_alias_operands(&operands);
     }
 
     // Data Processing
@@ -438,27 +477,7 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         //opc = 11
         return make_data_processing_arithmetic_instr(0b11,operands);
 
-    } if (equals(opcode, "neg")) {
-        //sub rd, xzr, rm
-        //opc = 10
-        char* rd_r = strtok_r(NULL, " ", &operands);
-        char *operands_neg;
-        asprintf(&operands_neg, "%s %czr %s", rd_r, rd_r[0], operands);
-        int32_t res = make_data_processing_arithmetic_instr(0b10, operands_neg);
-        free(operands_neg);
-        return res;
-
-    } if (equals(opcode, "negs")) {
-        //subs rd, xzr, rm
-        //opc = 11
-        char* rd_r = strtok_r(NULL, " ", &operands);
-        char *operands_neg;
-        asprintf(&operands_neg, "%s %czr %s", rd_r, rd_r[0], operands);
-        int32_t res = make_data_processing_arithmetic_instr(0b11, operands_neg);
-        free(operands_neg);
-        return res;
-
-    } if (equals(opcode, "and")) {
+    }  if (equals(opcode, "and")) {
         //opc = 00, N = 0
         return make_reg_bit_logic_instr(0b00,0b0,operands);
 
@@ -499,56 +518,17 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     if (equals(opcode, "movz")) {
         return make_wide_move_instr(0b10, operands);
     }
-    if (equals(opcode, "mov")) { // `mov rd, rm` is alias of `orr rd, rzr, rm`
-        char* operands_orr;
-        char* rd_r = strtok_r(NULL, " ", &operands);
-        asprintf(&operands_orr, "%s %czr %s", rd_r, rd_r[0], operands); // rd_r[0] is 'x' or 'w'
-        int32_t res = make_reg_bit_logic_instr(0b01, 0b0, operands_orr);
-        free(operands_orr);
-        return res;
-    }
-    if (equals(opcode, "mvn")) { // `mvn rd, <op2>` is alias of `orn rd, rzr, <op2>`
-        char* operands_orn;
-        char* rd_r = strtok_r(NULL, " ", &operands);
-        asprintf(&operands_orn, "%s %czr %s", rd_r, rd_r[0], operands); // rd_r[0] is 'x' or 'w'
-        int32_t res = make_reg_bit_logic_instr(0b01, 0b1, operands_orn);
-        free(operands_orn);
-        return res;
-    }
     if (equals(opcode, "madd")) {
         //format: madd rd, rn, rm, ra
         //for madd , x = 0,
         return make_reg_mul_intr(0,operands);
-
-    } if (equals(opcode, "msub")) {
+    }
+    if (equals(opcode, "msub")) {
         //format: msub rd, rn, rm, ra
         //for msub , x = 1,
         return make_reg_mul_intr(1,operands);
-
-    } if (equals(opcode, "mul")) {
-        //alias for madd rd, rn, rm, rzr
-        //for madd , x=0
-        char *operands_mul;
-        //create new operands list with an extra instr taking the mode from the first reg,
-        //then input validation later will check if this is fine
-        asprintf(&operands_mul, "%s%s%czr", operands," ", operands[0]);
-        int32_t res = make_reg_mul_intr(0,operands_mul);
-        free(operands_mul);
-        return res;
-
-    } if (equals(opcode, "mneg")) {
-        //alias for msub rd, rn, rm, rzr
-        //for msub, x =1
-        char *operands_mneg;
-        //create new operands list with an extra instr taking the mode from the first reg,
-        //then input validation later will check if this is fine
-        asprintf(&operands_mneg, "%s%s%czr", operands," ", operands[0]);
-        int32_t res = make_reg_mul_intr(1,operands_mneg);
-        free(operands_mneg);
-        return res;
-
-    // Branch
-    } if (equals(opcode, "b")) {
+    }
+    if (equals(opcode, "b")) {
         return make_b_instr(operands, table);
     } if (strncmp(opcode, "b.", 2) == 0) {
         // Conditional branch - check opcode starts with "b."

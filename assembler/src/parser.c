@@ -377,25 +377,26 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 }
 
 void make_compare_alias_operands(char** operands_ptr) {
-    char* temp;
+    char buffer[50];
     // operands[0] is 'x' or 'w', use same prefix for rzr
-    asprintf(&temp, "%czr %s", (*operands_ptr)[0], *operands_ptr);
-    *operands_ptr = temp;
+    snprintf(buffer, sizeof(buffer),"%czr %s", (*operands_ptr)[0], *operands_ptr);
+    *operands_ptr = strdup(buffer);
 }
 
 void make_move_alias_operands(char** operands_ptr) {
     char* rd_r = strtok_r(NULL, " ", operands_ptr);
-    char* temp;
+    char buffer[50];
     // rd_r[0] is 'x' or 'w', use same prefix for rzr
-    asprintf(&temp, "%s %czr %s", rd_r, rd_r[0], *operands_ptr);
-    *operands_ptr = temp;
+    snprintf(buffer, sizeof(buffer),"%s %czr %s",rd_r, rd_r[0], *operands_ptr);
+    *operands_ptr = strdup(buffer);
 }
 
 void make_multiply_alias_operands(char** operands_ptr) {
     char* temp;
     // operands[0] is 'x' or 'w', use same prefix for rzr
-    asprintf(&temp, "%s %czr", *operands_ptr, (*operands_ptr)[0]);
-    *operands_ptr = temp;
+    char buffer[50];
+    snprintf(buffer, sizeof(buffer), "%s %czr", *operands_ptr, (*operands_ptr)[0]);
+    *operands_ptr = strdup(buffer);
 }
 
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
@@ -535,6 +536,7 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         getRtSF
         return make_load(sf, rt, operands, table, pc);
     }
+    free(operands);
     terminate_execution(1, "ERROR: Invalid opcode in assembly instruction: %s", opcode);
     return 0;
 }

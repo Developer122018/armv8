@@ -1,7 +1,7 @@
 #include "../../emulator/lib/instruction.h"
 #include <assert.h>
 
-uint32_t make_reg_mul_intr(uint32_t sf,uint32_t rm, uint32_t x, uint32_t ra, uint32_t rn, uint32_t rd) {
+uint32_t emulator_make_reg_mul_intr(uint32_t sf,uint32_t rm, uint32_t x, uint32_t ra, uint32_t rn, uint32_t rd) {
     uint32_t instr = rd;
     instr |= rn<<5;
     instr |= ra<<10;
@@ -63,25 +63,25 @@ void test_reg_mul() {
 
     // --- 32-bit Mode (sf = 0) ---
     // MADD: 2 + (3 * 1) = 5
-    uint32_t instr = make_reg_mul_intr(0, 1, 0, 2, 3, 4);
+    uint32_t instr = emulator_make_reg_mul_intr(0, 1, 0, 2, 3, 4);
     process_data_reg(&m, instr);
     assert(m.registers[4] == 5);
 
     // MSUB: 2 - (3 * 1) = -1
     // In 32-bit mode, -1 must zero-extend into the 64-bit register as 0x00000000FFFFFFFF
-    instr = make_reg_mul_intr(0, 1, 1, 2, 3, 4);
+    instr = emulator_make_reg_mul_intr(0, 1, 1, 2, 3, 4);
     process_data_reg(&m, instr);
     assert(m.registers[4] == 0xFFFFFFFF);
 
     // --- 64-bit Mode (sf = 1) ---
     // MADD: 2 + (3 * 1) = 5
-    instr = make_reg_mul_intr(1, 1, 0, 2, 3, 4);
+    instr = emulator_make_reg_mul_intr(1, 1, 0, 2, 3, 4);
     process_data_reg(&m, instr);
     assert(m.registers[4] == 5);
 
     // MSUB: 2 - (3 * 1) = -1
     // In 64-bit mode, -1 uses the entire width: 0xFFFFFFFFFFFFFFFF
-    instr = make_reg_mul_intr(1, 1, 1, 2, 3, 4);
+    instr = emulator_make_reg_mul_intr(1, 1, 1, 2, 3, 4);
     process_data_reg(&m, instr);
     assert(m.registers[4] == 0xFFFFFFFFFFFFFFFF);
 

@@ -466,62 +466,62 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         //opc = 01, N = 1
         return make_reg_bit_logic_instr(0b01,0b1,operands);
 
-    } else if (equals(opcode, "tst")) {
+    } if (equals(opcode, "tst")) {
 
-    } else if (equals(opcode, "movk")) {
+    } if (equals(opcode, "movk")) {
 
-    } else if (equals(opcode, "movn")) {
+    } if (equals(opcode, "movn")) {
 
-    } else if (equals(opcode, "movz")) {
+    } if (equals(opcode, "movz")) {
 
-    } else if (equals(opcode, "mov")) {
+    } if (equals(opcode, "mov")) {
 
-    } else if (equals(opcode, "mvn")) {
+    } if (equals(opcode, "mvn")) {
 
-    } else if (equals(opcode, "madd")) {
+    } if (equals(opcode, "madd")) {
         //format: madd rd, rn, rm, ra
         //for madd , x = 0,
         return make_reg_mul_intr(0,operands);
 
-    } else if (equals(opcode, "msub")) {
+    } if (equals(opcode, "msub")) {
         //format: msub rd, rn, rm, ra
         //for msub , x = 1,
         return make_reg_mul_intr(1,operands);
 
-    } else if (equals(opcode, "mul")) {
+    } if (equals(opcode, "mul")) {
         //alias for madd rd, rn, rm, rzr
         //for madd , x=0
         char *operands_mul;
         //create new operands list with an extra instr taking the mode from the first reg,
         //then input validation later will check if this is fine
-        asprintf(&operands_mul, "%s%s%c%s", operands," ", operands[0], "zr");
+        asprintf(&operands_mul, "%s%s%czr", operands," ", operands[0]);
         int32_t res = make_reg_mul_intr(0,operands_mul);
         free(operands_mul);
         return res;
 
-    } else if (equals(opcode, "mneg")) {
+    } if (equals(opcode, "mneg")) {
         //alias for msub rd, rn, rm, rzr
         //for msub, x =1
         char *operands_mneg;
         //create new operands list with an extra instr taking the mode from the first reg,
         //then input validation later will check if this is fine
-        asprintf(&operands_mneg, "%s%s%c%s", operands," ", operands[0], "zr");
+        asprintf(&operands_mneg, "%s%s%czr", operands," ", operands[0]);
         int32_t res = make_reg_mul_intr(1,operands_mneg);
         free(operands_mneg);
         return res;
 
     // Branch
-    } else if (equals(opcode, "b")) {
+    } if (equals(opcode, "b")) {
         return make_b_instr(operands, table);
-    } else if (strncmp(opcode, "b.", 2) == 0) {
+    } if (strncmp(opcode, "b.", 2) == 0) {
         // Conditional branch - check opcode starts with "b."
         return make_b_cond_instr(opcode, operands, table);
-    } else if (equals(opcode, "br")) {
+    } if (equals(opcode, "br")) {
         return make_br_instr(operands);
-    } else if (equals(opcode, "str")) {
+    } if (equals(opcode, "str")) {
         getRtSF
         return make_store(0, sf, rt, operands);
-    } else if (equals(opcode, "ldr")) {
+    } if (equals(opcode, "ldr")) {
         getRtSF
         return make_load(sf, rt, operands, table, pc);
     } else {

@@ -207,6 +207,7 @@ void test_negs() {
 }
 
 void data_processing_tests() {
+    printf("\nStarted Data Processing tests\n");
     madd_tests();
     msub_tests();
     mul_tests();
@@ -220,5 +221,5 @@ void data_processing_tests() {
     test_cmn();
     test_neg();
     test_negs();
-    printf("--- ALL DATA PROCESSING TESTS PASSED SUCCESSFULLY ---\n");
+    printf("Passed Data Processing tests\n");
 }

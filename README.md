@@ -20,6 +20,14 @@ cd test
 gcc test.c ../emulator/src/* ../assembler/src/* -o test -Wall -Werror -pedantic
 ```
 
+For the dinosaur game (with same optional flags as emulator), first install [raylib](https://github.com/raysan5/raylib) and then:
+
+```bash
+cd dinosaur_game
+gcc main.c -o game $(pkg-config --libs --cflags raylib)
+./game
+```
+
 ## Todo
 
 - Instruction tests (perhaps want to modularise main functions and test that too)

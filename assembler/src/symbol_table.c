@@ -25,7 +25,7 @@ uint32_t hash_label(char* label) {
 
     while (*label != '\0') {
         // So we don't accidentally get sign extensions, we cast.
-        hash = ((hash << 5) + hash) + (unsigned char) (*(label++));
+        hash += (hash << 5) + (unsigned char) (*(label++));
     }
 
     return hash;

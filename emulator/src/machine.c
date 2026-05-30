@@ -53,7 +53,8 @@ void terminate_machine(struct machine* emulator, FILE* output_stream) {
         memcpy(&instruction_word, &emulator->memory[i], sizeof(uint32_t));
 
         if (instruction_word != 0) {
-            fprintf(output_stream, "0x%08lx : 0x%08x\n", i, instruction_word);
+            // Tweaked format so memory is shown as FFF.. instead of 0xFFF..
+            fprintf(output_stream, "0x%08lx : %08x\n", i, instruction_word);
         }
     }
 
@@ -107,8 +108,8 @@ void execute(struct machine* emulator, int32_t instruction) {
             branch(emulator, instruction);
             break;
         case INVALID:
-            printf("Invalid instruction received (undefined group): %d", instruction);
-            terminate_machine(emulator, NULL);
-            exit(1);
+            // In the case of an invalid instruction we terminate gracefully
+            terminate_machine(emulator, stdout);
+            exit(0);
     }
 }

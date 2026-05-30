@@ -6,6 +6,7 @@
 #include "./emulator/branch_test.c"
 #include "./assembler/data_processing_test.c"
 #include "./assembler/data_transfer_tests.c"
+#include "./emulator/data_processing_reg_test.c"
 #include <stdio.h>
 
 
@@ -15,6 +16,7 @@ int main() {
     test_instruction_helpers();
     test_transfer_data();
     test_branch();
+    data_processing_register_tests();
 
     printf("\nAll emulator tests passed!\n");
 

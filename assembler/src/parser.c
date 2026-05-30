@@ -392,7 +392,6 @@ void make_compare_alias_operands(char** operands_ptr) {
     char* temp;
     // operands[0] is 'x' or 'w', use same prefix for rzr
     asprintf(&temp, "%czr %s", (*operands_ptr)[0], *operands_ptr);
-    free(*operands_ptr);
     *operands_ptr = temp;
 }
 

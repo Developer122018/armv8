@@ -32,10 +32,10 @@ int32_t make_data_processing_arithmetic_instr(uint32_t opc, char* operands);
 int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands);
 
 // Unconditional branch
-int32_t make_b_instr(char* operands, symbol_table* table);
+int32_t make_b_instr(char* operands, symbol_table* table,uint32_t pc);
 
 // Conditional branch
-int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table);
+int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table,uint32_t pc);
 
 // Register branch
 int32_t make_br_instr(char* operands);

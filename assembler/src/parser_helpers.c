@@ -11,7 +11,7 @@ int32_t parse_int(char* integer) {
 
 uint32_t mask_to_width(uint8_t width) {
     // Generate mask with mask_width by setting bit above to 1, then subtracting 1
-    return (uint32_t) ((1ull << (width + 1)) - 1);
+    return (uint32_t) ((1ull << width ) - 1);
 }
 
 void terminate_execution(int exit_cond, const char* error_format, ...) {
@@ -27,17 +27,11 @@ void terminate_execution(int exit_cond, const char* error_format, ...) {
     }
 }
 
-void remove_commas(char *string) {
-    char *readptr = string;
-    char *writeptr = string;
-
-    while (*readptr) {
-        if (*readptr != ',') {
-            *writeptr++ = *readptr;  // you keep the value iff it isnt a ','
-        }
-        readptr++;
+void remove_spaces(char **operands) {
+    // get rid of any extra whitespace
+    while ((*operands) != NULL && **operands == ' ') {  // get rid of any extra whitespace
+        (*operands)++;
     }
-    *writeptr = '\0';
 }
 
 int check_single_mode( int count, ...) {

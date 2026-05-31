@@ -5,21 +5,21 @@
 #include <stdio.h>
 #include <math.h>
 
-#define getRtSF char* dest = strtok_r(NULL, " ", &operands);\
-    if (dest == NULL) { printf("ERROR: Missing destination register\n"); exit(1); } \
+#define getRtSF char* dest = strtok_r(operands, " ,", &operands);\
+    if (dest == NULL) { fprintf(stderr,"ERROR: Missing destination register\n"); exit(1); } \
     int sf = (dest[0] == 'x') ? 1 : 0; \
     int rt = parse_int(dest + 1); \
 
 int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     char* operands_copy = strdup(operands); // for error messaged
-    char* rd_r = strtok_r(NULL, " ", &operands);
-    char* rn_r = strtok_r(NULL, " ", &operands);
-    char* rm_r = strtok_r(NULL, " ", &operands);
-    char* ra_r = strtok_r(NULL, " ", &operands);
+    char* rd_r = strtok_r(operands, " ,", &operands);
+    char* rn_r = strtok_r(NULL, " ,", &operands);
+    char* rm_r = strtok_r(NULL, " ,", &operands);
+    char* ra_r = strtok_r(NULL, " ,", &operands);
     // NULL evaluates to 0 and anythign else evaluates to 1
     terminate_execution(!rd_r || !ra_r || !rn_r || !rm_r ,
         "Data processing mul-type got too few arguments: %s",operands_copy);         //checks too few arguments
-    terminate_execution(strtok_r(NULL, " ", &operands)!= NULL,
+    terminate_execution(strtok_r(NULL, " ,", &operands)!= NULL,
         "Data processing mul-type got too many arguments: %s",operands_copy );      //checks too many arguments
     uint32_t sf = check_single_mode( 4,rd_r,rn_r,rm_r,ra_r); // ensure they are all the same type
 
@@ -57,7 +57,7 @@ int32_t get_shift(char* shift) {
         return 0b11;
     }
 
-    printf("Incorrect shift type: %s\n",shift);
+    fprintf(stderr,"Incorrect shift type: %s\n",shift);
     exit(1);
 
 }
@@ -67,8 +67,8 @@ int32_t make_data_processing_reg_instr(uint32_t opc, uint32_t N, uint32_t M, uin
                                         char* operands, char* rd_r, char* rn_r, char* rm_r) {  // for either bit logic or arithmetic
 
     //either has value or null
-    char* possible_shift = strtok_r(NULL, " ", &operands); // lsl/lsr/ror,asr
-    char* imm_c = strtok_r(NULL, " ", &operands);  //#imm value
+    char* possible_shift = strtok_r(operands," ,", &operands); // lsl/lsr/ror,asr
+    char* imm_c = strtok_r(NULL, " ,", &operands);  //#imm value
     //if no shift, then shift with shift value as 0
     int32_t imm =0;
     int32_t shift =0;
@@ -111,8 +111,8 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
     //lsl and shift of either 0 or 12 which determines sh
 
     //pass in the imm value withput the #
-    char* shift_type = strtok_r(NULL, " ", &operands);
-    char* shift_val = strtok_r(NULL, " ", &operands);
+    char* shift_type = strtok_r(operands," ,", &operands);
+    char* shift_val = strtok_r(NULL," ,", &operands);
 
     uint32_t rd = get_valid_register(rd_r);
     uint32_t rn = get_valid_register(rn_r);
@@ -125,10 +125,11 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
     if (shift_type != NULL) {  // shift occurs
         terminate_execution(!(equals(shift_type ,"lsl")), "Incorrect shift used with this instr. Can only use lsl, used:%s", shift_type);
 
-        if (equals(shift_val, "#0")){ sh = 0;}
-        else if (equals(shift_val, "#12")){ sh = 1;}
+        //FIX: ignore ! and other random chars after the imm value
+        if (strncmp(shift_val, "#0",2)==0){ sh = 0;}
+        else if (strncmp(shift_val, "#12",3)==0){ sh = 1;}
         else {
-            printf("Illegal shift to this instruction: %s",shift_val);
+            fprintf(stderr,"Illegal shift to this instruction: %s",shift_val);
             exit(1);
         }
     }
@@ -149,23 +150,30 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
     return instr;
 
     }
-
 int32_t make_wide_move_instr(uint8_t opc, char* operands) {
-    char* rd_r = strtok_r(NULL, " ", &operands);
-    char* imm = strtok_r(NULL, " ", &operands);
-    char* possible_shift = strtok_r(NULL, " ", &operands);
+    char* rd_r = strtok_r(operands,   " ,", &operands);
+    char* imm = strtok_r(NULL,   " ,", &operands);
+    char* possible_shift = strtok_r(NULL,   " ,", &operands);
+
+    terminate_execution(rd_r == NULL || imm == NULL, "Missing operands for wide move\n");
 
     int sf = check_single_mode(1, rd_r);
     uint32_t rd = get_valid_register(rd_r);
-    uint16_t imm16 = parse_int(imm + 1); // Skip '#'
+
+    int32_t raw_imm = parse_int(imm + 1); // skip '#'
+    uint16_t imm16 = (uint16_t)raw_imm;
     uint8_t hw = 0;
 
     terminate_execution(imm16 >= pow(2,16),"The immediate value %s is too large.", imm);
 
     if (possible_shift != NULL) {
-        terminate_execution(!(equals(possible_shift ,"lsl")),
+        terminate_execution(!(equals(possible_shift, "lsl")),
             "Incorrect shift type: %s. Can only use lsl in wide move.", possible_shift);
-        hw = parse_int(operands + 1) / 16; // Skip '#'
+
+        char* shift_val_str = strtok_r(NULL, " ", &operands);
+        terminate_execution(shift_val_str == NULL, "Missing shift amount for wide move\n");
+        shift_val_str++; // ignore '#'
+        hw = parse_int(shift_val_str) / 16;
     }
 
     return sf << 31 | opc << 29 | 0b100101 << 23 | hw << 21 | imm16 << 5 | rd;
@@ -173,9 +181,9 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
 
 int32_t make_data_processing_arithmetic_instr(uint32_t opc, char* operands) {
     // this deals with both reg type and imm type
-    char* rd_r = strtok_r(operands, " ", &operands);
-    char* rn_r = strtok_r(NULL, " ", &operands);
-    char* maybe_rm_r = strtok_r(NULL, " ", &operands);
+    char* rd_r = strtok_r(operands, " ,", &operands);
+    char* rn_r = strtok_r(NULL, " ,", &operands);
+    char* maybe_rm_r = strtok_r(NULL, " ,", &operands);
 
     // M = 0,opr starts with 1 and
     if (maybe_rm_r[0] == '#') {
@@ -192,21 +200,22 @@ int32_t make_data_processing_arithmetic_instr(uint32_t opc, char* operands) {
 
 int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
     // this instr type only deals with register type
-    char* rd_r = strtok_r(operands, " ", &operands);
-    char* rn_r = strtok_r(NULL, " ", &operands);
-    char* rm_r = strtok_r(NULL, " ", &operands);
+    char* rd_r = strtok_r(operands, " ,", &operands);
+    char* rn_r = strtok_r(NULL, " ,", &operands);
+    char* rm_r = strtok_r(NULL, " ,", &operands);
     //M = 0 and bit_24 =0 from spec
     return make_data_processing_reg_instr(opc, N, 0b0, 0b0, operands, rd_r, rn_r, rm_r);
 }
 
-int32_t make_b_instr(char* operands, symbol_table* table) {
+int32_t make_b_instr(char* operands, symbol_table* table, uint32_t pc) {
     // Get simm26 from label in lookup table
-    uint32_t simm26 = lookup(table, operands) & mask_to_width(26);
+    //FIX: convert to bytes, calculate relative distance from PC
+    uint32_t simm26 = ((lookup(table, operands) -pc)/4 ) & mask_to_width(26);
 
     return 0b101 << 26 | simm26;
 }
 
-int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
+int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table,uint32_t pc)
 {
     // Get condition code (cond) from opcode
     uint32_t cond = 0;
@@ -229,7 +238,8 @@ int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table)
     }
 
     // Get simm19 from label in lookup table
-    uint32_t simm19 = lookup(table, operands) & mask_to_width(19);
+    //uint32_t simm19 = lookup(table, operands)/4 & mask_to_width(19);
+    uint32_t simm19 = (lookup(table, operands)-pc)/4 & mask_to_width(19);
 
     return 0b10101 << 26 | simm19 << 5 | cond;
 }
@@ -249,9 +259,9 @@ int32_t make_br_instr(char* operands) {
 int32_t make_store(int L, int sf, int rt, char* operands)
 {
 
-    char *token1 = strtok(operands, " ");
+    char *token1 = strtok(operands, " ,");
     if (token1 == NULL || token1[0] != '[') {
-        printf("ERROR: Malformed addressing mode\n");
+        fprintf(stderr,"ERROR: Malformed addressing mode\n");
         exit(1);
     }
 
@@ -272,7 +282,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     int bracket_closed_early = (strchr(token1, ']') != NULL);
 
 
-    char *token2 = strtok(NULL, " ");
+    char *token2 = strtok(NULL, " ,");
 
     if (bracket_closed_early) {
         if (token2 != NULL && token2[0] == '#') {
@@ -287,7 +297,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     }
     else {
         if (token2 == NULL) {
-            printf("ERROR: Missing closing bracket\n");
+            fprintf(stderr,"ERROR: Missing closing bracket\n");
             exit(1);
         }
 
@@ -303,7 +313,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
                 int scale = (sf == 1) ? 8 : 4;
 
                 if (offset % scale != 0) {
-                    printf("ERROR: Unsigned offset must be a multiple of %d\n", scale);
+                    fprintf(stderr,"ERROR: Unsigned offset must be a multiple of %d\n", scale);
                     exit(1);
                 }
 
@@ -322,7 +332,8 @@ int32_t make_store(int L, int sf, int rt, char* operands)
 
 int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t pc)
 {
-
+    // FIX: remove whitespace beforehand to account for bad spacing
+    remove_spaces(&operands);
     if (*operands == '[')
     {
         return make_store(1, sf, rt, operands);
@@ -330,9 +341,9 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
     else
     {
         // LOAD literal case
-        char *token = strtok(operands, " ");
+        char *token = strtok(operands," ,");
         if (token == NULL) {
-            printf("ERROR: Missing literal target\n");
+            fprintf(stderr,"ERROR: Missing literal target\n");
             exit(1);
         }
 
@@ -345,7 +356,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
             ;
         else
         {
-            printf("ERROR: Invalid address in assembly instruction");
+            fprintf(stderr,"ERROR: Invalid address in assembly instruction");
             exit(1);
         }
         int32_t byte_offset = address - (int32_t)pc;
@@ -353,7 +364,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
         // Validate 4-byte alignment (lowest 2 bits must be 0)
         if (byte_offset % 4 != 0)
         {
-            printf("ERROR: Target address is not 4-byte aligned.\n");
+            fprintf(stderr,"ERROR: Target address is not 4-byte aligned.\n");
             exit(1);
         }
 
@@ -361,7 +372,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
         // Min negative byte offset: -(2^18) * 4   = -1,048,576 bytes
         if (byte_offset > 1048572 || byte_offset < -1048576)
         {
-            printf("ERROR: Literal target out of 1MB range (Offset: %d bytes)\n", byte_offset);
+            fprintf(stderr,"ERROR: Literal target out of 1MB range (Offset: %d bytes)\n", byte_offset);
             exit(1);
         }
 
@@ -399,12 +410,13 @@ void make_multiply_alias_operands(char** operands_ptr) {
 }
 
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
-    remove_commas(instruction);
 
     // Separate opcode and operands by first space
     char* operands;
-    char* opcode = strtok_r(instruction, " ", &operands);
-    // For instructions with multiple operands, extract each one with `strtok_r(NULL, " ", &operands);`
+    char* opcode = strtok_r(instruction,   " ,", &operands);
+    remove_spaces(&operands);
+
+    // For instructions with multiple operands, extract each one with `strtok_r(NULL,   " ,", &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.
 
     // Replace alias opcode and operands in place, then falls through to the right condition below
@@ -518,11 +530,11 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         return make_reg_mul_intr(1,operands);
     }
     if (equals(opcode, "b")) {
-        return make_b_instr(operands, table);
+        return make_b_instr(operands, table,pc);
     }
     if (strncmp(opcode, "b.", 2) == 0) {
         // Conditional branch - check opcode starts with "b."
-        return make_b_cond_instr(opcode, operands, table);
+        return make_b_cond_instr(opcode, operands, table,pc);
     }
     if (equals(opcode, "br")) {
         return make_br_instr(operands);
@@ -535,7 +547,6 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         getRtSF
         return make_load(sf, rt, operands, table, pc);
     }
-    free(operands);
     terminate_execution(1, "ERROR: Invalid opcode in assembly instruction: %s", opcode);
     return 0;
 }

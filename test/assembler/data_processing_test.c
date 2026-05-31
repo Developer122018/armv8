@@ -206,6 +206,13 @@ void test_negs() {
     assert(res1 == 0xeb0d03ec);
 }
 
+void mov_tests() {
+    char instr1[] = "movz x1, #1";
+    int32_t res1 = parse_instruction(instr1, NULL, 0);
+    printf("%0x\n",res1);
+    //assert(res1 == 0xeb0d03ec);
+}
+
 void data_processing_tests() {
     printf("\nStarted Data Processing tests\n");
     madd_tests();
@@ -221,5 +228,6 @@ void data_processing_tests() {
     test_cmn();
     test_neg();
     test_negs();
+    mov_tests();
     printf("Passed Data Processing tests\n");
 }

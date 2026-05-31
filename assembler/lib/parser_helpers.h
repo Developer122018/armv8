@@ -14,7 +14,7 @@ uint32_t mask_to_width(uint8_t width);
 void terminate_execution(int exit_cond, const char* error_format, ...);
 
 //removes all commas from instruction
-void remove_commas(char *string);
+void remove_spaces(char **operands);
 
 //ensures that a set of instructions are in the same mode, either 'w' or 'x'
 int check_single_mode(int count, ...);

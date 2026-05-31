@@ -67,8 +67,8 @@ int32_t make_data_processing_reg_instr(uint32_t opc, uint32_t N, uint32_t M, uin
                                         char* operands, char* rd_r, char* rn_r, char* rm_r) {  // for either bit logic or arithmetic
 
     //either has value or null
-    char* possible_shift = strtok_r(operands," ,", &operands); // lsl/lsr/ror,asr
-    char* imm_c = strtok_r(NULL, " ,", &operands);  //#imm value
+    char* possible_shift = strtok_r(NULL, " ", &operands); // lsl/lsr/ror,asr
+    char* imm_c = strtok_r(NULL, " ", &operands);  //#imm value
     //if no shift, then shift with shift value as 0
     int32_t imm =0;
     int32_t shift =0;
@@ -111,8 +111,8 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
     //lsl and shift of either 0 or 12 which determines sh
 
     //pass in the imm value withput the #
-    char* shift_type = strtok_r(operands," ,", &operands);
-    char* shift_val = strtok_r(NULL," ,", &operands);
+    char* shift_type = strtok_r(NULL, " ", &operands);
+    char* shift_val = strtok_r(NULL, " ", &operands);
 
     uint32_t rd = get_valid_register(rd_r);
     uint32_t rn = get_valid_register(rn_r);
@@ -151,11 +151,9 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
 
     }
 int32_t make_wide_move_instr(uint8_t opc, char* operands) {
-    char* rd_r = strtok_r(operands,   " ,", &operands);
-    char* imm = strtok_r(NULL,   " ,", &operands);
-    char* possible_shift = strtok_r(NULL,   " ,", &operands);
-
-    terminate_execution(rd_r == NULL || imm == NULL, "Missing operands for wide move\n");
+    char* rd_r = strtok_r(NULL, " ", &operands);
+    char* imm = strtok_r(NULL, " ", &operands);
+    char* possible_shift = strtok_r(NULL, " ", &operands);
 
     int sf = check_single_mode(1, rd_r);
     uint32_t rd = get_valid_register(rd_r);

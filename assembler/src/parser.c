@@ -4,22 +4,23 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-
-#define getRtSF char* dest = strtok_r(operands,   " ,\r\n", &operands);\
+#define DELIMITER " ,"
+#define getRtSF char* dest = strtok_r(operands, DELIMITER, &operands);\
     if (dest == NULL) { fprintf(stderr,"ERROR: Missing destination register\n"); exit(1); } \
     int sf = (dest[0] == 'x') ? 1 : 0; \
     int rt = parse_int(dest + 1); \
 
 int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     char* operands_copy = strdup(operands); // for error messaged
-    char* rd_r = strtok_r(operands,   " ,", &operands);
-    char* rn_r = strtok_r(NULL,   " ,", &operands);
-    char* rm_r = strtok_r(NULL,   " ,", &operands);
-    char* ra_r = strtok_r(NULL,   " ,", &operands);
-    // NULL evaluates to 0 and anythign else evaluates to 1
+    char* rd_r = strtok_r(operands, DELIMITER, &operands);
+    char* rn_r = strtok_r(NULL, DELIMITER, &operands);
+    char* rm_r = strtok_r(NULL, DELIMITER, &operands);
+    char* ra_r = strtok_r(NULL, DELIMITER, &operands);
+
+    // NULL evaluates to 0 and anything else evaluates to 1
     terminate_execution(!rd_r || !ra_r || !rn_r || !rm_r ,
         "Data processing mul-type got too few arguments: %s",operands_copy);         //checks too few arguments
-    terminate_execution(strtok_r(NULL,   " ,", &operands)!= NULL,
+    terminate_execution(strtok_r(NULL, DELIMITER, &operands)!= NULL,
         "Data processing mul-type got too many arguments: %s",operands_copy );      //checks too many arguments
     uint32_t sf = check_single_mode( 4,rd_r,rn_r,rm_r,ra_r); // ensure they are all the same type
 
@@ -59,18 +60,15 @@ int32_t get_shift(char* shift) {
 
     fprintf(stderr,"Incorrect shift type: %s\n",shift);
     exit(1);
-
 }
-
 
 int32_t make_data_processing_reg_instr(uint32_t opc, uint32_t N, uint32_t M, uint32_t bit_24,
                                         char* operands, char* rd_r, char* rn_r, char* rm_r) {  // for either bit logic or arithmetic
 
     //either has value or null
-    char* possible_shift = strtok_r(operands,   " ,", &operands); // lsl/lsr/ror,asr
-    char* imm_c = strtok_r(NULL,   " ,", &operands);  //#imm value
+    char* possible_shift = strtok_r(operands, DELIMITER, &operands); // lsl/lsr/ror,asr
+    char* imm_c = strtok_r(NULL, DELIMITER, &operands);  //#imm value
     //if no shift, then shift with shift value as 0
-
     int32_t imm =0;
     int32_t shift =0;
 
@@ -112,8 +110,8 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
     //lsl and shift of either 0 or 12 which determines sh
 
     //pass in the imm value withput the #
-    char* shift_type = strtok_r(operands,   " ,", &operands);
-    char* shift_val = strtok_r(NULL,   " ,", &operands);
+    char* shift_type = strtok_r(operands, DELIMITER, &operands);
+    char* shift_val = strtok_r(NULL, DELIMITER, &operands);
 
     uint32_t rd = get_valid_register(rd_r);
     uint32_t rn = get_valid_register(rn_r);
@@ -152,9 +150,9 @@ int32_t make_data_processing_imm_instr(uint32_t opc, uint32_t opi, char* operand
 
     }
 int32_t make_wide_move_instr(uint8_t opc, char* operands) {
-    char* rd_r = strtok_r(operands,   " ,", &operands);
-    char* imm = strtok_r(NULL,   " ,", &operands);
-    char* possible_shift = strtok_r(NULL,   " ,", &operands);
+    char* rd_r = strtok_r(operands, DELIMITER, &operands);
+    char* imm = strtok_r(NULL, DELIMITER, &operands);
+    char* possible_shift = strtok_r(NULL, DELIMITER, &operands);
 
     terminate_execution(rd_r == NULL || imm == NULL, "Missing operands for wide move\n");
 
@@ -164,19 +162,15 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
     int32_t raw_imm = parse_int(imm + 1); // skip '#'
     terminate_execution(raw_imm < 0 || raw_imm > 65535, "The immediate value %s is out of range.", imm);
     uint16_t imm16 = (uint16_t)raw_imm;
-
     uint8_t hw = 0;
+
     if (possible_shift != NULL) {
         terminate_execution(!(equals(possible_shift, "lsl")),
             "Incorrect shift type: %s. Can only use lsl in wide move.", possible_shift);
 
         char* shift_val_str = strtok_r(NULL, " ", &operands);
         terminate_execution(shift_val_str == NULL, "Missing shift amount for wide move\n");
-
-        if (shift_val_str[0] == '#') {
-            shift_val_str++; // ignore '#'
-        }
-        hw = parse_int(shift_val_str) / 16;
+        hw = parse_int(++shift_val_str) / 16; // ignore '#'
     }
 
     return sf << 31 | opc << 29 | 0b100101 << 23 | hw << 21 | imm16 << 5 | rd;
@@ -184,9 +178,9 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
 
 int32_t make_data_processing_arithmetic_instr(uint32_t opc, char* operands) {
     // this deals with both reg type and imm type
-    char* rd_r = strtok_r(operands,   " ,", &operands);
-    char* rn_r = strtok_r(NULL,   " ,", &operands);
-    char* maybe_rm_r = strtok_r(NULL,   " ,", &operands);
+    char* rd_r = strtok_r(operands, DELIMITER, &operands);
+    char* rn_r = strtok_r(NULL, DELIMITER, &operands);
+    char* maybe_rm_r = strtok_r(NULL, DELIMITER, &operands);
 
     // M = 0,opr starts with 1 and
     if (maybe_rm_r[0] == '#') {
@@ -203,9 +197,9 @@ int32_t make_data_processing_arithmetic_instr(uint32_t opc, char* operands) {
 
 int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
     // this instr type only deals with register type
-    char* rd_r = strtok_r(operands,   " ,", &operands);
-    char* rn_r = strtok_r(NULL,   " ,", &operands);
-    char* rm_r = strtok_r(NULL,   " ,", &operands);
+    char* rd_r = strtok_r(operands, DELIMITER, &operands);
+    char* rn_r = strtok_r(NULL, DELIMITER, &operands);
+    char* rm_r = strtok_r(NULL, DELIMITER, &operands);
     //M = 0 and bit_24 =0 from spec
     return make_data_processing_reg_instr(opc, N, 0b0, 0b0, operands, rd_r, rn_r, rm_r);
 }
@@ -248,20 +242,12 @@ int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table, uin
 
 int32_t make_br_instr(char* operands) {
     uint32_t xn = get_valid_register(operands);
-    // if (equals(operands, "xzr")) {
-    //     xn = 0b11111;
-    // } else {
-    //     // operands + 1 points to the next character after the 'x', which is a decimal number
-    //     xn = parse_int(operands + 1) & mask_to_width(5);
-    // }
-
     return 0xD61F << 16 | xn << 5;
 }
 
 int32_t make_store(int L, int sf, int rt, char* operands)
 {
-
-    char *token1 = strtok(operands,   " ,");
+    char *token1 = strtok(operands, DELIMITER);
     if (token1 == NULL || token1[0] != '[') {
         fprintf(stderr,"ERROR: Malformed addressing mode\n");
         exit(1);
@@ -284,7 +270,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
     int bracket_closed_early = (strchr(token1, ']') != NULL);
 
 
-    char *token2 = strtok(NULL,   " ,");
+    char *token2 = strtok(NULL, DELIMITER);
 
     if (bracket_closed_early) {
         if (token2 != NULL && token2[0] == '#') {
@@ -334,12 +320,7 @@ int32_t make_store(int L, int sf, int rt, char* operands)
 
 int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t pc)
 {
-    fprintf(stderr,"operands: %s\n",operands);
-    while (operands != NULL && *operands == ' ') {  // get rid of any extra whitespace
-        operands++;
-    }
-    fprintf(stderr,"operands w/out spaces: %s\n",operands);
-
+    remove_spaces(&operands);
     if (*operands == '[')
     {
         return make_store(1, sf, rt, operands);
@@ -347,11 +328,7 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
     else
     {
         // LOAD literal case
-        fprintf(stderr,"operands: %s\n",operands);
-        char* load_ctx;
-        char *token = strtok_r(operands, " ,\r\n", &load_ctx);
-        //char *token = strtok(operands,   " ,");
-        fprintf(stderr,"token: %s\n",token);
+        char *token = strtok_r(operands, DELIMITER, &operands);
         if (token == NULL) {
             fprintf(stderr,"ERROR: Missing literal target\n");
             exit(1);
@@ -402,12 +379,11 @@ void make_compare_alias_operands(char** operands_ptr) {
     char* orig = *operands_ptr;
     // operands[0] is 'x' or 'w', use same prefix for rzr
     snprintf(buffer, sizeof(buffer),"%czr %s", (orig)[0], orig);
-    fprintf(stderr,"%s",*operands_ptr);
     *operands_ptr = strdup(buffer);
 }
 
 void make_move_alias_operands(char** operands_ptr) {
-    char* rd_r = strtok_r(NULL,   " ,", operands_ptr);
+    char* rd_r = strtok_r(NULL, DELIMITER, operands_ptr);
     char buffer[50];
     // rd_r[0] is 'x' or 'w', use same prefix for rzr
     snprintf(buffer, sizeof(buffer),"%s %czr %s",rd_r, rd_r[0], *operands_ptr);
@@ -425,10 +401,10 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
 
     // Separate opcode and operands by first space
     char* operands;
-    char* opcode = strtok_r(instruction,   " ,", &operands);
+    char* opcode = strtok_r(instruction, DELIMITER, &operands);
     remove_spaces(&operands);
 
-    // For instructions with multiple operands, extract each one with `strtok_r(NULL,   " ,", &operands);`
+    // For instructions with multiple operands, extract each one with `strtok_r(NULL, DELIMITER, &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.
 
     // Replace alias opcode and operands in place, then falls through to the right condition below

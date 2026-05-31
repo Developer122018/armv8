@@ -51,7 +51,7 @@ int check_single_mode( int count, ...) {
         if (equals(reg,"wzr")|| equals(reg,"xzr")) {
             continue;
         }
-        terminate_execution(current_type == -1, "Invalid register prefix %s", reg[0]);
+        terminate_execution(current_type == -1, "Invalid register prefix for reg %s", reg);
 
         if (expected_type == -1) {
             expected_type = current_type;  // set to first type encountered

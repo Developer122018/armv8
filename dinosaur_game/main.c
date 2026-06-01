@@ -10,6 +10,7 @@
 
 #define FLOOR 55
 #define CEILING (GetScreenHeight() - 25)
+#define SPAWN_TIME() (rand() % 5 + 1)
 
 struct player {
     float pos_x;
@@ -34,7 +35,7 @@ int main(void) {
     srand(time(NULL));
 
     // Spawn between 1 and 10 seconds later.
-    time_t next_spawn = time(NULL) + rand() % 10 + 1;
+    time_t next_spawn = time(NULL) + SPAWN_TIME();
 
     vector(struct obstacle) obstacles;
     int e = 0;
@@ -64,17 +65,12 @@ int main(void) {
 
                 if (obstacles.data[i].pos_x < -obstacles.data[i].width) {
                     // Delete an obstacle by shifting every item next item left.
-                    for (int i = 0; i < obstacles.length; i++) {
-                        // TODO
+                    for (int j = i; j < obstacles.length - 1; j++) {
+                        obstacles.data[j] = obstacles.data[j + 1];
                     }
-                    struct obstacle temp = obstacles.data[i];
-                    obstacles.data[i] = obstacles.data[obstacles.length - 1];
-                    obstacles.data[obstacles.length - 1] = temp;
                     obstacles.length--;
                 }
             }
-
-            // 1 2 3 4
 
             if (IsKeyPressed(KEY_SPACE)) {
                 p.jumping = 1;
@@ -83,13 +79,14 @@ int main(void) {
             }
 
             if (time(NULL) > next_spawn) {
-                next_spawn += rand() % 10 + 1;
-                struct obstacle obs = { GetScreenWidth() - 50, FLOOR, 30, 30, 10 };
+                next_spawn += SPAWN_TIME();
+                struct obstacle obs = { GetScreenWidth() - 50, FLOOR, 30, 30, 150 };
                 push(obstacles, obs, e);
                 if (e) {
                     deinit_vector(obstacles);
                     exit(1);
                 }
+                printf("%lu\n", obstacles.length);
             }
 
             if (p.jumping) {

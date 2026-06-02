@@ -83,7 +83,7 @@ int32_t make_data_processing_reg_instr(uint32_t opc, uint32_t N, uint32_t M, uin
     uint32_t rn = get_valid_register(rn_r);
     uint32_t rm = get_valid_register(rm_r);
 
-    int sf = check_single_mode(3,rd_r,rn_r,rm_r);
+    int sf = check_single_mode(3,rd_r,rn_r, rm_r);
     terminate_execution((sf?imm>63: imm>31),"Shift too big for this instruction");
 
     //make speciifc opr according to instr
@@ -168,7 +168,8 @@ int32_t make_wide_move_instr(uint8_t opc, char* operands) {
         terminate_execution(!(equals(possible_shift, "lsl")),
             "Incorrect shift type: %s. Can only use lsl in wide move.", possible_shift);
 
-        char* shift_val_str = strtok_r(NULL, " ", &operands);
+        // FIX: use delimiter in strtok_r
+        char* shift_val_str = strtok_r(NULL, DELIMITER, &operands);
         terminate_execution(shift_val_str == NULL, "Missing shift amount for wide move\n");
         hw = parse_int(++shift_val_str) / 16; // ignore '#'
     }
@@ -200,7 +201,6 @@ int32_t make_reg_bit_logic_instr(uint32_t opc, uint32_t N, char* operands) {
     char* rd_r = strtok_r(operands, DELIMITER, &operands);
     char* rn_r = strtok_r(NULL, DELIMITER, &operands);
     char* rm_r = strtok_r(NULL, DELIMITER, &operands);
-    //M = 0 and bit_24 =0 from spec
     return make_data_processing_reg_instr(opc, N, 0b0, 0b0, operands, rd_r, rn_r, rm_r);
 }
 
@@ -209,7 +209,7 @@ int32_t make_b_instr(char* operands, symbol_table* table, uint32_t pc) {
     //FIX: convert to bytes, calculate relative distance from PC
     uint32_t simm26 = ((lookup(table, operands) -pc)/4 ) & mask_to_width(26);
 
-    return 0b101 << 26 | simm26;
+    return (0b101 << 26) | simm26;
 }
 
 int32_t make_b_cond_instr(char* opcode, char* operands, symbol_table* table, uint32_t pc)
@@ -398,7 +398,6 @@ void make_multiply_alias_operands(char** operands_ptr) {
 }
 
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
-
     // Separate opcode and operands by first space
     char* operands;
     char* opcode = strtok_r(instruction, DELIMITER, &operands);
@@ -433,8 +432,15 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         make_move_alias_operands(&operands);
     }
     else if (equals(opcode, "mov")) { // `mov rd, rm` is alias of `orr rd, rzr, rm`
-        opcode = "orr";
-        make_move_alias_operands(&operands);
+        // FIX: Make sure correct alias is used here in different cases
+        if (strchr(operands, '#') != NULL) {
+            // If it contains an immediate value, it's a wide move alias
+            opcode = "movz";
+        } else {
+            // Otherwise, it's a register-to-register bit logic alias
+            opcode = "orr";
+            make_move_alias_operands(&operands);
+        }
     }
     else if (equals(opcode, "mul")) { // `mul rd, rn, rm` is alias of `madd rd, rn, rm, rzr`
         opcode = "madd";

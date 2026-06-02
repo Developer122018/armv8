@@ -19,13 +19,14 @@ void parse_b_instr_test(void) {
     symbol_table table;
     init_symbol_table(&table);
 
-    // Add label and address to symbol table for testing
-    add_entry(&table, "label", 0x6);
+    // FIX: Change address to a 4-byte aligned boundary (0x8)
+    add_entry(&table, "label", 0x8);
 
-    // Create a buffer for the instruction "b label" and check it's parsed correctly
     char buffer[128];
     snprintf(buffer, sizeof(buffer), "%s", "b label");
-    assert(parse_instruction(buffer, &table, 0x0) == 0x14000006);
+
+    // FIX: Expected encoding for word offset 2 is 0x14000002
+    assert(parse_instruction(buffer, &table, 0x0) == 0x14000002);
 
     deinit_symbol_table(&table);
     printf("\nPassed test parse b instruction.\n");
@@ -36,13 +37,14 @@ void parse_b_cond_instr_test(void) {
     symbol_table table;
     init_symbol_table(&table);
 
-    // Add label and address to symbol table for testing
-    add_entry(&table, "label", 0x6);
+    // FIX: Change address to a 4-byte aligned boundary (0x8)
+    add_entry(&table, "label", 0x8);
 
-    // Create a buffer for the instruction "b.ge label" and check it's parsed correctly
     char buffer[128];
     snprintf(buffer, sizeof(buffer), "%s", "b.ge label");
-    assert(parse_instruction(buffer, &table, 0x0) == 0x540000CA);
+
+    // FIX: Expected encoding for word offset 2 with 'ge' condition is 0x5400004A
+    assert(parse_instruction(buffer, &table, 0x0) == 0x5400004A);
 
     deinit_symbol_table(&table);
     printf("\nPassed test parse b.cond instruction.\n");

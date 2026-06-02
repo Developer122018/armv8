@@ -1,4 +1,3 @@
-_start:
     mov x0, #0x0000
     movk x0, #0x3f20, lsl #16
 

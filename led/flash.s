@@ -1,6 +1,3 @@
-.section .text.boot           // Put this code at the start.
-.global _start                // Make start function available to the linker.
-_start:
     mov  x0, #0x0000          // Put the address of the word containing our FSEL2 into x0.
     movk x0, #0x3f20, lsl #16
 

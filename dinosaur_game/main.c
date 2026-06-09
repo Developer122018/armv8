@@ -70,6 +70,16 @@ int main(void) {
                     }
                     obstacles.length--;
                 }
+
+                if (
+                    obstacles.data[i].pos_x <= p.pos_x + p.width
+                    && obstacles.data[i].pos_x + obstacles.data[i].width >= p.pos_x
+                    && obstacles.data[i].pos_y <= p.pos_y + p.height
+                    && obstacles.data[i].pos_y + obstacles.data[i].height >= p.pos_y
+                ) {
+                    printf("Collided\n");
+                    obstacles.length = 0; // Void all obstacles.
+                }
             }
 
             if (IsKeyPressed(KEY_SPACE)) {

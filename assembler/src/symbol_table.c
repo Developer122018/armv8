@@ -56,6 +56,7 @@ uint32_t lookup(symbol_table* table, char* label) {
 int add_entry(symbol_table* table, char* label, uint32_t address) {
     int error = 0;
 
+    // 1 for error, 2 for non-existent, otherwise already exists.
     switch (lookup(table, label)) {
         case 1:
             error = 1;

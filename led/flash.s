@@ -1,7 +1,7 @@
     mov  x0, #0x0000          // Put the address of the word containing our FSEL2 into x0.
     movk x0, #0x3f20, lsl #16
 
-    mov x1, #4096               // Set FSEL4 to be an output.
+    mov x1, #4096             // Set FSEL4 to be an output.
     str w1, [x0]
 
     mov  x0, #0x001c          // Put the address of GPIO set and clear registers into x0 and x1

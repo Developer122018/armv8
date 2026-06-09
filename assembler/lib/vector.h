@@ -38,6 +38,7 @@
 } while (0)
 
 // Add a value to the vector, resizing if necessary.
+// Sets an error value to 1 on error.
 #define push(vec, val, error) do { \
     if (vec.data == NULL) break; \
     \

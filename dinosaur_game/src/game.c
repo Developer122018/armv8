@@ -76,8 +76,9 @@ void draw_game(struct screen *screen) {
         }
     }
 
-    // Spawn the text obstacle if the time has come. TODO incorporate levels, currently
-    // this just uses infinite mode. Also TODO difficulty progression in infinite mode.
+    // Spawn the text obstacle if the time has come.
+    // TODO incorporate levels, currently this just uses infinite mode.
+    // TODO difficulty progression in infinite mode.
     if (time(NULL) > screen->game.next_spawn) {
         screen->game.next_spawn += SPAWN_TIME();
         int rand_y = RAND_HEIGHT();

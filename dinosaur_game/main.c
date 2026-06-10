@@ -5,12 +5,13 @@
 #include <time.h>
 #include "vector.h"
 
-#define JUMP_VELOCITY 250
+#define JUMP_VELOCITY 150
 #define GRAVITY (98.1 * 3)
 
 #define FLOOR 55
 #define CEILING (GetScreenHeight() - 25)
 #define SPAWN_TIME() (rand() % 5 + 1)
+#define RAND_HEIGHT() (FLOOR + (rand() % (CEILING - FLOOR)))
 
 struct player {
     float pos_x;
@@ -20,6 +21,8 @@ struct player {
     int jumping;
     float jump_y;
     float jump_time;
+    float velocity_y;
+    Texture2D sprite;
 };
 
 struct obstacle {
@@ -46,11 +49,30 @@ int main(void) {
         exit(1);
     }
 
-    struct player p = { 25, FLOOR, 30, 30, 0, 0, 0 };
+    Texture2D dragon = LoadTexture("dragon.png");
+
+    struct player p = { 25, FLOOR, 80, 40, 0, 0, 0 ,0, dragon};
     while (!WindowShouldClose()) {
         BeginDrawing();
             ClearBackground(LIGHTGRAY);
-            DrawRectangle(p.pos_x, GetScreenHeight() - p.pos_y, p.width, p.height, RED);
+            //DrawRectangle(p.pos_x, GetScreenHeight() - p.pos_y, p.width, p.height, RED);
+
+            float targetRotation = p.velocity_y * -0.25;
+            if (targetRotation > 45.0) targetRotation = 45.0;
+            if (targetRotation < -45.0) targetRotation = -45.0;
+
+            Rectangle pSource = { 0.0, 0.0, (float)p.sprite.width, (float)p.sprite.height };
+
+            Rectangle pDest = { 
+                p.pos_x + (p.width / 2.0), 
+                GetScreenHeight() - p.pos_y, 
+                p.width, 
+                p.height 
+            };
+
+            Vector2 pOrigin = { p.width / 2.0, p.height / 2.0 };
+
+            DrawTexturePro(p.sprite, pSource, pDest, pOrigin, targetRotation, WHITE);
 
             for (int i = 0; i < obstacles.length; i++) {
                 obstacles.data[i].pos_x -= obstacles.data[i].speed * GetFrameTime();
@@ -82,15 +104,17 @@ int main(void) {
                 }
             }
 
-            if (IsKeyPressed(KEY_SPACE)) {
+            if (IsKeyDown(KEY_SPACE)) {
                 p.jumping = 1;
-                p.jump_time = 0;
-                p.jump_y = p.pos_y;
+                //p.jump_time = 0;
+                //p.jump_y = p.pos_y;
+                p.velocity_y = JUMP_VELOCITY;
             }
 
             if (time(NULL) > next_spawn) {
                 next_spawn += SPAWN_TIME();
-                struct obstacle obs = { GetScreenWidth() - 50, FLOOR, 30, 30, 150 };
+                int rand_y = RAND_HEIGHT();
+                struct obstacle obs = { GetScreenWidth() - 50, rand_y, 30, 30, 150 };
                 push(obstacles, obs, e);
                 if (e) {
                     deinit_vector(obstacles);
@@ -100,17 +124,23 @@ int main(void) {
             }
 
             if (p.jumping) {
-                p.jump_time += GetFrameTime();
-                p.pos_y = p.jump_y + JUMP_VELOCITY * p.jump_time + 0.5 * -GRAVITY * p.jump_time * p.jump_time;
+                //p.jump_time += GetFrameTime();
+                //p.pos_y = p.jump_y + JUMP_VELOCITY * p.jump_time + 0.5 * -GRAVITY * p.jump_time * p.jump_time;
+                // v = u + at
+                p.velocity_y -= GRAVITY * GetFrameTime();
+                // s = vt
+                p.pos_y += p.velocity_y * GetFrameTime();
 
                 if (p.pos_y <= FLOOR || p.pos_y >= CEILING) {
                     p.pos_y = FLOOR;
                     p.jumping = 0;
+                    p.velocity_y =0;
                 }
             }
         EndDrawing();
     }
 
+    UnloadTexture(dragon);
     CloseWindow();
 
     return 0;

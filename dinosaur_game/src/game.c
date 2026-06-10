@@ -4,13 +4,14 @@
 
 #include "raylib.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <time.h>
 
 void draw_game(struct screen *screen) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
-    vector(struct obstacle)* obstacles = &screen->game.obstacles;
+    obstacle_vec* obstacles = &screen->game.obstacles;
     struct player* player = &screen->game.player;
 
     ClearBackground(LIGHTGRAY); // TODO background image?
@@ -41,7 +42,6 @@ void draw_game(struct screen *screen) {
         }
     }
 
-
     if (player->pos_y >= CEILING) {
         kill_player(screen);
     }
@@ -64,7 +64,8 @@ void draw_game(struct screen *screen) {
             remove_at((*obstacles), i);
         }
 
-        // Kill user if collision with obstacle occurred.
+        // Kill user if collision with obstacle occurred (could have used
+        // `CheckCollisionRecs` but we can use this instead of creating rectangles).
         if (
             obstacles->data[i].pos_x <= player->pos_x + player->sprite.width
             && obstacles->data[i].pos_x + obstacles->data[i].width >= player->pos_x
@@ -89,6 +90,15 @@ void draw_game(struct screen *screen) {
     char score_indicator[25] = { 0 };
     sprintf(score_indicator, "%f seconds", screen->game.game_score);
     DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
+}
+
+// TODO this is just for infinite runner so far.
+void setup_game(struct game* game) {
+    srand(time(NULL)); // Set new RNG seed.
+    init_vector(game->obstacles, DEFAULT_OBSTACLE_CAP, struct obstacle);
+    game->game_score = 0;
+    game->next_spawn = time(NULL) + SPAWN_TIME();
+    game->player = (struct player) { PLAYER_X, FLOOR, false, 0, LoadTexture(PLAYER_TEXTURE) };
 }
 
 void kill_player(struct screen *screen) {

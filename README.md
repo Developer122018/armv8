@@ -24,7 +24,7 @@ For the dinosaur game (with same optional flags as emulator), first install [ray
 
 ```bash
 cd dinosaur_game
-gcc main.c -o game $(pkg-config --libs --cflags raylib)
+gcc main.c src/* -o game $(pkg-config --libs --cflags raylib)
 ./game
 ```
 

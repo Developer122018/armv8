@@ -27,7 +27,7 @@ void draw_game(struct screen *screen) {
 
     // Put the player at the start of a jump.
     if (IsKeyDown(KEY_SPACE)) {
-        player->jumping = 1;
+        player->jumping = true;
         player->velocity_y = JUMP_VELOCITY;
     }
 
@@ -36,9 +36,11 @@ void draw_game(struct screen *screen) {
         player->velocity_y -= GRAVITY * GetFrameTime(); // v = u + at
         player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
-        // Re-adjust if player went below floor level.
+        // Turn off jumping.
         if (player->pos_y <= FLOOR) {
             player->pos_y = FLOOR;
+            player->jumping = false;
+            player->velocity_y = 0;
         }
     }
 

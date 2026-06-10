@@ -108,13 +108,3 @@ void kill_player(struct screen *screen) {
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;
 }
-
-// Rectangle pSource = { 0.0, 0.0, (float) player->sprite.width, (float) player->sprite.height };
-
-// Rectangle pDest = {
-//     player->pos_x + (player->width / 2.0),
-//     player->width,
-//     player->height
-// };
-// Vector2 pOrigin = { player->sprite.width / 2.0, player->sprite.height / 2.0 };
-// DrawTexturePro(player->sprite, pSource, pDest, pOrigin, targetRotation, WHITE);

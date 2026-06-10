@@ -1,16 +1,17 @@
 #pragma once
 
+
 #include "raylib.h"
+#include "vector.h"
+
 #include <stddef.h>
+#include <time.h>
 
 struct player {
     float pos_x;
     float pos_y;
-    float width;
-    float height;
     int jumping;
     float jump_y;
-    float jump_time;
     float velocity_y;
     Texture2D sprite;
 };
@@ -23,14 +24,9 @@ struct obstacle {
     float speed;
 };
 
-struct obstacles {
-    struct obstacle* data;
-    size_t capacity;
-    size_t length;
-};
-
 struct game {
-    struct obstacles obstacles;
+    vector(struct obstacle) obstacles;
     struct player player;
     float game_score;
+    time_t next_spawn;
 };

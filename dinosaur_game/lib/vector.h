@@ -16,12 +16,9 @@
 }
 
 // Initialise a vector to an initial capacity. Takes max of init_capacity and 1.
-#define init_vector(vec, init_capacity, error, T) do { \
+#define init_vector(vec, init_capacity, T) do { \
     vec.data = malloc((init_capacity > 0 ? init_capacity : 1) * sizeof(T)); \
-    if (vec.data == NULL) { \
-        printf("Could not allocate memory for vector elements!"); \
-        error = 1; \
-    } \
+    assert(vec.data != NULL && "Could not allocate memory for vector elements!"); \
     vec.type_size = sizeof(T); \
     vec.capacity = init_capacity; \
     vec.length = 0; \
@@ -38,18 +35,13 @@
 } while (0)
 
 // Add a value to the vector, resizing if necessary.
-#define push(vec, val, error) do { \
+#define push(vec, val) do { \
     if (vec.data == NULL) break; \
     \
     if (vec.length >= vec.capacity) { \
         vec.capacity *= 2; \
         void* new_data = realloc(vec.data, vec.capacity * sizeof(vec.type_size)); \
-        \
-        if (new_data == NULL) { \
-            printf("Could not allocate memory for adding another vector element!"); \
-            error = 1; \
-        } \
-        \
+        assert(new_data != NULL && "Could not allocate memory for adding another vector element!"); \
         vec.data = new_data; \
     } \
     \
@@ -62,8 +54,8 @@
 #define remove_at(vec, idx) do { \
     if (vec.data == NULL || idx < 0 || idx >= vec.length) break; \
     \
-    for (int j = idx; j < obstacles.length - 1; j++) { \
-        vec.data[j] = obstacles.data[j + 1]; \
+    for (int j = idx; j < vec.length - 1; j++) { \
+        vec.data[j] = vec.data[j + 1]; \
     } \
     \
     vec.length--; \

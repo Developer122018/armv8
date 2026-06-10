@@ -55,3 +55,22 @@
     \
     vec.data[vec.length++] = val; \
 } while (0)
+
+// Remove element at index, maintaining its capacity.
+// Make sure to free original element separately.
+// This does nothing if the index is out of bounds.
+#define remove_at(vec, idx) do { \
+    if (vec.data == NULL || idx < 0 || idx >= vec.length) break; \
+    \
+    for (int j = idx; j < obstacles.length - 1; j++) { \
+        vec.data[j] = obstacles.data[j + 1]; \
+    } \
+    \
+    vec.length--; \
+} while (0)
+
+// Clear a vector, maintaining its capacity.
+#define clear(vec) do { \
+    if (vec.data == NULL) break; \
+    vec.length = 0; \
+} while (0)

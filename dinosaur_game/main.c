@@ -1,4 +1,3 @@
-#include "lib/vector.h"
 #include "lib/drawers.h"
 #include "lib/app_types.h"
 

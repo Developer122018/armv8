@@ -1,5 +1,6 @@
 /*
- * Functions to execute an instruction on a given emulator.
+ * Functions to execute an instruction on a given emulator
+ * and extract the components of the instruction.
  */
 
 #pragma once
@@ -85,6 +86,12 @@ enum mask_type {
 
 
 };
+
+// Extracts bits in range by shift right and mask
+uint32_t mask(enum mask_type mask_type, int32_t instruction);
+
+// Sign extend unsigned 32-bit integer to signed 64-bit integer
+int64_t sign_ext(uint32_t num, int8_t num_bits);
 
 // Handle Data Processing Immediate type instructions.
 void process_data_imm(struct machine* emulator, int32_t instruction);

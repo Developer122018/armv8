@@ -1,7 +1,6 @@
 #include <assert.h>
 
 #include "../lib/instruction.h"
-#include "../lib/instruction_helper.h"
 #include "../lib/machine.h"
 #include <stddef.h>
 #include <stdint.h>

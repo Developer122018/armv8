@@ -1,3 +1,7 @@
+/*
+ * Data structures to store information about a game.
+ */
+
 #pragma once
 
 #include "raylib.h"

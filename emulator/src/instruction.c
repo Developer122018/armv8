@@ -1,7 +1,7 @@
-#include "../lib/instruction.h"
-
 #include <assert.h>
 
+#include "../lib/instruction.h"
+#include "../lib/instruction_helper.h"
 #include "../lib/machine.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -23,25 +23,6 @@ int are_bits_set(uint32_t instruction, size_t n,...) {
     return 1;
 }
 
-// enum op_group get_group(const int32_t instruction) {
-//     // Right shift 25 so bottom 4 bits are op group bits to match the mask.
-//     const uint32_t op0 = (int32_t)mask(OP_GROUP_MASK,instruction);
-//     if (are_bits_set(op0, 1,3) && !are_bits_set(op0, 2, 1,2)) {
-//         return DPI;
-//     }
-//     if (are_bits_set(op0, 2, 2,0) && !are_bits_set(op0,1,1)) {
-//         return DPR;
-//     }
-//     if (are_bits_set(op0, 1, 2) && !are_bits_set(op0,1,0)) {
-//         return LS;
-//     }
-//     if (are_bits_set(op0,2,1,3) && !are_bits_set(op0,1,2) ) {
-//         return BR;
-//     }
-//     return INVALID;
-// }
-
-// The above wasnt working so i just decided to make it explicit and it started working
 enum op_group get_group(int32_t instruction) {
     // Isolate bits 28 to 25
     uint32_t op0 = (instruction >> 25) & 0xF;

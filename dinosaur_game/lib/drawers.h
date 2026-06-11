@@ -1,3 +1,7 @@
+/*
+ * Functions to draw the screens that the user might see in the app.
+ */
+
 #pragma once
 
 #include "app_types.h"

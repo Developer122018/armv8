@@ -1,3 +1,7 @@
+/*
+ * Helper functions and macros used during a game.
+ */
+
 #pragma once
 
 #include "app_types.h"

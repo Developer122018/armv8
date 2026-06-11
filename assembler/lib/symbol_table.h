@@ -1,3 +1,9 @@
+/*
+ * A data structure mapping labels to memory address in
+ * the form of a hash table with functions for adding pairs
+ * and looking up a label. Represented as an array of buckets.
+ */
+
 #pragma once
 
 #include "vector.h"

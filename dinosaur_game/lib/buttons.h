@@ -1,3 +1,7 @@
+/*
+ * Implements a button UI component.
+ */
+
 #pragma once
 
 #include "raylib.h"

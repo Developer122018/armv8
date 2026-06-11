@@ -1,3 +1,7 @@
+/*
+ * Data structures to represent the application state.
+ */
+
 #pragma once
 
 #include "game_types.h"

@@ -1,4 +1,9 @@
+/*
+ * Functions to parse and format lines of assembly into their tokens.
+ */
+
 #pragma once
+
 #include "symbol_table.h"
 
 // Given a null terminated integer string (in hex or decimal

@@ -3,14 +3,12 @@
 #include "raylib.h"
 #include "vector.h"
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <time.h>
 
 struct player {
     float pos_x;
     float pos_y;
-    bool jumping;
     float velocity_y;
     Texture2D sprite;
 };

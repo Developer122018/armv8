@@ -4,7 +4,6 @@
 
 #include "raylib.h"
 
-#include <stdbool.h>
 #include <stdio.h>
 #include <time.h>
 
@@ -25,26 +24,21 @@ void draw_game(struct screen *screen) {
         WHITE
     );
 
-    // Put the player at the start of a jump.
-    if (IsKeyDown(KEY_SPACE)) {
-        player->jumping = true;
-        player->velocity_y = JUMP_VELOCITY;
-    }
+    printf("ROTATION ANNGLE: %f\n", MAX(MIN(player->velocity_y * -0.25, 45), -45));
 
-    // Carry out physics calculations whilst jumping.
-    if (player->jumping) {
-        player->velocity_y -= GRAVITY * GetFrameTime(); // v = u + at
+    //Carry out physics calculations whilst jumping.
+    if(IsKeyDown(KEY_SPACE)){
+        // TODO 
+        player->velocity_y += GRAVITY  * GetFrameTime(); // v = u + at
         player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
-        // Turn off jumping.
-        if (player->pos_y <= FLOOR) {
-            player->pos_y = FLOOR;
-            player->jumping = false;
-            player->velocity_y = 0;
-        }
+    }
+    else{
+        player->velocity_y -= GRAVITY * GetFrameTime(); // v = u + at
+        player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
     }
 
-    if (player->pos_y >= CEILING) {
+    if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
         kill_player(screen);
     }
 
@@ -101,7 +95,7 @@ void setup_game(struct game* game) {
     init_vector(game->obstacles, DEFAULT_OBSTACLE_CAP, struct obstacle);
     game->game_score = 0;
     game->next_spawn = time(NULL) + SPAWN_TIME();
-    game->player = (struct player) { PLAYER_X, FLOOR, false, 0, LoadTexture(PLAYER_TEXTURE) };
+    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LoadTexture(PLAYER_TEXTURE) };
 }
 
 void kill_player(struct screen *screen) {

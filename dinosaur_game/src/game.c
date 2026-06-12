@@ -183,7 +183,7 @@ void set_next_obstacle(struct game* game, FILE* level) {
 
     // Infinite mode - set to random obstacle
     if (level == NULL) {
-        double elapsed_time = difftime(time(NULL), screen->game.start_time);
+        double elapsed_time = difftime(time(NULL), game->start_time);
 
         double current_spawn_interval = BASE_SPAWN_TIME - (elapsed_time * SPAWN_SCALING);
         if (current_spawn_interval < MIN_SPAWN_TIME) {

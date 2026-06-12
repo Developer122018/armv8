@@ -28,4 +28,5 @@ struct game {
     struct player player;
     float game_score;
     time_t next_spawn;
+    time_t start_time;
 };

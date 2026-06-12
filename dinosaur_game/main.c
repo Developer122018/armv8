@@ -12,6 +12,8 @@ int main(void) {
     InitWindow(800, 450, "Dinosaur Game (Rawrr)");
     struct screen screen = { MENU, { 0, 0 }, 0, { 0 } };
     screen.game.start_time = time(NULL);
+    FILE* level = NULL; // Level select screen must be reached before game screen
+    
     while (!WindowShouldClose()) {
         BeginDrawing();
         switch (screen.view) {
@@ -23,10 +25,10 @@ int main(void) {
                 draw_death_screen(&screen);
                 break;
             case LEVEL_SELECT:
-                draw_level_selector(&screen);
+                draw_level_selector(&screen, &level);
                 break;
             case GAME_SCREEN:
-                draw_game(&screen);
+                draw_game(&screen, level);
                 break;
         }
         EndDrawing();

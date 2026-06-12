@@ -1,6 +1,7 @@
 #include "../lib/drawers.h"
 #include "../lib/vector.h"
 #include "../lib/game.h"
+#include "../lib/level_parser.h"
 
 #include "raylib.h"
 #include "raymath.h"
@@ -76,7 +77,7 @@ bool check_sat_collision(rect box1, rect box2) {
     return true; 
 }
 
-void draw_game(struct screen *screen) {
+void draw_game(struct screen *screen, FILE* level) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
     obstacle_vec* obstacles = &screen->game.obstacles;
@@ -93,19 +94,18 @@ void draw_game(struct screen *screen) {
         WHITE
     );
 
-    //Carry out physics calculations whilst jumping.
-    if(IsKeyDown(KEY_SPACE)){
+    // Carry out physics calculations whilst jumping.
+    if (IsKeyDown(KEY_SPACE)) {
         player->velocity_y = MIN(player->velocity_y + GRAVITY  * GetFrameTime(), TERMINAL_VELOCITY); // v = u + at
-    }
-    else{
+    } else {
         player->velocity_y = MAX(player->velocity_y - GRAVITY  * GetFrameTime(), -TERMINAL_VELOCITY); // v = u + at
     }
     player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
     if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
-        kill_player(screen);
+        end_game(screen, "You Died!");
+        return;
     }
-
     
     float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45.0), -45.0);
     float playerCenterX = player->pos_x + (player->sprite.width / 2.0);
@@ -126,7 +126,20 @@ void draw_game(struct screen *screen) {
         DrawLineV(p1, p2, RED);
     }
 
+    // Last obstacle parsed, and last obstacle moved off the screen
+    if (screen->game.next_spawn == 0 && obstacles->length == 0) {
+        end_game(screen, "Level Complete!");
+        return;
+    }
+
     for (int i = 0; i < obstacles->length; i++) {
+        // Remove obstacle if it went off screen.
+        if (obstacles->data[i].pos_x < -obstacles->data[i].width) {
+            remove_at((*obstacles), i);
+            i--;
+            continue;
+        }
+
         // Draw obstacles.
         DrawRectangle(
             obstacles->data[i].pos_x,
@@ -138,11 +151,6 @@ void draw_game(struct screen *screen) {
         // Update obstacle position.
         obstacles->data[i].pos_x -= obstacles->data[i].speed * GetFrameTime();
 
-        // Remove obstacle if it went off screen.
-        if (obstacles->data[i].pos_x < -obstacles->data[i].width) {
-            remove_at((*obstacles), i);
-        }
-
         float obsCenterX = obstacles->data[i].pos_x + (obstacles->data[i].width / 2.0);
         float obsCenterY = obstacles->data[i].pos_y - (obstacles->data[i].height / 2.0);
         rect obstacleHitbox = get_rotated_rect(obsCenterX, obsCenterY, obstacles->data[i].width, obstacles->data[i].height, 0.0);
@@ -150,58 +158,70 @@ void draw_game(struct screen *screen) {
         // Kill user if collision with obstacle occurred (could have used
         // `CheckCollisionRecs` but we can use this instead of creating rectangles).
         if (check_sat_collision(playerHitbox, obstacleHitbox)) {
-            kill_player(screen);
+            end_game(screen, "You Died!");
+            return;
         }
     }
 
-    // Spawn the text obstacle if the time has come.
-    // TODO incorporate levels, currently this just uses infinite mode.
-    // TODO difficulty progression in infinite mode.
-    double elapsed_time = difftime(time(NULL), screen->game.start_time);
-    if (time(NULL) > screen->game.next_spawn) {
+    // Spawn the next obstacle(s) if the time has come.
+    if (screen->game.next_spawn != 0 && time(NULL) > screen->game.next_spawn) {
+        for (int i = 0; i < screen->game.next_obstacle_count; i++) {
+            push((*obstacles), screen->game.next_obstacle);
+        }
+        set_next_obstacle(&screen->game, level);
+    }
+
+    // Update and render score for current game.
+    screen->game.score += GetFrameTime();
+    char score_indicator[25] = { 0 };
+    sprintf(score_indicator, "%f seconds", screen->game.score);
+    DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
+}
+
+void set_next_obstacle(struct game* game, FILE* level) {
+    game->next_obstacle_count = 1;
+
+    // Infinite mode - set to random obstacle
+    if (level == NULL) {
+        double elapsed_time = difftime(time(NULL), game->start_time);
+
         double current_spawn_interval = BASE_SPAWN_TIME - (elapsed_time * SPAWN_SCALING);
         if (current_spawn_interval < MIN_SPAWN_TIME) {
             current_spawn_interval = MIN_SPAWN_TIME;
         }
-        screen->game.next_spawn = time(NULL) + current_spawn_interval;
+        game->next_spawn = time(NULL) + current_spawn_interval;
 
         int current_speed = BASE_SPEED + (elapsed_time * SPEED_SCALING);
 
-        int spawn_count = 1;
         if (elapsed_time >= TRIPLE_SPAWN_TIME) {
-            spawn_count = 3;
+            game->next_obstacle_count = 3;
         } else if (elapsed_time >= DOUBLE_SPAWN_TIME) {
-            spawn_count = 2;
+            game->next_obstacle_count = 2;
         }
 
-        //screen->game.next_spawn += SPAWN_TIME();
-        for (int i = 0; i < spawn_count; i++) {
-            int rand_y = RAND_HEIGHT();
-            struct obstacle obs = { GetScreenWidth() - 50, rand_y, 30, 30, current_speed }; // TODO maybe use a sprite instead.
-            push((*obstacles), obs);
-        }
+        // TODO use a sprite for obstacle?
+        struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), 30, 30, current_speed };
+        game->next_obstacle = obs;
+    } else {
+        // Parse from file
+        parse_obstacle(game, level);
     }
-
-    // Update and render score for current game.
-    screen->game.game_score += GetFrameTime();
-    char score_indicator[25] = { 0 };
-    sprintf(score_indicator, "%f seconds", screen->game.game_score);
-    DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
 }
 
-// TODO this is just for infinite runner so far.
-void setup_game(struct game* game) {
+void setup_game(struct game* game, FILE* level) {
     srand(time(NULL)); // Set new RNG seed.
     init_vector(game->obstacles, DEFAULT_OBSTACLE_CAP, struct obstacle);
-    game->game_score = 0;
-    game->next_spawn = time(NULL) + SPAWN_TIME();
+    game->score = 0;
+    game->next_spawn = time(NULL);
+    set_next_obstacle(game, level);
     game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LoadTexture(PLAYER_TEXTURE) };
 }
 
-void kill_player(struct screen *screen) {
+// TODO: display message on death screen
+void end_game(struct screen *screen, char* msg) {
     deinit_vector(screen->game.obstacles);
     UnloadTexture(screen->game.player.sprite);
-    screen->score_board.last_score = screen->game.game_score;
+    screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;
 }

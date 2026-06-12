@@ -30,7 +30,9 @@ typedef vector(struct obstacle) obstacle_vec;
 struct game {
     obstacle_vec obstacles;
     struct player player;
-    float game_score;
-    time_t next_spawn;
+    float score;
     time_t start_time;
+    time_t next_spawn;
+    struct obstacle next_obstacle;
+    int next_obstacle_count; // TODO to fix merge conflict, is there a better solution?
 };

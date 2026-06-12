@@ -1,9 +1,20 @@
 #include "../lib/game.h"
 #include "../lib/drawers.h"
+#include "../lib/level_parser.h"
+
+#include <string.h>
 
 void draw_level_selector(struct screen* screen, FILE** level) {
-    FILE* fp = NULL;
-    // FILE* fp = fopen("assets/levels/example_level.txt", "r"); // TODO hardcoded for testing
+    // FILE* fp = NULL;
+
+    // TODO temporary section hardcoded for testing
+    FILE* fp = fopen("assets/levels/example_level.txt", "r");
+
+    char* line = "";
+    while (strcmp(line, "obstacles:") != 0) {
+        line = read_line(fp);
+    }
+
     setup_game(&screen->game, fp);
     *level = fp;
     screen->view = GAME_SCREEN;

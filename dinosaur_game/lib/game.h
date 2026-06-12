@@ -11,6 +11,7 @@
 #define CEILING (GetScreenHeight() - 25)
 #define DEFAULT_OBSTACLE_CAP 10
 #define SPAWN_TIME() (rand() % 5 + 1)
+#define OBSTACLE_INITIAL_X (GetScreenWidth() - 50)
 #define RAND_HEIGHT() (FLOOR + (rand() % (CEILING - FLOOR)))
 
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
@@ -23,5 +24,5 @@ void set_next_obstacle(struct game* game, FILE* level);
 // Initialise game elements e.g. obstacles vector, score, player. First obstacle depends on level.
 void setup_game(struct game* game, FILE* level);
 
-// Unitinialise game elements and move to death screen
-void kill_player(struct screen* screen);
+// Uninitialise game elements and move to death screen
+void end_game(struct screen* screen, char* msg);

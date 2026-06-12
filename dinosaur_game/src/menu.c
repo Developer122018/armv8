@@ -21,9 +21,6 @@ void draw_menu(struct screen* screen) {
             to_game.box.height,
         })
     ) {
-        // TODO Should have some sort of mode (eg, infinite, a specific
-        // level, etc.) selection logic, perhaps in setup_game
-        setup_game(&screen->game);
-        screen->view = GAME_SCREEN;
+        screen->view = LEVEL_SELECT;
     }
 }

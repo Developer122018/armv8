@@ -1,3 +1,7 @@
+/*
+ * A vector data structure (resizing list).
+ */
+
 #pragma once
 
 #include <assert.h>

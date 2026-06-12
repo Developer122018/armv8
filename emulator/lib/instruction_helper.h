@@ -1,9 +1,12 @@
+/*
+ * Helper functions to extract information about a given instruction.
+ */
+
 #pragma once
 
 #include "instruction.h"
 #include <stdint.h>
 
-//currently only includes helpers used in DP Registers
 uint32_t check_reg_is_zero(uint32_t reg);
 uint64_t shift(const struct machine* emulator,
                 int32_t opr,  uint32_t shift_value,

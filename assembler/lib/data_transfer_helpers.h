@@ -1,7 +1,11 @@
-#pragma once
-#include <stdint.h>
+/*
+ * These function make the appropriate instruction given the key parts.
+ * For use with data transfer instructions.
+ */
 
-// These function make the appropriate instruction given the key parts
+#pragma once
+
+#include <stdint.h>
 
 // Make a load literal instruction
 uint32_t mk_load_literal(int sf, int32_t simm19, int rt);

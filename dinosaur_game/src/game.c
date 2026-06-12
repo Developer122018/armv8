@@ -1,14 +1,81 @@
 #include "../lib/drawers.h"
 #include "../lib/vector.h"
 #include "../lib/game.h"
+#include "../lib/level_parser.h"
 
 #include "raylib.h"
+#include "raymath.h"
 
-#include <stdbool.h>
 #include <stdio.h>
 #include <time.h>
+#include <math.h>
 
-#include "../lib/level_parser.h"
+typedef struct {
+    Vector2 vertices[4];
+} rect;
+
+rect get_rotated_rect(float cx, float cy, float width, float height, float angle_degrees) {
+    rect rect;
+    float angle_rad = angle_degrees * DEG2RAD;
+    float cos_a = cosf(angle_rad);
+    float sin_a = sinf(angle_rad);
+
+    float half_w = width / 2.0f;
+    float half_h = height / 2.0f;
+
+    Vector2 local_verts[4] = {
+        { -half_w, -half_h },
+        {  half_w, -half_h },
+        {  half_w,  half_h },
+        { -half_w,  half_h }
+    };
+
+    for (int i = 0; i < 4; i++) {
+        rect.vertices[i].x = cx + (local_verts[i].x * cos_a - local_verts[i].y * sin_a);
+        rect.vertices[i].y = cy + (local_verts[i].x * sin_a + local_verts[i].y * cos_a);
+    }
+
+    return rect;
+}
+
+bool check_sat_collision(rect box1, rect box2) {
+    Vector2 axes[4];
+
+    // Box 1 Normals
+    axes[0] = (Vector2){ -(box1.vertices[1].y - box1.vertices[0].y), box1.vertices[1].x - box1.vertices[0].x };
+    axes[1] = (Vector2){ -(box1.vertices[3].y - box1.vertices[0].y), box1.vertices[3].x - box1.vertices[0].x };
+    // Box 2 Normals
+    axes[2] = (Vector2){ -(box2.vertices[1].y - box2.vertices[0].y), box2.vertices[1].x - box2.vertices[0].x };
+    axes[3] = (Vector2){ -(box2.vertices[3].y - box2.vertices[0].y), box2.vertices[3].x - box2.vertices[0].x };
+
+    for (int a = 0; a < 4; a++) {
+        Vector2 axis = Vector2Normalize(axes[a]);
+
+        // Project Box 1
+        float min1 = Vector2DotProduct(box1.vertices[0], axis);
+        float max1 = min1;
+        for (int i = 1; i < 4; i++) {
+            float p = Vector2DotProduct(box1.vertices[i], axis);
+            if (p < min1) min1 = p;
+            if (p > max1) max1 = p;
+        }
+
+        // Project Box 2
+        float min2 = Vector2DotProduct(box2.vertices[0], axis);
+        float max2 = min2;
+        for (int i = 1; i < 4; i++) {
+            float p = Vector2DotProduct(box2.vertices[i], axis);
+            if (p < min2) min2 = p;
+            if (p > max2) max2 = p;
+        }
+
+        if (max1 < min2 || max2 < min1) {
+            return false; 
+        }
+    }
+
+    return true; 
+}
 
 void draw_game(struct screen *screen, FILE* level) {
     // C doesn't know the pointers are compatible since vector() produces
@@ -27,28 +94,36 @@ void draw_game(struct screen *screen, FILE* level) {
         WHITE
     );
 
-    // Put the player at the start of a jump.
-    if (IsKeyDown(KEY_SPACE)) {
-        player->jumping = true;
-        player->velocity_y = JUMP_VELOCITY;
-    }
-
     // Carry out physics calculations whilst jumping.
-    if (player->jumping) {
-        player->velocity_y -= GRAVITY * GetFrameTime(); // v = u + at
-        player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
-
-        // Turn off jumping.
-        if (player->pos_y <= FLOOR) {
-            player->pos_y = FLOOR;
-            player->jumping = false;
-            player->velocity_y = 0;
-        }
+    if (IsKeyDown(KEY_SPACE)) {
+        player->velocity_y = MIN(player->velocity_y + GRAVITY  * GetFrameTime(), TERMINAL_VELOCITY); // v = u + at
+    } else {
+        player->velocity_y = MAX(player->velocity_y - GRAVITY  * GetFrameTime(), -TERMINAL_VELOCITY); // v = u + at
     }
+    player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
-    if (player->pos_y >= CEILING) {
+    if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
         end_game(screen, "You Died!");
         return;
+    }
+    
+    float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45.0), -45.0);
+    float playerCenterX = player->pos_x + (player->sprite.width / 2.0);
+    float playerCenterY = player->pos_y - (player->sprite.height / 2.0); 
+
+    rect playerHitbox = get_rotated_rect(
+        playerCenterX, 
+        playerCenterY, 
+        player->sprite.width, 
+        player->sprite.height, 
+        playerRotation * -1.0
+    );
+
+    // DRAW PLAYER DEBUG HITBOX (Red Outline)
+    for (int i = 0; i < 4; i++) {
+        Vector2 p1 = { playerHitbox.vertices[i].x, GetScreenHeight() - playerHitbox.vertices[i].y };
+        Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, GetScreenHeight() - playerHitbox.vertices[(i + 1) % 4].y };
+        DrawLineV(p1, p2, RED);
     }
 
     // Last obstacle parsed, and last obstacle moved off the screen
@@ -73,26 +148,26 @@ void draw_game(struct screen *screen, FILE* level) {
             obstacles->data[i].height,
             GREEN
         );
-
         // Update obstacle position.
         obstacles->data[i].pos_x -= obstacles->data[i].speed * GetFrameTime();
 
+        float obsCenterX = obstacles->data[i].pos_x + (obstacles->data[i].width / 2.0);
+        float obsCenterY = obstacles->data[i].pos_y - (obstacles->data[i].height / 2.0);
+        rect obstacleHitbox = get_rotated_rect(obsCenterX, obsCenterY, obstacles->data[i].width, obstacles->data[i].height, 0.0);
+
         // Kill user if collision with obstacle occurred (could have used
         // `CheckCollisionRecs` but we can use this instead of creating rectangles).
-        if (
-            obstacles->data[i].pos_x <= player->pos_x + player->sprite.width
-            && obstacles->data[i].pos_x + obstacles->data[i].width >= player->pos_x
-            && obstacles->data[i].pos_y <= player->pos_y + player->sprite.height
-            && obstacles->data[i].pos_y + obstacles->data[i].height >= player->pos_y
-        ) {
+        if (check_sat_collision(playerHitbox, obstacleHitbox)) {
             end_game(screen, "You Died!");
             return;
         }
     }
 
-    // Spawn the next obstacle if the time has come.
+    // Spawn the next obstacle(s) if the time has come.
     if (screen->game.next_spawn != 0 && time(NULL) > screen->game.next_spawn) {
-        push((*obstacles), screen->game.next_obstacle);
+        for (int i = 0; i < screen->game.next_obstacle_count; i++) {
+            push((*obstacles), screen->game.next_obstacle);
+        }
         set_next_obstacle(&screen->game, level);
     }
 
@@ -104,12 +179,28 @@ void draw_game(struct screen *screen, FILE* level) {
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {
-    // TODO difficulty progression in infinite mode
+    game->next_obstacle_count = 1;
+
     // Infinite mode - set to random obstacle
     if (level == NULL) {
-        game->next_spawn += SPAWN_TIME();
+        double elapsed_time = difftime(time(NULL), screen->game.start_time);
+
+        double current_spawn_interval = BASE_SPAWN_TIME - (elapsed_time * SPAWN_SCALING);
+        if (current_spawn_interval < MIN_SPAWN_TIME) {
+            current_spawn_interval = MIN_SPAWN_TIME;
+        }
+        game->next_spawn = time(NULL) + current_spawn_interval;
+
+        int current_speed = BASE_SPEED + (elapsed_time * SPEED_SCALING);
+
+        if (elapsed_time >= TRIPLE_SPAWN_TIME) {
+            game->next_obstacle_count = 3;
+        } else if (elapsed_time >= DOUBLE_SPAWN_TIME) {
+            game->next_obstacle_count = 2;
+        }
+
         // TODO use a sprite for obstacle?
-        struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), 30, 30, 150 };
+        struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), 30, 30, current_speed };
         game->next_obstacle = obs;
     } else {
         // Parse from file
@@ -123,7 +214,7 @@ void setup_game(struct game* game, FILE* level) {
     game->score = 0;
     game->next_spawn = time(NULL);
     set_next_obstacle(game, level);
-    game->player = (struct player) { PLAYER_X, FLOOR, false, 0, LoadTexture(PLAYER_TEXTURE) };
+    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LoadTexture(PLAYER_TEXTURE) };
 }
 
 // TODO: display message on death screen

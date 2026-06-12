@@ -1,16 +1,18 @@
+/*
+ * Data structures to store information about a game.
+ */
+
 #pragma once
 
 #include "raylib.h"
 #include "vector.h"
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <time.h>
 
 struct player {
     float pos_x;
     float pos_y;
-    bool jumping;
     float velocity_y;
     Texture2D sprite;
 };
@@ -29,6 +31,8 @@ struct game {
     obstacle_vec obstacles;
     struct player player;
     float score;
+    time_t start_time;
     time_t next_spawn;
     struct obstacle next_obstacle;
+    int next_obstacle_count; // TODO to fix merge conflict, is there a better solution?
 };

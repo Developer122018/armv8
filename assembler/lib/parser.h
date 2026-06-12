@@ -1,14 +1,17 @@
+/*
+ * Functions for assembling instructions given a space
+ * separated string of operands and a symbol table.
+ */
+
 #pragma once
 
 #include "../lib/symbol_table.h"
 #include "../lib/data_transfer_helpers.h"
 #include "../lib/parser_helpers.h"
+
 #include <stdint.h>
 
 #define equals(s1, s2) strcmp(s1, s2) == 0
-
-// For each instruction type: given a space separated string of
-// operands and a symbol table, return the assembled instruction word.
 
 // madd, msub
 int32_t make_reg_mul_intr(uint32_t x, char* operands);

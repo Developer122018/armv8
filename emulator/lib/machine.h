@@ -1,3 +1,7 @@
+/*
+ * A representation of the emulated machine and functions to manipulate it.
+ */
+
 #pragma once
 
 #include <stdio.h>

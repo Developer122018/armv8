@@ -1,3 +1,8 @@
+/*
+ * The same vector from assembler, with extra macros to clear
+ * the vector and remove an element at a given index.
+ */
+
 #pragma once
 
 #include <assert.h>

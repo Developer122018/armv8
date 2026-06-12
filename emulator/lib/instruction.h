@@ -1,3 +1,8 @@
+/*
+ * Functions to execute an instruction on a given emulator
+ * and extract the components of the instruction.
+ */
+
 #pragma once
 
 #include "machine.h"

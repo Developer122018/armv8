@@ -16,5 +16,12 @@
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
-void setup_game(struct game* game);
+// Sets game.next_spawn and game.next_obstacle
+// If in infinite mode, sets a random next obstacle. Otherwise, parses the level file.
+void set_next_obstacle(struct game* game, FILE* level);
+
+// Initialise game elements e.g. obstacles vector, score, player. First obstacle depends on level.
+void setup_game(struct game* game, FILE* level);
+
+// Unitinialise game elements and move to death screen
 void kill_player(struct screen* screen);

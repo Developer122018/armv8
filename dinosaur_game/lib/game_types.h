@@ -28,6 +28,7 @@ typedef vector(struct obstacle) obstacle_vec;
 struct game {
     obstacle_vec obstacles;
     struct player player;
-    float game_score;
+    float score;
     time_t next_spawn;
+    struct obstacle next_obstacle;
 };

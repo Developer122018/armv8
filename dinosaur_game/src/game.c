@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <time.h>
 
-void draw_game(struct screen *screen) {
+void draw_game(struct screen *screen, FILE* level) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
     obstacle_vec* obstacles = &screen->game.obstacles;
@@ -78,36 +78,45 @@ void draw_game(struct screen *screen) {
         }
     }
 
-    // Spawn the text obstacle if the time has come.
-    // TODO incorporate levels, currently this just uses infinite mode.
-    // TODO difficulty progression in infinite mode.
+    // Spawn the next obstacle if the time has come.
     if (time(NULL) > screen->game.next_spawn) {
-        screen->game.next_spawn += SPAWN_TIME();
-        int rand_y = RAND_HEIGHT();
-        struct obstacle obs = { GetScreenWidth() - 50, rand_y, 30, 30, 150 }; // TODO maybe use a sprite instead.
-        push((*obstacles), obs);
+        push((*obstacles), screen->game.next_obstacle);
+        set_next_obstacle(&screen->game, level);
     }
 
     // Update and render score for current game.
-    screen->game.game_score += GetFrameTime();
+    screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
-    sprintf(score_indicator, "%f seconds", screen->game.game_score);
+    sprintf(score_indicator, "%f seconds", screen->game.score);
     DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
 }
 
-// TODO this is just for infinite runner so far.
-void setup_game(struct game* game) {
+void set_next_obstacle(struct game* game, FILE* level) {
+    // TODO difficulty progression in infinite mode
+    // Infinite mode - set to random obstacle
+    if (level == NULL) {
+        game->next_spawn += SPAWN_TIME();
+        // TODO use a sprite for obstacle?
+        struct obstacle obs = { GetScreenWidth() - 50, RAND_HEIGHT(), 30, 30, 150 };
+        game->next_obstacle = obs;
+    } else { // Parse from file
+        // TODO
+    }
+}
+
+void setup_game(struct game* game, FILE* level) {
     srand(time(NULL)); // Set new RNG seed.
     init_vector(game->obstacles, DEFAULT_OBSTACLE_CAP, struct obstacle);
-    game->game_score = 0;
-    game->next_spawn = time(NULL) + SPAWN_TIME();
+    game->score = 0;
+    game->next_spawn = time(NULL);
+    set_next_obstacle(game, level);
     game->player = (struct player) { PLAYER_X, FLOOR, false, 0, LoadTexture(PLAYER_TEXTURE) };
 }
 
 void kill_player(struct screen *screen) {
     deinit_vector(screen->game.obstacles);
     UnloadTexture(screen->game.player.sprite);
-    screen->score_board.last_score = screen->game.game_score;
+    screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;
 }

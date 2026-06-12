@@ -4,5 +4,5 @@
 
 void draw_menu(struct screen* screen);
 void draw_death_screen(struct screen* screen);
-void draw_level_selector(struct screen* screen);
-void draw_game(struct screen* screen);
+void draw_level_selector(struct screen* screen, FILE** level);
+void draw_game(struct screen* screen, FILE* level);

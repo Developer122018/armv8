@@ -1,0 +1,6 @@
+name:
+Example Level
+
+// Format: [time] [y] [width] [height] TODO[sprite]
+obstacles:
+2.0 0 30 60

@@ -1,0 +1,4 @@
+name:
+Instant Win
+
+obstacles:

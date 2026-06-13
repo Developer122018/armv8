@@ -6,7 +6,9 @@
 
 #include "app_types.h"
 
-#define PLAYER_TEXTURE "res/dragon.png"
+#define PLAYER_TEXTURE "dragon.png"
+#define LOAD_TEXTURE(png) LoadTexture("assets/sprites/" png) // png must be a string literal
+
 #define PLAYER_X 100
 #define JUMP_VELOCITY 150
 #define GRAVITY (98.1 * 3)
@@ -40,4 +42,4 @@ void set_next_obstacle(struct game* game, FILE* level);
 void setup_game(struct game* game, FILE* level);
 
 // Uninitialise game elements and move to death screen
-void end_game(struct screen* screen, char* msg);
+void end_game(struct screen* screen, char* msg, FILE* level);

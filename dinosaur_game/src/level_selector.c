@@ -26,7 +26,7 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
         }
 
         // Add valid display names and filenames to vector
-        struct level_display infinite_pair = {"Infinite Runner", NULL};
+        struct level_display infinite_pair = {strdup("Infinite Runner"), NULL};
         push(name_vec, infinite_pair);
         while ((entry = readdir(levels_dir))) {
             // Skip if not a file (e.g. a directory)
@@ -89,6 +89,11 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
 
     setup_game(&screen->game, fp);
     *level_ptr = fp; // Set pointer argument for caller (main) to use
+
+    // Free name values returned by check_valid_format
+    for (int i = 1; i < name_vec.length; i++) {
+        free(name_vec.data[i].display_name);
+    }
     deinit_vector(name_vec);
     check_files = 1; // To re-check files on next screen entry
     screen->view = GAME_SCREEN;

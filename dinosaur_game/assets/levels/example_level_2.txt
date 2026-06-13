@@ -1,10 +1,9 @@
 name:
 Example Level 2
 
-// Format: [time] [y] [width] [height] [speed] TODO[sprite]
+// Format: [time] [y] [width] [height] [speed]
 // [time] is an integer value
 // [y], [width], [height] and [speed] are float values
-// TODO [sprite] is a (path and) name to a png in assets/sprites, excluding .png
 obstacles:
 2 100 60 60 200
 2 300 30 30 200

@@ -11,7 +11,6 @@ void draw_menu(struct screen* screen) {
     Vector2 to_game_pos = { GetScreenWidth() / 2.0, GetScreenHeight() / 3.0 };
     draw_button(&to_game, to_game_pos);
 
-    // TODO this should go in level selector once that's done
     if (
         IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
         && CheckCollisionPointRec(GetMousePosition(), (Rectangle) {

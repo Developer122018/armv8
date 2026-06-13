@@ -42,4 +42,4 @@ void set_next_obstacle(struct game* game, FILE* level);
 void setup_game(struct game* game, FILE* level);
 
 // Uninitialise game elements and move to death screen
-void end_game(struct screen* screen, char* msg);
+void end_game(struct screen* screen, char* msg, FILE* level);

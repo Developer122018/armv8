@@ -6,7 +6,9 @@
 
 #include "app_types.h"
 
-#define PLAYER_TEXTURE "res/dragon.png"
+#define PLAYER_TEXTURE "dragon.png"
+#define LOAD_TEXTURE(png) LoadTexture("assets/sprites/" png) // png must be a string literal
+
 #define PLAYER_X 100
 #define JUMP_VELOCITY 150
 #define GRAVITY (98.1 * 3)

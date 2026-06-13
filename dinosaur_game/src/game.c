@@ -214,7 +214,7 @@ void setup_game(struct game* game, FILE* level) {
     game->score = 0;
     game->next_spawn = time(NULL);
     set_next_obstacle(game, level);
-    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LoadTexture(PLAYER_TEXTURE) };
+    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LOAD_TEXTURE(PLAYER_TEXTURE) };
 }
 
 // TODO: display message on death screen

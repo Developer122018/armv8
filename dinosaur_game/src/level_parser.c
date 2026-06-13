@@ -1,9 +1,11 @@
 #include "../lib/level_parser.h"
 #include "../lib/game.h"
+#include "../lib/app_types.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <limits.h>
 
 char* read_line(FILE* level, char* buf, int buf_size) {
     *buf = '\0'; // To initially trigger while loop
@@ -60,36 +62,42 @@ static int check_float(char* filename, char* to_check, char* name) {
     char* endptr;
     strtof(to_check, &endptr);
     if (to_check == endptr) {
-        fprintf(stderr, "Error in %s: %s cannot be parsed as float, found %s = %s\n", filename, name, name, to_check);
+        fprintf(stderr, "Error in %s: %s cannot be parsed as float, found %s = \"%s\"\n",
+            filename, name, name, to_check);
         return 0;
     }
     return 1;
 }
 
 char* check_valid_format(char* filename) {
-    FILE* level = fopen(filename, "r");
+    // Add path to front of filename then open
+    char path_and_name[PATH_MAX];
+    snprintf(path_and_name, PATH_MAX, "%s/%s", LEVELS_DIR, filename);
+    FILE* level = fopen(path_and_name, "r");
     assert(level != NULL);
+
     char name_buf[MAX_LINE_LENGTH];
     char line_buf[MAX_LINE_LENGTH];
 
     // Check file starts with name header
     char* line = read_line(level, line_buf, MAX_LINE_LENGTH);
     if (!line || strcmp(line, NAME_HEADER) != 0) {
-        fprintf(stderr, "Error in %s: expected %s header, found %s\n", filename, NAME_HEADER, NULLSTR(line));
+        fprintf(stderr, "FORMAT ERROR in %s: expected %s header, found %s\n", filename, NAME_HEADER, NULLSTR(line));
         goto fail;
     }
 
-    // Check name exists
+    // Check name exists (EOF or obstacles header not reached)
     char* name = read_line(level, name_buf, MAX_LINE_LENGTH);
-    if (!name) {
-        fprintf(stderr, "Error in %s: missing level name\n", filename);
+    if (!name || strcmp(name, OBSTACLES_HEADER) == 0) {
+        fprintf(stderr, "FORMAT ERROR in %s: missing level name\n", filename);
         goto fail;
     }
 
     // Check next line after name is obstacles header
     line = read_line(level, line_buf, MAX_LINE_LENGTH);
     if (!line || strcmp(line, OBSTACLES_HEADER) != 0) {
-        fprintf(stderr, "Error in %s: expected %s header, found %s\n", filename, OBSTACLES_HEADER, NULLSTR(line));
+        fprintf(stderr, "FORMAT ERROR in %s: expected %s header, found %s\n",
+            filename, OBSTACLES_HEADER, NULLSTR(line));
         goto fail;
     }
 
@@ -104,7 +112,7 @@ char* check_valid_format(char* filename) {
 
         // Check for any strtok failure
         if (!time || !y || !width || !height || !speed) {
-            fprintf(stderr, "Error in %s: incomplete obstacle definition, found %s %s %s %s %s\n",
+            fprintf(stderr, "FORMAT ERROR in %s: incomplete obstacle definition, found %s %s %s %s %s\n",
                 filename, NULLSTR(time), NULLSTR(y), NULLSTR(width), NULLSTR(height), NULLSTR(speed));
             goto fail;
         }
@@ -113,7 +121,7 @@ char* check_valid_format(char* filename) {
         char* endptr;
         strtol(time, &endptr, 10);
         if (time == endptr) {
-            fprintf(stderr, "Error in %s: time cannot be parsed as long integer, found time = %s\n", filename, time);
+            fprintf(stderr, "FORMAT ERROR in %s: time cannot be parsed as long integer, found time = \"%s\"\n", filename, time);
             goto fail;
         }
 

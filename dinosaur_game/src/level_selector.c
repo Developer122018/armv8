@@ -10,9 +10,10 @@ void draw_level_selector(struct screen* screen, FILE** level) {
     // // TODO temporary section hardcoded for testing
     // FILE* fp = fopen("assets/levels/example_level.txt", "r");
     //
+    // char line_buf[MAX_LINE_LENGTH];
     // char* line = "";
     // while (strcmp(line, "obstacles:") != 0) {
-    //     line = read_line(fp);
+    //     line = read_line(fp, line_buf, MAX_LINE_LENGTH);
     // }
 
     setup_game(&screen->game, fp);

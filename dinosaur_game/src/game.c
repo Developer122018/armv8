@@ -221,6 +221,7 @@ void setup_game(struct game* game, FILE* level) {
 void end_game(struct screen *screen, char* msg) {
     deinit_vector(screen->game.obstacles);
     UnloadTexture(screen->game.player.sprite);
+    // TODO fclose level here?
     screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;

@@ -103,7 +103,7 @@ void draw_game(struct screen *screen, FILE* level) {
     player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
     if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
-        end_game(screen, "You Died!");
+        end_game(screen, "You Died!", level);
         return;
     }
     
@@ -128,7 +128,7 @@ void draw_game(struct screen *screen, FILE* level) {
 
     // Last obstacle parsed, and last obstacle moved off the screen
     if (screen->game.next_spawn == 0 && obstacles->length == 0) {
-        end_game(screen, "Level Complete!");
+        end_game(screen, "Level Complete!", level);
         return;
     }
 
@@ -158,7 +158,7 @@ void draw_game(struct screen *screen, FILE* level) {
         // Kill user if collision with obstacle occurred (could have used
         // `CheckCollisionRecs` but we can use this instead of creating rectangles).
         if (check_sat_collision(playerHitbox, obstacleHitbox)) {
-            end_game(screen, "You Died!");
+            end_game(screen, "You Died!", level);
             return;
         }
     }
@@ -214,13 +214,14 @@ void setup_game(struct game* game, FILE* level) {
     game->score = 0;
     game->next_spawn = time(NULL);
     set_next_obstacle(game, level);
-    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LoadTexture(PLAYER_TEXTURE) };
+    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LOAD_TEXTURE(PLAYER_TEXTURE) };
 }
 
 // TODO: display message on death screen
-void end_game(struct screen *screen, char* msg) {
+void end_game(struct screen *screen, char* msg, FILE* level) {
     deinit_vector(screen->game.obstacles);
     UnloadTexture(screen->game.player.sprite);
+    fclose(level);
     screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;

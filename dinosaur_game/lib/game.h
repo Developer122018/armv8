@@ -38,6 +38,10 @@
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
+#define font_size GetScreenWidth()*0.02
+#define button_width MeasureText(button->label,font_size)*1.2
+#define button_height  font_size*1.2
+
 // Sets game.next_spawn and game.next_obstacle
 // If in infinite mode, sets a random next obstacle. Otherwise, parses the level file.
 void set_next_obstacle(struct game* game, FILE* level);

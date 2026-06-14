@@ -13,7 +13,7 @@ struct dimensions {
 
 struct button {
     char* label;
-    int font_size;
+    //int font_size;
     struct dimensions box;
     Color bg_colour;
     Color fg_colour;

@@ -106,7 +106,7 @@ void draw_game(struct screen *screen, FILE* level) {
         end_game(screen, "You Died!", level);
         return;
     }
-    
+
     float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45.0), -45.0);
     float playerCenterX = player->pos_x + (player->sprite.width / 2.0);
     float playerCenterY = player->pos_y - (player->sprite.height / 2.0); 
@@ -174,8 +174,9 @@ void draw_game(struct screen *screen, FILE* level) {
     // Update and render score for current game.
     screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
-    sprintf(score_indicator, "%f seconds", screen->game.score);
-    DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
+    sprintf(score_indicator, "%.2f seconds", screen->game.score);
+    Font font = LoadFontEx("fonts/SpaceMono-Regular.ttf", 32, 0, 250);
+    DrawTextEx(font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, font_size, 2.0f,BLACK);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {
@@ -213,6 +214,8 @@ void set_next_obstacle(struct game* game, FILE* level) {
         // Parse from file
         parse_obstacle(game, level);
     }
+
+
 }
 
 void setup_game(struct game* game, FILE* level) {

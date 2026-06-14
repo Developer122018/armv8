@@ -166,7 +166,7 @@ void draw_game(struct screen *screen, FILE* level) {
     // Spawn the next obstacle(s) if the time has come.
     if (screen->game.next_spawn != 0 && time(NULL) > screen->game.next_spawn) {
         for (int i = 0; i < screen->game.next_obstacle_count; i++) {
-            push((*obstacles), screen->game.next_obstacle);
+            push((*obstacles), screen->game.next_obstacle[i]);
         }
         set_next_obstacle(&screen->game, level);
     }
@@ -199,9 +199,16 @@ void set_next_obstacle(struct game* game, FILE* level) {
             game->next_obstacle_count = 2;
         }
 
+        int current_size = BASE_OBSTACLE_SIZE + (elapsed_time * OBSTACLE_SIZE_SCALING);
+        if(current_size > MAX_OBSTACLE_SIZE){
+            current_size = MAX_OBSTACLE_SIZE;
+        }
+
         // TODO use a sprite for obstacle?
-        struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), 30, 30, current_speed };
-        game->next_obstacle = obs;
+        for (int i = 0; i < game->next_obstacle_count; i++) {
+            struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), current_size, current_size, current_speed };
+            game->next_obstacle[i]= obs;
+        }
     } else {
         // Parse from file
         parse_obstacle(game, level);

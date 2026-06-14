@@ -127,9 +127,11 @@ void draw_game(struct screen *screen, FILE* level) {
     }
 
     // Last obstacle parsed, and last obstacle moved off the screen
-    if (screen->game.next_spawn == 0 && obstacles->length == 0) {
-        end_game(screen, "Level Complete!", level);
-        return;
+    if (level != NULL) {
+        if (screen->game.next_spawn == 0 && obstacles->length == 0) {
+            win_game(screen, level);
+            return;
+        }
     }
 
     for (int i = 0; i < obstacles->length; i++) {
@@ -175,8 +177,8 @@ void draw_game(struct screen *screen, FILE* level) {
     screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
-    Font font = LoadFontEx("fonts/SpaceMono-Regular.ttf", 32, 0, 250);
-    DrawTextEx(font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, font_size, 2.0f,BLACK);
+
+    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, font_size, 2.0f,BLACK);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {
@@ -231,8 +233,25 @@ void setup_game(struct game* game, FILE* level) {
 void end_game(struct screen *screen, char* msg, FILE* level) {
     deinit_vector(screen->game.obstacles);
     UnloadTexture(screen->game.player.sprite);
-    fclose(level);
+
+    //close level file if not infinite mode
+    if (level!=NULL) {
+        fclose(level);
+    }
     screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;
+}
+
+void win_game(struct screen *screen, FILE* level) {
+    deinit_vector(screen->game.obstacles);
+    UnloadTexture(screen->game.player.sprite);
+
+    //close level file if not infinite mode
+    if (level!=NULL) {
+        fclose(level);
+    }
+    screen->score_board.last_score = screen->game.score;
+    screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
+    screen->view = WIN_SCREEN;
 }

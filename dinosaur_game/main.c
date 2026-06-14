@@ -13,7 +13,9 @@ int main(void) {
     struct screen screen = { MENU, { 0, 0 }, 0, { 0 } };
     screen.game.start_time = time(NULL);
     FILE* level = NULL; // Level select screen must be reached before game screen
-    
+    Font font = LoadFontEx("fonts/SpaceMono-Regular.ttf", 32, 0, 250);
+    screen.font = font;
+
     while (!WindowShouldClose()) {
         BeginDrawing();
         switch (screen.view) {
@@ -30,10 +32,13 @@ int main(void) {
             case GAME_SCREEN:
                 draw_game(&screen, level);
                 break;
+            case WIN_SCREEN:
+                draw_win_screen(&screen);
+                break;
         }
         EndDrawing();
     }
-
+    UnloadFont(font);
     CloseWindow();
     return 0;
 }

@@ -51,3 +51,6 @@ void setup_game(struct game* game, FILE* level);
 
 // Uninitialise game elements and move to death screen
 void end_game(struct screen* screen, char* msg, FILE* level);
+
+// Uninitialise game elements and move to win screen
+void win_game(struct screen* screen, FILE* level);

@@ -11,15 +11,15 @@ void draw_menu(struct screen* screen) {
     Vector2 to_game_pos = { GetScreenWidth() / 2.0, GetScreenHeight() / 3.0 };
     draw_button(&to_game, to_game_pos);
 
-    if (
-        IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
-        && CheckCollisionPointRec(GetMousePosition(), (Rectangle) {
-            to_game_pos.x,
-            to_game_pos.y,
-            to_game.box.width,
-            to_game.box.height,
-        })
-    ) {
+    // if (
+    //     IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
+    //     && CheckCollisionPointRec(GetMousePosition(), (Rectangle) {
+    //         to_game_pos.x,
+    //         to_game_pos.y,
+    //         to_game.box.width,
+    //         to_game.box.height,
+    //     })
+    if (button_pressed(&to_game, to_game_pos)) {
         screen->view = LEVEL_SELECT;
     }
 }

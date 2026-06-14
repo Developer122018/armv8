@@ -8,7 +8,7 @@
 
 #define LEVELS_DIR "assets/levels"
 
-enum view { MENU, DEATH_SCREEN, LEVEL_SELECT, GAME_SCREEN };
+enum view { MENU, DEATH_SCREEN, LEVEL_SELECT, GAME_SCREEN, WIN_SCREEN };
 
 struct score_board {
     float last_score;
@@ -20,6 +20,7 @@ struct screen {
     struct score_board score_board; // To be used in both the menu and death screen.
     int selected_level;
     struct game game;
+    Font font;
 };
 
 struct level_display {

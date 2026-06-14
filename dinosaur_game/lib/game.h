@@ -31,6 +31,10 @@
 #define DOUBLE_SPAWN_TIME 30.0 
 #define TRIPLE_SPAWN_TIME 60.0 
 
+#define BASE_OBSTACLE_SIZE 30
+#define OBSTACLE_SIZE_SCALING 0.1
+#define MAX_OBSTACLE_SIZE 50
+
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 

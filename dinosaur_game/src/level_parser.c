@@ -47,10 +47,10 @@ void parse_obstacle(struct game* game, FILE* level) {
         game->next_spawn += strtol(time, NULL, 10);
         // TODO time is after previous obstacle, if you want to make it time from start then game should store start_time
         game->next_obstacle->pos_x = OBSTACLE_INITIAL_X;
-        game->next_obstacle->pos_x = strtof(y, NULL) + FLOOR;
-        game->next_obstacle->height = strtof(width, NULL);
+        game->next_obstacle->pos_y = strtof(y, NULL) + FLOOR;
+        game->next_obstacle->width = strtof(width, NULL);
         game->next_obstacle->height = strtof(height, NULL);
-        game->next_obstacle->height = strtof(speed, NULL);
+        game->next_obstacle->speed = strtof(speed, NULL);
     } else {
         // Set next_spawn to 0 to indicate all obstacles have been parsed.
         // It can never normally be 0 as it increments from time of game start.

@@ -63,7 +63,7 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     // TODO render buttons on screen, select index from button click.
     // Display < and > buttons if too many levels for one screen?
 
-    int selection = 3; // TODO hardcoded for now, button selection should replace this.
+    int selection = 0; // TODO hardcoded for now, button selection should replace this.
 
 
 

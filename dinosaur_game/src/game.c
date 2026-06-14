@@ -204,9 +204,33 @@ void set_next_obstacle(struct game* game, FILE* level) {
             current_size = MAX_OBSTACLE_SIZE;
         }
 
+        int *heights = malloc(3 * sizeof(int));
+        if (heights == NULL) {
+            return; 
+        }
+
+        heights[0] = RAND_HEIGHT();
+
+        for (int i = 1; i < game->next_obstacle_count; i++) {
+            bool is_unique = false;
+            int temp_height;
+
+            while (!is_unique) {
+                temp_height = RAND_HEIGHT();
+                is_unique = true; 
+                for (int j = 0; j < i; j++) {
+                    if (temp_height >= heights[j] - game->player.sprite.height && temp_height <= heights[j] + game->player.sprite.height) {
+                        is_unique = false; 
+                        break;           
+                    }
+                }
+            }
+            heights[i] = temp_height;
+        }
+
         // TODO use a sprite for obstacle?
         for (int i = 0; i < game->next_obstacle_count; i++) {
-            struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), current_size, current_size, current_speed };
+            struct obstacle obs = { OBSTACLE_INITIAL_X, heights[i], current_size, current_size, current_speed };
             game->next_obstacle[i]= obs;
         }
     } else {
@@ -228,7 +252,9 @@ void setup_game(struct game* game, FILE* level) {
 void end_game(struct screen *screen, char* msg, FILE* level) {
     deinit_vector(screen->game.obstacles);
     UnloadTexture(screen->game.player.sprite);
-    fclose(level);
+    if(level != NULL){
+        fclose(level);
+    }
     screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;

@@ -38,6 +38,10 @@
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
+#define FONT_SIZE GetScreenWidth()*0.02
+#define BUTTON_WIDTH MeasureText(button->label,FONT_SIZE)*1.5
+#define BUTTON_HEIGHT  FONT_SIZE*1.5
+
 // Sets game.next_spawn and game.next_obstacle
 // If in infinite mode, sets a random next obstacle. Otherwise, parses the level file.
 void set_next_obstacle(struct game* game, FILE* level);
@@ -47,3 +51,6 @@ void setup_game(struct game* game, FILE* level);
 
 // Uninitialise game elements and move to death screen
 void end_game(struct screen* screen, char* msg, FILE* level);
+
+// Uninitialise game elements and move to win screen
+void win_game(struct screen* screen, FILE* level);

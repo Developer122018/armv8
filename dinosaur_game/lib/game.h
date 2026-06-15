@@ -35,6 +35,9 @@
 #define OBSTACLE_SIZE_SCALING 0.1
 #define MAX_OBSTACLE_SIZE 50
 
+#define MODIFIER_TIME 5
+#define MODIFIER_SIZE 15
+
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 

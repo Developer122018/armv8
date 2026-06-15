@@ -35,4 +35,7 @@ struct game {
     time_t next_spawn;
     struct obstacle next_obstacle[3];
     int next_obstacle_count; // TODO to fix merge conflict, is there a better solution?
+    int extra_lives;
+    obstacle_vec modifiers;
+    time_t next_modifier_spawn;
 };

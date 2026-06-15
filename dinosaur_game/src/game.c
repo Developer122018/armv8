@@ -77,14 +77,27 @@ bool check_sat_collision(rect box1, rect box2) {
     return true; 
 }
 
-void draw_game(struct screen *screen, FILE* level) {
+void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
     obstacle_vec* obstacles = &screen->game.obstacles;
     obstacle_vec* modifiers = &screen->game.modifiers;
     struct player* player = &screen->game.player;
 
-    ClearBackground(LIGHTGRAY); // TODO background image?
+    ClearBackground(COLOUR_BG); // TODO background image?
+
+    // Add background layer offsets to your game struct
+    float layer1_scroll = 0.0;
+    float layer2_scroll = 0.0;
+
+    layer1_scroll -= 50.0 * GetFrameTime();  // Slow moving distant stars/mountains
+    layer2_scroll -= 120.0 * GetFrameTime(); // Faster moving midground hills
+
+    if (layer1_scroll <= -GetScreenWidth()) layer1_scroll = 0;
+    if (layer2_scroll <= -GetScreenWidth()) layer2_scroll = 0;
+
+   // DrawTexture(bg->bg_layer1, layer1_scroll, 0, WHITE);
+   // DrawTexture(bg->bg_layer2, layer1_scroll + GetScreenWidth(), 0, WHITE);
 
     // Draw player.
     DrawTextureEx(
@@ -92,7 +105,7 @@ void draw_game(struct screen *screen, FILE* level) {
         (Vector2) { player->pos_x, GetScreenHeight() - player->pos_y },
         MAX(MIN(player->velocity_y * -0.25, 45), -45),
         1,
-        WHITE
+        COLOUR_PLAYER
     );
 
     // Carry out physics calculations whilst jumping.
@@ -107,30 +120,32 @@ void draw_game(struct screen *screen, FILE* level) {
         end_game(screen, "You Died!", level);
         return;
     }
-    
+
     float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45.0), -45.0);
     float playerCenterX = player->pos_x + (player->sprite.width / 2.0);
     float playerCenterY = player->pos_y - (player->sprite.height / 2.0); 
 
     rect playerHitbox = get_rotated_rect(
-        playerCenterX, 
-        playerCenterY, 
-        player->sprite.width, 
-        player->sprite.height, 
-        playerRotation * -1.0
-    );
+         playerCenterX,
+         playerCenterY,
+         player->sprite.width,
+         player->sprite.height,
+         playerRotation * -1.0
+     );
 
     // DRAW PLAYER DEBUG HITBOX (Red Outline)
-    for (int i = 0; i < 4; i++) {
-        Vector2 p1 = { playerHitbox.vertices[i].x, GetScreenHeight() - playerHitbox.vertices[i].y };
-        Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, GetScreenHeight() - playerHitbox.vertices[(i + 1) % 4].y };
-        DrawLineV(p1, p2, RED);
-    }
+    // for (int i = 0; i < 4; i++) {
+    //     Vector2 p1 = { playerHitbox.vertices[i].x, GetScreenHeight() - playerHitbox.vertices[i].y };
+    //     Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, GetScreenHeight() - playerHitbox.vertices[(i + 1) % 4].y };
+    //     DrawLineV(p1, p2, RED);
+    // }
 
     // Last obstacle parsed, and last obstacle moved off the screen
-    if (screen->game.next_spawn == 0 && obstacles->length == 0) {
-        end_game(screen, "Level Complete!", level);
-        return;
+    if (level != NULL) {
+        if (screen->game.next_spawn == 0 && obstacles->length == 0) {
+            win_game(screen, level);
+            return;
+        }
     }
 
     for (int i = 0; i < obstacles->length; i++) {
@@ -141,13 +156,26 @@ void draw_game(struct screen *screen, FILE* level) {
             continue;
         }
 
+        //make a trail for the obstacle
+        for (int t = 1; t <= 5; t++) {
+            //put the trail slightly behind the box but travelling at same speed
+            float trail = obstacles->data[i].pos_x + (obstacles->data[i].speed * 0.02f * t);
+            DrawRectangle(
+                trail,
+                GetScreenHeight() - obstacles->data[i].pos_y + (t * 2),
+                obstacles->data[i].width,
+                obstacles->data[i].height - (t * 4),
+                ColorAlpha(COLOUR_OBSTACLE, 0.4f /t) //fade it out
+            );
+        }
+
         // Draw obstacles.
         DrawRectangle(
             obstacles->data[i].pos_x,
             GetScreenHeight() - obstacles->data[i].pos_y,
             obstacles->data[i].width,
             obstacles->data[i].height,
-            GREEN
+            COLOUR_OBSTACLE
         );
         // Update obstacle position.
         obstacles->data[i].pos_x -= obstacles->data[i].speed * GetFrameTime();
@@ -243,13 +271,15 @@ void draw_game(struct screen *screen, FILE* level) {
     // Update and render score for current game.
     screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
-    sprintf(score_indicator, "%f seconds", screen->game.score);
-    DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
 
     // Draw the number of lives the player has 
     char lives_left[25] = {0};
     sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
     DrawText(lives_left, GetScreenWidth()-250, 80, 12, BLACK);
+
+    sprintf(score_indicator, "%.2f seconds", screen->game.score);
+
+    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, FONT_SIZE, 2.0f,COLOUR_TEXT);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {
@@ -311,6 +341,8 @@ void set_next_obstacle(struct game* game, FILE* level) {
         // Parse from file
         parse_obstacle(game, level);
     }
+
+
 }
 
 void setup_game(struct game* game, FILE* level) {
@@ -329,10 +361,25 @@ void end_game(struct screen *screen, char* msg, FILE* level) {
     deinit_vector(screen->game.modifiers);
     UnloadTexture(screen->game.player.sprite);
     screen->game.extra_lives = 0;
-    if(level != NULL){
+
+    //close level file if not infinite mode
+    if (level!=NULL) {
         fclose(level);
     }
     screen->score_board.last_score = screen->game.score;
     screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
     screen->view = DEATH_SCREEN;
+}
+
+void win_game(struct screen *screen, FILE* level) {
+    deinit_vector(screen->game.obstacles);
+    UnloadTexture(screen->game.player.sprite);
+
+    //close level file if not infinite mode
+    if (level!=NULL) {
+        fclose(level);
+    }
+    screen->score_board.last_score = screen->game.score;
+    screen->score_board.high_score = MAX(screen->score_board.high_score, screen->score_board.last_score);
+    screen->view = WIN_SCREEN;
 }

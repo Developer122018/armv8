@@ -28,6 +28,11 @@ char* read_line(FILE* level, char* buf, int buf_size) {
         if (newline != NULL) {
             *newline = '\0';
         }
+
+        char* ret = strrchr(buf, '\r');
+        if (ret != NULL) {
+            *ret = '\0';
+        }
     }
     return buf;
 }
@@ -132,6 +137,7 @@ char* check_valid_format(char* filename) {
     }
 
     // Success - all lines are formatted correctly
+
     fclose(level);
     char* to_return = strdup(name);
     assert(to_return != NULL);

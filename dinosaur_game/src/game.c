@@ -159,6 +159,7 @@ void draw_game(struct screen *screen, FILE* level) {
         // Kill user if collision with obstacle occurred (could have used
         // `CheckCollisionRecs` but we can use this instead of creating rectangles).
         if (check_sat_collision(playerHitbox, obstacleHitbox)) {
+            // Check if the user has extra lives 
             if(screen->game.extra_lives >0){
                 screen->game.extra_lives--;
                 remove_at((*obstacles), i);
@@ -173,14 +174,14 @@ void draw_game(struct screen *screen, FILE* level) {
     }
 
     for (int i = 0; i < modifiers->length; i++) {
-        // Remove obstacle if it went off screen.
+        // Remove modifier if it went off screen.
         if (modifiers->data[i].pos_x < -modifiers->data[i].width) {
             remove_at((*modifiers), i);
             i--;
             continue;
         }
 
-        // Draw obstacles.
+        // Draw modifier.
         DrawRectangle(
             modifiers->data[i].pos_x,
             GetScreenHeight() - modifiers->data[i].pos_y,
@@ -188,25 +189,27 @@ void draw_game(struct screen *screen, FILE* level) {
             modifiers->data[i].height,
             BLUE
         );
-        // Update obstacle position.
+        // Update modifier position.
         modifiers->data[i].pos_x -= modifiers->data[i].speed * GetFrameTime();
 
         float obsCenterX = modifiers->data[i].pos_x + (modifiers->data[i].width / 2.0);
         float obsCenterY = modifiers->data[i].pos_y - (modifiers->data[i].height / 2.0);
         rect modifierHitbox = get_rotated_rect(obsCenterX, obsCenterY, modifiers->data[i].width, modifiers->data[i].height, 0.0);
 
+        // If we hit a modifier add an extra life and remove modifier
         if (check_sat_collision(playerHitbox, modifierHitbox)) {
-            screen->game.extra_lives = 1;
+            screen->game.extra_lives += 1;
             remove_at((*modifiers), i);
             i--; 
             continue;
         }
     }
 
+    // Check if we should spawn a modifier 
     if (time(NULL) > screen->game.next_modifier_spawn) {
         
         int random_value = (rand() % 10) + 1;
-        if (random_value % 2 == 0 || random_value % 3 == 0) {
+        if (random_value % 2 == 0) {
             double elapsed_time = difftime(time(NULL), screen->game.start_time);
             int current_speed = BASE_SPEED + (elapsed_time * SPEED_SCALING);
             struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), MODIFIER_SIZE, MODIFIER_SIZE, current_speed };

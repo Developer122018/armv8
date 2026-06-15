@@ -3,10 +3,12 @@
 #include "../lib/app_types.h"
 #include "../lib/vector.h"
 #include "../lib/level_parser.h"
+#include "../lib/buttons.h"
 
 #include <string.h>
 #include <dirent.h>
 #include <limits.h>
+
 
 void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     static int check_files = 1;
@@ -63,38 +65,67 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     // TODO render buttons on screen, select index from button click.
     // Display < and > buttons if too many levels for one screen?
 
-    int selection = 3; // TODO hardcoded for now, button selection should replace this.
+    ClearBackground(COLOUR_BG); // Ensure the menu actually clears the screen canvas
+    const char* title = "SELECT A LEVEL";
+
+    int textWidth = MeasureText(title, TITLE_SIZE);
+    Vector2 titlePos = { (GetScreenWidth() - textWidth) / 2.0f, 80.0f };
+    DrawText( title, titlePos.x, GetScreenHeight()/4.0, TITLE_SIZE, COLOUR_TEXT);
 
 
+    Vector2 inf_vec = {GetScreenWidth()/6.0,GetScreenHeight()/2.0};
+    draw_button(&to_infinite,inf_vec);
 
-    assert(selection >= 0 && selection < name_vec.length);
-    FILE* fp = NULL;
+    Vector2 lev1_vec = {GetScreenWidth()/3.0,GetScreenHeight()/2.0};
+    draw_button(&to_lev1,lev1_vec);
 
-    // If user selected a level (not infinite mode), open the file
-    char* filename = name_vec.data[selection].filename;
-    if (filename != NULL) {
-        // Add path to front of filename then open
-        char path_and_name[PATH_MAX];
-        snprintf(path_and_name, PATH_MAX, "%s/%s", LEVELS_DIR, filename);
-        fp = fopen(path_and_name, "r");
-        assert(fp != NULL);
+    Vector2 lev2_vec = {GetScreenWidth()/2.0,GetScreenHeight()/2.0};
+    draw_button(&to_lev2,lev2_vec);
 
-        // Seek to obstacles header
-        char line_buf[MAX_LINE_LENGTH];
-        char* line = "";
-        while (strcmp(line, OBSTACLES_HEADER) != 0) {
-            line = read_line(fp, line_buf, MAX_LINE_LENGTH);
+    Vector2 lev3_vec = {4.0*GetScreenWidth()/6.0,GetScreenHeight()/2.0};
+    draw_button(&to_lev3,lev3_vec);
+
+    int selection = -1;
+    if      (button_pressed(&to_infinite, inf_vec)) { selection = 0; }
+    else if (button_pressed(&to_lev1, lev1_vec))    { selection = 1; }
+    else if (button_pressed(&to_lev2, lev2_vec))    { selection = 2; }
+    else if (button_pressed(&to_lev3, lev3_vec))    { selection = 3; }
+
+    // Only move on if nothing pressed this frame
+    if (selection != -1) {
+        if (selection >= name_vec.length) {
+            selection = 0;
         }
-    }
 
-    setup_game(&screen->game, fp);
-    *level_ptr = fp; // Set pointer argument for caller (main) to use
+        FILE* fp = NULL;
 
-    // Free name values returned by check_valid_format
-    for (int i = 1; i < name_vec.length; i++) {
-        free(name_vec.data[i].display_name);
+        // If user selected a level (not infinite mode), open the file
+        char* filename = name_vec.data[selection].filename;
+        if (filename != NULL) {
+            // Add path to front of filename then open
+            char path_and_name[PATH_MAX];
+            snprintf(path_and_name, PATH_MAX, "%s/%s", LEVELS_DIR, filename);
+            fp = fopen(path_and_name, "r");
+            assert(fp != NULL);
+
+            // Seek to obstacles header
+            char line_buf[MAX_LINE_LENGTH];
+            char* line = "";
+            while (strcmp(line, OBSTACLES_HEADER) != 0) {
+                line = read_line(fp, line_buf, MAX_LINE_LENGTH);
+            }
+        }
+
+        *level_ptr = fp;
+        setup_game(&screen->game, fp);
+        *level_ptr = fp;
+
+        // Free name values returned by check_valid_format
+        for (int i = 0; i < name_vec.length; i++) {
+            free(name_vec.data[i].display_name);
+        }
+        deinit_vector(name_vec);
+        check_files = 1; // To re-check files on next screen entry
+        screen->view = GAME_SCREEN;
     }
-    deinit_vector(name_vec);
-    check_files = 1; // To re-check files on next screen entry
-    screen->view = GAME_SCREEN;
 }

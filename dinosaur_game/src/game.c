@@ -215,7 +215,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
             GetScreenHeight() - modifiers->data[i].pos_y,
             modifiers->data[i].width,
             modifiers->data[i].height,
-            BLUE
+            YELLOW
         );
         // Update modifier position.
         modifiers->data[i].pos_x -= modifiers->data[i].speed * GetFrameTime();
@@ -275,7 +275,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // Draw the number of lives the player has 
     char lives_left[25] = {0};
     sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
-    DrawText(lives_left, GetScreenWidth()-250, 80, 12, BLACK);
+    DrawTextEx(screen->font,lives_left, (Vector2){GetScreenWidth() - 250, 80}, FONT_SIZE, 2.0f,COLOUR_TEXT);
 
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
 

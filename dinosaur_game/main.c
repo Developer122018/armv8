@@ -18,7 +18,17 @@ int main(void) {
     Font font = LoadFontEx("fonts/SpaceMono-Regular.ttf", 32, 0, 250);
     screen.font = font;
 
+    InitAudioDevice();
+    Music music = LoadMusicStream("assets/music/bgm.mp3");
+    if (music.stream.buffer==NULL) {
+        printf("ERROR: Music file could not be loaded! Check your file path.\n");
+    } else {
+        printf("SUCCESS: Music loaded perfectly.\n");
+        PlayMusicStream(music);
+    }
+    
     while (!WindowShouldClose()) {
+        UpdateMusicStream(music);
         BeginDrawing();
         switch (screen.view) {
             case MENU:
@@ -40,6 +50,10 @@ int main(void) {
         }
         EndDrawing();
     }
+
+    UnloadMusicStream(music);   
+    CloseAudioDevice();                    
+
     UnloadFont(font);
     UnloadTexture(bg.bg_layer1);
     UnloadTexture(bg.bg_layer2);

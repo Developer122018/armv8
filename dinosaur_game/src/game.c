@@ -245,6 +245,11 @@ void draw_game(struct screen *screen, FILE* level) {
     char score_indicator[25] = { 0 };
     sprintf(score_indicator, "%f seconds", screen->game.score);
     DrawText(score_indicator, GetScreenWidth() - 250, 50, 12, BLACK);
+
+    // Draw the number of lives the player has 
+    char lives_left[25] = {0};
+    sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
+    DrawText(lives_left, GetScreenWidth()-250, 80, 12, BLACK);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {
@@ -323,6 +328,7 @@ void end_game(struct screen *screen, char* msg, FILE* level) {
     deinit_vector(screen->game.obstacles);
     deinit_vector(screen->game.modifiers);
     UnloadTexture(screen->game.player.sprite);
+    screen->game.extra_lives = 0;
     if(level != NULL){
         fclose(level);
     }

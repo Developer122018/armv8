@@ -16,8 +16,8 @@ struct button to_lev3 = { "Level 3", (struct dimensions) { 0, 0 }, COLOUR_ACCENT
 void draw_button(struct button* button, Vector2 position) {
 
     //set new button height and width depending on new screen size
-    button->box.height = button_height;
-    button->box.width = button_width;
+    button->box.height = BUTTON_HEIGHT;
+    button->box.width = BUTTON_WIDTH;
     Rectangle buttonRect = (Rectangle){position.x, position.y, button->box.width, button->box.height};
 
     bool isHovered = CheckCollisionPointRec(GetMousePosition(),buttonRect);
@@ -27,8 +27,8 @@ void draw_button(struct button* button, Vector2 position) {
     } else {
         DrawRectangleRec(buttonRect, COLOUR_BG);
     }
-    DrawText(button->label, position.x+button_width/2.0 - MeasureText(button->label, font_size)/2.0,
-         position.y+ button_height/2.0- font_size/2.0, font_size, button->fg_colour);
+    DrawText(button->label, position.x+BUTTON_WIDTH/2.0 - MeasureText(button->label, FONT_SIZE)/2.0,
+         position.y+ BUTTON_HEIGHT/2.0- FONT_SIZE/2.0, FONT_SIZE, button->fg_colour);
 }
 
 int button_pressed(struct button* button, Vector2 position) {

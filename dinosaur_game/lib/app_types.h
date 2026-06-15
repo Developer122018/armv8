@@ -27,3 +27,8 @@ struct level_display {
     char* display_name;
     char* filename;
 };
+
+struct background {
+    Texture2D bg_layer1;
+    Texture2D bg_layer2;
+};

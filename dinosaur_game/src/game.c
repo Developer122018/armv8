@@ -77,13 +77,26 @@ bool check_sat_collision(rect box1, rect box2) {
     return true; 
 }
 
-void draw_game(struct screen *screen, FILE* level) {
+void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
     obstacle_vec* obstacles = &screen->game.obstacles;
     struct player* player = &screen->game.player;
 
     ClearBackground(COLOUR_BG); // TODO background image?
+
+    // Add background layer offsets to your game struct
+    float layer1_scroll = 0.0;
+    float layer2_scroll = 0.0;
+
+    layer1_scroll -= 50.0 * GetFrameTime();  // Slow moving distant stars/mountains
+    layer2_scroll -= 120.0 * GetFrameTime(); // Faster moving midground hills
+
+    if (layer1_scroll <= -GetScreenWidth()) layer1_scroll = 0;
+    if (layer2_scroll <= -GetScreenWidth()) layer2_scroll = 0;
+
+   // DrawTexture(bg->bg_layer1, layer1_scroll, 0, WHITE);
+   // DrawTexture(bg->bg_layer2, layer1_scroll + GetScreenWidth(), 0, WHITE);
 
     // Draw player.
     DrawTextureEx(
@@ -112,19 +125,19 @@ void draw_game(struct screen *screen, FILE* level) {
     float playerCenterY = player->pos_y - (player->sprite.height / 2.0); 
 
     rect playerHitbox = get_rotated_rect(
-        playerCenterX, 
-        playerCenterY, 
-        player->sprite.width, 
-        player->sprite.height, 
-        playerRotation * -1.0
-    );
+         playerCenterX,
+         playerCenterY,
+         player->sprite.width,
+         player->sprite.height,
+         playerRotation * -1.0
+     );
 
     // DRAW PLAYER DEBUG HITBOX (Red Outline)
-    for (int i = 0; i < 4; i++) {
-        Vector2 p1 = { playerHitbox.vertices[i].x, GetScreenHeight() - playerHitbox.vertices[i].y };
-        Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, GetScreenHeight() - playerHitbox.vertices[(i + 1) % 4].y };
-        DrawLineV(p1, p2, RED);
-    }
+    // for (int i = 0; i < 4; i++) {
+    //     Vector2 p1 = { playerHitbox.vertices[i].x, GetScreenHeight() - playerHitbox.vertices[i].y };
+    //     Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, GetScreenHeight() - playerHitbox.vertices[(i + 1) % 4].y };
+    //     DrawLineV(p1, p2, RED);
+    // }
 
     // Last obstacle parsed, and last obstacle moved off the screen
     if (level != NULL) {
@@ -191,7 +204,7 @@ void draw_game(struct screen *screen, FILE* level) {
     char score_indicator[25] = { 0 };
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
 
-    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, font_size, 2.0f,COLOUR_TEXT);
+    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, FONT_SIZE, 2.0f,COLOUR_TEXT);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {

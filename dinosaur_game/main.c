@@ -11,6 +11,8 @@
 int main(void) {
     InitWindow(800, 450, "Dinosaur Game (Rawrr)");
     struct screen screen = { MENU, { 0, 0 }, 0, { 0 } };
+    struct background bg = {LoadTexture("assets/sprites/background.png"),LoadTexture("assets/sprites/background.png")};
+
     screen.game.start_time = time(NULL);
     FILE* level = NULL; // Level select screen must be reached before game screen
     Font font = LoadFontEx("fonts/SpaceMono-Regular.ttf", 32, 0, 250);
@@ -30,7 +32,7 @@ int main(void) {
                 draw_level_selector(&screen, &level);
                 break;
             case GAME_SCREEN:
-                draw_game(&screen, level);
+                draw_game(&screen, level,&bg);
                 break;
             case WIN_SCREEN:
                 draw_win_screen(&screen);
@@ -39,6 +41,8 @@ int main(void) {
         EndDrawing();
     }
     UnloadFont(font);
+    UnloadTexture(bg.bg_layer1);
+    UnloadTexture(bg.bg_layer2);
     CloseWindow();
     return 0;
 }

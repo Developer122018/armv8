@@ -211,7 +211,6 @@ void draw_game(struct screen *screen, FILE* level) {
             int current_speed = BASE_SPEED + (elapsed_time * SPEED_SCALING);
             struct obstacle obs = { OBSTACLE_INITIAL_X, RAND_HEIGHT(), MODIFIER_SIZE, MODIFIER_SIZE, current_speed };
             push((*modifiers), obs);
-            printf("DEBUG: ADDED A MODIFIER -----------------------------------------\n");
         }
         screen->game.next_modifier_spawn = time(NULL) + 5 + (rand() % 6);
     }
@@ -221,6 +220,21 @@ void draw_game(struct screen *screen, FILE* level) {
             push((*obstacles), screen->game.next_obstacle[i]);
         }
         set_next_obstacle(&screen->game, level);
+    }
+
+    // Flashing warning indicator 
+    if (screen->game.next_spawn != 0) {
+        if (fmod(GetTime(), 0.5) < 0.25) {
+            for (int i = 0; i < screen->game.next_obstacle_count; i++) {
+                
+                float warning_y = GetScreenHeight() - screen->game.next_obstacle[i].pos_y;
+                float warning_x = GetScreenWidth() - 25.0f; 
+                DrawCircle(warning_x, warning_y, 10.0f, RED);
+                
+                // This draw a horzontal line, but it might be too much ?
+                DrawLine(0, warning_y, warning_x, warning_y, ColorAlpha(RED, 0.3f));
+            }
+        }
     }
 
     // Update and render score for current game.

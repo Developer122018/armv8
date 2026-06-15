@@ -65,8 +65,14 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     // TODO render buttons on screen, select index from button click.
     // Display < and > buttons if too many levels for one screen?
 
-    ClearBackground(DARKGRAY); // Ensure the menu actually clears the screen canvas
-    DrawText("SELECT A LEVEL", GetScreenWidth()/3.0, 100, 40, LIGHTGRAY);
+    ClearBackground(COLOUR_BG); // Ensure the menu actually clears the screen canvas
+    const char* title = "SELECT A LEVEL";
+
+    int textWidth = MeasureText(title, TITLE_SIZE);
+    Vector2 titlePos = { (GetScreenWidth() - textWidth) / 2.0f, 80.0f };
+    DrawText( title, titlePos.x, GetScreenHeight()/4.0, TITLE_SIZE, COLOUR_TEXT);
+
+
     Vector2 inf_vec = {GetScreenWidth()/6.0,GetScreenHeight()/2.0};
     draw_button(&to_infinite,inf_vec);
 

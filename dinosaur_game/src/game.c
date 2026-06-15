@@ -83,7 +83,7 @@ void draw_game(struct screen *screen, FILE* level) {
     obstacle_vec* obstacles = &screen->game.obstacles;
     struct player* player = &screen->game.player;
 
-    ClearBackground(LIGHTGRAY); // TODO background image?
+    ClearBackground(COLOUR_BG); // TODO background image?
 
     // Draw player.
     DrawTextureEx(
@@ -91,7 +91,7 @@ void draw_game(struct screen *screen, FILE* level) {
         (Vector2) { player->pos_x, GetScreenHeight() - player->pos_y },
         MAX(MIN(player->velocity_y * -0.25, 45), -45),
         1,
-        WHITE
+        COLOUR_PLAYER
     );
 
     // Carry out physics calculations whilst jumping.
@@ -142,13 +142,26 @@ void draw_game(struct screen *screen, FILE* level) {
             continue;
         }
 
+        //make a trail for the obstacle
+        for (int t = 1; t <= 5; t++) {
+            //put the trail slightly behind the box but travelling at same speed
+            float trail = obstacles->data[i].pos_x + (obstacles->data[i].speed * 0.02f * t);
+            DrawRectangle(
+                trail,
+                GetScreenHeight() - obstacles->data[i].pos_y + (t * 2),
+                obstacles->data[i].width,
+                obstacles->data[i].height - (t * 4),
+                ColorAlpha(COLOUR_OBSTACLE, 0.4f /t) //fade it out
+            );
+        }
+
         // Draw obstacles.
         DrawRectangle(
             obstacles->data[i].pos_x,
             GetScreenHeight() - obstacles->data[i].pos_y,
             obstacles->data[i].width,
             obstacles->data[i].height,
-            GREEN
+            COLOUR_OBSTACLE
         );
         // Update obstacle position.
         obstacles->data[i].pos_x -= obstacles->data[i].speed * GetFrameTime();
@@ -178,7 +191,7 @@ void draw_game(struct screen *screen, FILE* level) {
     char score_indicator[25] = { 0 };
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
 
-    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, font_size, 2.0f,BLACK);
+    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, font_size, 2.0f,COLOUR_TEXT);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {

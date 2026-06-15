@@ -5,20 +5,12 @@
 #include "raylib.h"
 
 void draw_menu(struct screen* screen) {
-    ClearBackground(LIGHTGRAY);
-    DrawText("TODO (go to level selector instead of infinite game, buttons, draw scoreboard)", GetScreenWidth() / 2, GetScreenHeight() / 2, 12, BLACK);
+    ClearBackground(COLOUR_BG);
+    DrawText("TODO (go to level selector instead of infinite game, buttons, draw scoreboard)", GetScreenWidth() / 2, GetScreenHeight() / 2, 12, COLOUR_TEXT);
 
     Vector2 to_game_pos = { GetScreenWidth() / 2.0, GetScreenHeight() / 3.0 };
     draw_button(&to_game, to_game_pos);
 
-    // if (
-    //     IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
-    //     && CheckCollisionPointRec(GetMousePosition(), (Rectangle) {
-    //         to_game_pos.x,
-    //         to_game_pos.y,
-    //         to_game.box.width,
-    //         to_game.box.height,
-    //     })
     if (button_pressed(&to_game, to_game_pos)) {
         screen->view = LEVEL_SELECT;
     }

@@ -116,6 +116,23 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     }
     player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
+    // draw ceiling and floor
+    DrawRectangle(
+        0,
+        0,
+        GetScreenWidth(),
+        25,
+        COLOUR_OBSTACLE
+    );
+
+    DrawRectangle(
+        0,
+        CEILING,
+        GetScreenWidth(),
+        25,
+        COLOUR_OBSTACLE
+    );
+
     if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
         end_game(screen, "You Died!", level);
         return;

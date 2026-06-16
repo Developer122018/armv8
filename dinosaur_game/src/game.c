@@ -77,6 +77,50 @@ bool check_sat_collision(rect box1, rect box2) {
     return true; 
 }
 
+void draw_scrolling_background( struct background* bg) {
+    Texture2D background = bg->bg_layer1;
+    SetTextureFilter(background, TEXTURE_FILTER_BILINEAR);
+
+    static float scrolling = 0.0; //only allocates memory once so you dont reset
+    float scrollSpeed = 20.0;
+
+    scrolling -= scrollSpeed * GetFrameTime();
+    //reset to 0
+    if (scrolling <= -VIRTUAL_WIDTH) {
+        scrolling = 0.0;
+    }
+
+    float renderWidth = GetRenderWidth();
+    float renderHeight = GetRenderHeight();
+
+    //figure out how much you need to scale the image
+    float scale = renderWidth / VIRTUAL_WIDTH;
+    if (renderHeight / VIRTUAL_HEIGHT < scale) {
+        scale = renderHeight / VIRTUAL_HEIGHT;
+    }
+
+    float offsetX = (renderWidth - VIRTUAL_WIDTH * scale) * 0.5;
+    float offsetY = (renderHeight - VIRTUAL_HEIGHT * scale) *0.5;
+
+    ClearBackground(COLOUR_BG);
+    Rectangle initial_rec = { 0.0, 0.0, background.width, background.height };
+    Rectangle rec1 = {
+        offsetX + scrolling * scale,
+        offsetY,
+        VIRTUAL_WIDTH * scale,
+        VIRTUAL_HEIGHT * scale
+    };
+    DrawTexturePro(background, initial_rec, rec1, (Vector2){ 0, 0 }, 0.0, Fade(WHITE,0.25));
+
+    Rectangle rec2 = {
+        offsetX + (VIRTUAL_WIDTH + scrolling) * scale,
+        offsetY,
+        VIRTUAL_WIDTH * scale,
+        VIRTUAL_HEIGHT * scale
+    };
+    DrawTexturePro(background, initial_rec, rec2, (Vector2){ 0, 0 }, 0.0, Fade(WHITE,0.25));
+}
+
 void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
@@ -84,20 +128,8 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     obstacle_vec* modifiers = &screen->game.modifiers;
     struct player* player = &screen->game.player;
 
-    ClearBackground(COLOUR_BG); // TODO background image?
-
-    // Add background layer offsets to your game struct
-    float layer1_scroll = 0.0;
-    float layer2_scroll = 0.0;
-
-    layer1_scroll -= 50.0 * GetFrameTime();  // Slow moving distant stars/mountains
-    layer2_scroll -= 120.0 * GetFrameTime(); // Faster moving midground hills
-
-    if (layer1_scroll <= -GetScreenWidth()) layer1_scroll = 0;
-    if (layer2_scroll <= -GetScreenWidth()) layer2_scroll = 0;
-
-   // DrawTexture(bg->bg_layer1, layer1_scroll, 0, WHITE);
-   // DrawTexture(bg->bg_layer2, layer1_scroll + GetScreenWidth(), 0, WHITE);
+    //draw scrolling background before everyhting else
+    draw_scrolling_background(bg);
 
     // Draw player.
     DrawTextureEx(
@@ -132,13 +164,6 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
          player->sprite.height,
          playerRotation * -1.0
      );
-
-    // DRAW PLAYER DEBUG HITBOX (Red Outline)
-    // for (int i = 0; i < 4; i++) {
-    //     Vector2 p1 = { playerHitbox.vertices[i].x, GetScreenHeight() - playerHitbox.vertices[i].y };
-    //     Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, GetScreenHeight() - playerHitbox.vertices[(i + 1) % 4].y };
-    //     DrawLineV(p1, p2, RED);
-    // }
 
     // Last obstacle parsed, and last obstacle moved off the screen
     if (level != NULL) {
@@ -215,7 +240,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
             GetScreenHeight() - modifiers->data[i].pos_y,
             modifiers->data[i].width,
             modifiers->data[i].height,
-            YELLOW
+            COLOUR_MODIFIER
         );
         // Update modifier position.
         modifiers->data[i].pos_x -= modifiers->data[i].speed * GetFrameTime();
@@ -260,26 +285,32 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
                 
                 float warning_y = GetScreenHeight() - screen->game.next_obstacle[i].pos_y;
                 float warning_x = GetScreenWidth() - 25.0f; 
-                DrawCircle(warning_x, warning_y, 10.0f, RED);
+                DrawCircle(warning_x, warning_y, 8.0f, ColorAlpha(COLOUR_LOSE_ACCENT, 0.7f));
                 
                 // This draw a horzontal line, but it might be too much ?
-                DrawLine(0, warning_y, warning_x, warning_y, ColorAlpha(RED, 0.3f));
+                DrawLine(0, warning_y, warning_x, warning_y, ColorAlpha(COLOUR_LOSE_ACCENT, 0.3f));
             }
         }
     }
 
+
+
+    // Draw the number of lives the player has
+    char lives_left[25] = {0};
+    sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
+    //improves readability by putting a bg-coloured shadow
+    DrawTextEx(screen->font,lives_left, (Vector2){GetScreenWidth() - 250+2, 80+2}, FONT_SIZE, 2.0f,COLOUR_BG);
+    DrawTextEx(screen->font, lives_left, (Vector2){GetScreenWidth()-250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
+
     // Update and render score for current game.
     screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
-
-    // Draw the number of lives the player has 
-    char lives_left[25] = {0};
-    sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
-    DrawTextEx(screen->font, lives_left, (Vector2){GetScreenWidth()-250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
-
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
-
+    //improves readability by putting a bg-coloured shadow
+    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250+2, 50+2}, FONT_SIZE, 2.0f,COLOUR_BG);
     DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, FONT_SIZE, 2.0f,COLOUR_TEXT);
+
+
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {

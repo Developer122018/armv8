@@ -31,11 +31,5 @@ extern struct button to_game;
 extern struct button prev;
 extern struct button next;
 
-
-extern struct button to_infinite;
-extern struct button to_lev1;
-extern struct button to_lev2;
-extern struct button to_lev3;
-
 void draw_button(struct button* button, Vector2 position);
 int button_pressed(struct button* button, Vector2 position);

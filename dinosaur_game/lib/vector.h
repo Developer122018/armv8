@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define DEFAULT_CAPACITY 10
+#define DEFAULT_CAPACITY 2
 
 #define vector(T) struct { \
     T* data; \

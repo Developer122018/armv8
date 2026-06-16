@@ -9,6 +9,7 @@
 #include <time.h>
 
 int main(void) {
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(800, 450, "Dinosaur Game (Rawrr)");
     struct screen screen = { MENU, { 0, 0 }, 0, { 0 } };
     struct background bg = {LoadTexture("assets/sprites/background.png"),LoadTexture("assets/sprites/background.png")};

@@ -4,15 +4,18 @@
 
 #include "raylib.h"
 
-struct button to_menu = { "Go To Menu", (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT };
-struct button to_game = { "Start Game", (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT  };
+struct button to_menu = INIT_BUTTON("Go to Menu");
+struct button to_game = INIT_BUTTON("Start Game");
+struct button prev = INIT_BUTTON("<");
+struct button next = INIT_BUTTON(">");
+
+
 struct button to_infinite = { "Infinite", (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT  };
 struct button to_lev1 = { "Level 1", (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT  };
 struct button to_lev2 = { "Level 2", (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT  };
 struct button to_lev3 = { "Level 3", (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT  };
 
 void draw_button(struct button* button, Vector2 position) {
-
     //set new button height and width depending on new screen size
     button->box.height = BUTTON_HEIGHT;
     button->box.width = BUTTON_WIDTH;
@@ -38,4 +41,3 @@ int button_pressed(struct button* button, Vector2 position) {
             button->box.height,
         });
 }
-

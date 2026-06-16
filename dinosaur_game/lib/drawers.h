@@ -9,10 +9,11 @@
 #define TITLE_SIZE 50
 
 #define COLOUR_BG (Color){ 22,  22, 30, 255 }
+#define COLOUR_LOSE (Color){ 153, 0, 0, 255 }
 #define COLOUR_PLAYER (Color){ 255,0, 127, 255 }
 #define COLOUR_OBSTACLE (Color){0, 242, 254, 255 }
 #define COLOUR_ACCENT (Color){ 157,0, 255, 255 }
-#define COLOUR_TEXT  (Color){ 240, 240, 245, 255 }
+#define COLOUR_TEXT (Color){ 240, 240, 245, 255 }
 #define COLOUR_BG_WIN (Color){ 63, 122, 77, 255 }
 
 void draw_menu(struct screen* screen);

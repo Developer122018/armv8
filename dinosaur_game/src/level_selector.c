@@ -1,14 +1,14 @@
-#include "../lib/game.h"
 #include "../lib/drawers.h"
 #include "../lib/app_types.h"
 #include "../lib/vector.h"
 #include "../lib/level_parser.h"
 #include "../lib/buttons.h"
+#include "../lib/game.h"
 
 #include <string.h>
 #include <dirent.h>
 #include <limits.h>
-
+#include <assert.h>
 
 void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     static int check_files = 1;
@@ -52,50 +52,78 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
             }
         }
 
+        // Check which levels have been added to vector
+        for (int i = 0; i < name_vec.length; i++) {
+            printf("DEBUG: Name: %s, Filename: %s\n",
+                name_vec.data[i].display_name, name_vec.data[i].filename ? name_vec.data[i].filename : "NULL");
+        }
+
         check_files = 0; // To not check files again while on same screen
     }
 
-
-
-    for (int i = 0; i < name_vec.length; i++) {
-        printf("DEBUG: Name: %s, Filename: %s\n",
-            name_vec.data[i].display_name, name_vec.data[i].filename ? name_vec.data[i].filename : "NULL");
-    }
-
-    // TODO render buttons on screen, select index from button click.
-    // Display < and > buttons if too many levels for one screen?
-
     ClearBackground(COLOUR_BG); // Ensure the menu actually clears the screen canvas
-    const char* title = "SELECT A LEVEL";
 
+    // Display title
+    const char* title = "SELECT A LEVEL";
     int textWidth = MeasureText(title, TITLE_SIZE);
     Vector2 titlePos = { (GetScreenWidth() - textWidth) / 2.0f, 80.0f };
     DrawText( title, titlePos.x, GetScreenHeight()/4.0, TITLE_SIZE, COLOUR_TEXT);
 
+    // Initialise a button for each vector entry
+    size_t num_buttons = name_vec.length;
+    struct button buttons[num_buttons];
+    for (int i = 0; i < num_buttons; i++) {
+        buttons[i] = INIT_BUTTON(name_vec.data[i].display_name);
+    }
 
-    Vector2 inf_vec = {GetScreenWidth()/6.0,GetScreenHeight()/2.0};
-    draw_button(&to_infinite,inf_vec);
+    // Calculate positions for level selection buttons to display on screen
+    Vector2 positions[NUM_POS];
+    for (int i = 0; i < NUM_POS; i++) {
+        positions[i] = (Vector2){GetScreenWidth() * 0.2 * (i + 1),GetScreenHeight() / 2.0};
+    }
 
-    Vector2 lev1_vec = {GetScreenWidth()/3.0,GetScreenHeight()/2.0};
-    draw_button(&to_lev1,lev1_vec);
+    static int left_i = 0; // Index of left-most level to display
 
-    Vector2 lev2_vec = {GetScreenWidth()/2.0,GetScreenHeight()/2.0};
-    draw_button(&to_lev2,lev2_vec);
+    // Draw < and > buttons if necessary
+    if (num_buttons > NUM_POS) {
+        Vector2 prev_vec = { GetScreenWidth() * 0.2, GetScreenHeight() * 0.75 };
+        Vector2 next_vec = { GetScreenWidth() * 0.8, GetScreenHeight() * 0.75 };
 
-    Vector2 lev3_vec = {4.0*GetScreenWidth()/6.0,GetScreenHeight()/2.0};
-    draw_button(&to_lev3,lev3_vec);
+        draw_button(&prev, prev_vec);
+        draw_button(&next, next_vec);
 
+        // Change left_i using < and > buttons with wrap around
+        if (button_pressed(&prev, prev_vec)) {
+            left_i -= NUM_POS;
+            if (left_i < 0) {
+                left_i = num_buttons / NUM_POS * NUM_POS;
+            }
+        }
+        if (button_pressed(&next, next_vec)) {
+            left_i += NUM_POS;
+            if (left_i > num_buttons) {
+                left_i = 0;
+            }
+        }
+    }
+
+    // Draw level selection buttons and let user make selection
     int selection = -1;
-    if      (button_pressed(&to_infinite, inf_vec)) { selection = 0; }
-    else if (button_pressed(&to_lev1, lev1_vec))    { selection = 1; }
-    else if (button_pressed(&to_lev2, lev2_vec))    { selection = 2; }
-    else if (button_pressed(&to_lev3, lev3_vec))    { selection = 3; }
+    for (int i = 0; i < NUM_POS; i++) {
+        int index = left_i + i;
+        assert(index >= 0);
+        
+        if (index < num_buttons) {
+            draw_button(&buttons[index], positions[i]);
+            if (button_pressed(&buttons[index], positions[i])) {
+                selection = index;
+            }
+        }
+    }
 
     // Only move on if nothing pressed this frame
     if (selection != -1) {
-        if (selection >= name_vec.length) {
-            selection = 0;
-        }
+        assert(selection >= 0 && selection <= num_buttons);
 
         FILE* fp = NULL;
 
@@ -125,6 +153,7 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
             free(name_vec.data[i].display_name);
         }
         deinit_vector(name_vec);
+        left_i = 0;
         check_files = 1; // To re-check files on next screen entry
         screen->view = GAME_SCREEN;
     }

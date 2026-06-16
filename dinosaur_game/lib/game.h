@@ -41,6 +41,9 @@
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
+#define VIRTUAL_WIDTH 800
+#define VIRTUAL_HEIGHT 450
+
 #define FONT_SIZE (GetScreenWidth() * 0.02)
 
 // Sets game.next_spawn and game.next_obstacle

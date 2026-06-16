@@ -15,9 +15,9 @@ void draw_win_screen(struct screen* screen) {
     //     GetScreenHeight() * 0.7, 16, COLOUR_TEXT);
     Vector2 to_menu_pos = { GetScreenWidth() / 2.0 , 2.0*GetScreenHeight() / 3.0 };
     to_menu.bg_colour = COLOUR_BG_WIN;
-    to_menu.accent = PINK;
+    to_menu.accent = COLOUR_WIN_ACCENT;
     draw_button(&to_menu, to_menu_pos);
     if (button_pressed(&to_menu,to_menu_pos)) {
-        screen->view = MENU;
+        screen->view = LEVEL_SELECT;
     }
 }

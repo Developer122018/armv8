@@ -66,8 +66,8 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     // Display title
     const char* title = "SELECT A LEVEL";
     int textWidth = MeasureText(title, TITLE_SIZE);
-    Vector2 titlePos = { (GetScreenWidth() - textWidth) / 2.0f, 80.0f };
-    DrawText( title, titlePos.x, GetScreenHeight()/4.0, TITLE_SIZE, COLOUR_TEXT);
+    Vector2 titlePos = { (VIRTUAL_W - textWidth) / 2.0f, 80.0f };
+    DrawText( title, titlePos.x, VIRTUAL_H / 4.0, TITLE_SIZE, COLOUR_TEXT);
 
     // Initialise a button for each vector entry
     size_t num_buttons = name_vec.length;
@@ -79,15 +79,15 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
     // Calculate positions for level selection buttons to display on screen
     Vector2 positions[NUM_POS];
     for (int i = 0; i < NUM_POS; i++) {
-        positions[i] = (Vector2){GetScreenWidth() * 0.2 * (i + 1),GetScreenHeight() / 2.0};
+        positions[i] = (Vector2){VIRTUAL_W * 0.2 * (i + 1),VIRTUAL_H / 2.0};
     }
 
     static int left_i = 0; // Index of left-most level to display
 
     // Draw < and > buttons if necessary
     if (num_buttons > NUM_POS) {
-        Vector2 prev_vec = { GetScreenWidth() * 0.2, GetScreenHeight() * 0.75 };
-        Vector2 next_vec = { GetScreenWidth() * 0.8, GetScreenHeight() * 0.75 };
+        Vector2 prev_vec = { VIRTUAL_W * 0.2, VIRTUAL_H * 0.75 };
+        Vector2 next_vec = { VIRTUAL_W * 0.8, VIRTUAL_H * 0.75 };
 
         draw_button(&prev, prev_vec);
         draw_button(&next, next_vec);

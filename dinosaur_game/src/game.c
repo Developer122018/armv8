@@ -116,24 +116,30 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     }
     player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
-    // draw ceiling and floor
-    DrawRectangle(
-        0,
-        0,
-        GetScreenWidth(),
-        25,
-        COLOUR_OBSTACLE
-    );
+    int spikeWidth = 20;  
+    int spikeHeight = 25;
+    int screenWidth = GetScreenWidth();
 
-    DrawRectangle(
-        0,
-        CEILING,
-        GetScreenWidth(),
-        25,
-        COLOUR_OBSTACLE
-    );
+    // TOP SPIKES (Tips pointing DOWN to the CEILING)
+    for (int x = 0; x < screenWidth; x += spikeWidth) {
+        Vector2 v1 = { (float)x, (float)(CEILING - spikeHeight) };                 // Top-left base
+        Vector2 v2 = { (float)(x + spikeWidth), (float)(CEILING - spikeHeight) };  // Top-right base
+        Vector2 v3 = { (float)(x + (spikeWidth / 2.0)), (float)CEILING };          // THE TIP (pointing down)
+        
+        DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE);
+    }
 
-    if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
+    // BOTTOM SPIKES (Tips pointing UP to the FLOOR)
+    for (int x = 0; x < screenWidth; x += spikeWidth) {
+        Vector2 v1 = { (float)x, (float)(FLOOR + spikeHeight) };                   // Bottom-left base
+        Vector2 v2 = { (float)(x + (spikeWidth / 2.0)), (float)FLOOR };            // THE TIP (pointing up)
+        Vector2 v3 = { (float)(x + spikeWidth), (float)(FLOOR + spikeHeight) };    // Bottom-right base
+        
+        // Raylib requires Counter-Clockwise vertex order for triangles pointing up
+        DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE); 
+    }
+
+    if (player->pos_y <= CEILING || player->pos_y >= FLOOR) {
         end_game(screen, "You Died!", level);
         return;
     }

@@ -349,6 +349,7 @@ void setup_game(struct game* game, FILE* level) {
     srand(time(NULL)); // Set new RNG seed.
     init_vector(game->obstacles, DEFAULT_OBSTACLE_CAP, struct obstacle);
     init_vector(game->modifiers, DEFAULT_OBSTACLE_CAP, struct obstacle);
+    game->start_time = time(NULL); // Set start time to current time
     game->score = 0;
     game->next_spawn = time(NULL);
     set_next_obstacle(game, level);

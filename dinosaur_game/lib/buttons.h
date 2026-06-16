@@ -6,6 +6,11 @@
 
 #include "raylib.h"
 
+#define BUTTON_WIDTH (MeasureText(button->label,FONT_SIZE) * 1.5)
+#define BUTTON_HEIGHT (FONT_SIZE * 1.5)
+#define BUTTON_X (position.x - button->box.width / 2)
+#define BUTTON_Y (position.y - button->box.height / 2)
+
 struct dimensions {
     int width;
     int height;

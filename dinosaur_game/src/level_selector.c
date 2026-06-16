@@ -52,37 +52,34 @@ void draw_level_selector(struct screen* screen, FILE** level_ptr) {
             }
         }
 
+        // Check which levels have been added to vector
+        for (int i = 0; i < name_vec.length; i++) {
+            printf("DEBUG: Name: %s, Filename: %s\n",
+                name_vec.data[i].display_name, name_vec.data[i].filename ? name_vec.data[i].filename : "NULL");
+        }
+
         check_files = 0; // To not check files again while on same screen
     }
 
-
-
-    for (int i = 0; i < name_vec.length; i++) {
-        printf("DEBUG: Name: %s, Filename: %s\n",
-            name_vec.data[i].display_name, name_vec.data[i].filename ? name_vec.data[i].filename : "NULL");
-    }
-
-    // TODO render buttons on screen, select index from button click.
-    // Display < and > buttons if too many levels for one screen?
-
     ClearBackground(COLOUR_BG); // Ensure the menu actually clears the screen canvas
-    const char* title = "SELECT A LEVEL";
 
+    // Display title
+    const char* title = "SELECT A LEVEL";
     int textWidth = MeasureText(title, TITLE_SIZE);
     Vector2 titlePos = { (GetScreenWidth() - textWidth) / 2.0f, 80.0f };
     DrawText( title, titlePos.x, GetScreenHeight()/4.0, TITLE_SIZE, COLOUR_TEXT);
 
 
-    Vector2 inf_vec = {GetScreenWidth()/6.0,GetScreenHeight()/2.0};
+    Vector2 inf_vec = {GetScreenWidth() * 0.2,GetScreenHeight()/2.0};
     draw_button(&to_infinite,inf_vec);
 
-    Vector2 lev1_vec = {GetScreenWidth()/3.0,GetScreenHeight()/2.0};
+    Vector2 lev1_vec = {GetScreenWidth() * 0.4,GetScreenHeight()/2.0};
     draw_button(&to_lev1,lev1_vec);
 
-    Vector2 lev2_vec = {GetScreenWidth()/2.0,GetScreenHeight()/2.0};
+    Vector2 lev2_vec = {GetScreenWidth() * 0.6,GetScreenHeight()/2.0};
     draw_button(&to_lev2,lev2_vec);
 
-    Vector2 lev3_vec = {4.0*GetScreenWidth()/6.0,GetScreenHeight()/2.0};
+    Vector2 lev3_vec = {GetScreenWidth() * 0.8,GetScreenHeight()/2.0};
     draw_button(&to_lev3,lev3_vec);
 
     int selection = -1;

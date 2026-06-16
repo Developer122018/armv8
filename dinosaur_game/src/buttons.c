@@ -17,10 +17,11 @@ void draw_button(struct button* button, Vector2 position) {
 
     bool isHovered = CheckCollisionPointRec(GetMousePosition(),buttonRect);
     if (isHovered) {
-        DrawRectangleRec(buttonRect, COLOUR_ACCENT);
+        DrawRectangleRec(buttonRect, button->accent);
         DrawRectangleLinesEx(buttonRect, 2, WHITE); // add border
+
     } else {
-        DrawRectangleRec(buttonRect, COLOUR_BG);
+        DrawRectangleRec(buttonRect, button->bg_colour);
     }
     DrawText(button->label, position.x - MeasureText(button->label, FONT_SIZE) / 2.0,
          position.y - FONT_SIZE / 2.0, FONT_SIZE, button->fg_colour);

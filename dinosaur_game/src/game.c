@@ -275,7 +275,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // Draw the number of lives the player has 
     char lives_left[25] = {0};
     sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
-    DrawTextEx(screen->font,lives_left, (Vector2){GetScreenWidth() - 250, 80}, FONT_SIZE, 2.0f,COLOUR_TEXT);
+    DrawTextEx(screen->font, lives_left, (Vector2){GetScreenWidth()-250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
 
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
 

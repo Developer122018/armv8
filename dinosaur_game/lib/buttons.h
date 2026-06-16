@@ -6,7 +6,7 @@
 
 #include "raylib.h"
 
-#define INIT_BUTTON(label) (struct button){ label, (struct dimensions) { 0, 0 }, COLOUR_ACCENT, COLOUR_TEXT }
+#define INIT_BUTTON(label) (struct button){ label, (struct dimensions) { 0, 0 }, COLOUR_BG, COLOUR_ACCENT, COLOUR_TEXT }
 #define BUTTON_WIDTH (MeasureText(button->label,FONT_SIZE) + 20)
 #define BUTTON_HEIGHT (FONT_SIZE + 10)
 #define BUTTON_X (position.x - button->box.width / 2)
@@ -23,6 +23,7 @@ struct button {
     char* label;
     struct dimensions box;
     Color bg_colour;
+    Color accent;
     Color fg_colour;
 };
 

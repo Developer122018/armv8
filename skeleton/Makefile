@@ -14,4 +14,3 @@ emulate: emulate.o
 
 clean:
 	$(RM) *.o assemble emulate
-	

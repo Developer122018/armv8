@@ -10,7 +10,7 @@ int are_bits_set(uint32_t instruction, size_t n,...) {
     va_list args;
     va_start(args, n);
     for (int i = 0; i < n; i++) {
-        uint bit_pos = va_arg(args,uint);
+        size_t bit_pos = va_arg(args, size_t);
         if (bit_pos > 31) {
             return -1;
         }

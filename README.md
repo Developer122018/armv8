@@ -6,6 +6,8 @@ Documentation for all functions is in the correspending header file.
 
 ## Compiling
 
+The emulator, assembler, and LED can be compiled by running `make` in the root folder (or `make [task]` for a specific binary, note the LED task requires `assembler_bin` in the project root). Alternatively manual compilation (and also compilation of the extension) can be done with the commands below.
+
 Compile with the following command (optional arguments in `[]` for optimisations, in `<>` for a stricter compiler):
 
 ```bash

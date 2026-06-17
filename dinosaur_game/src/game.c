@@ -152,26 +152,25 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     int spikeHeight = 25;
     int screenWidth = GetScreenWidth();
 
-    // TOP SPIKES (Tips pointing DOWN to the CEILING)
+    // ceiling spikes
     for (int x = 0; x < screenWidth; x += spikeWidth) {
-        Vector2 v1 = { (float)x, (float)(CEILING - spikeHeight) };                 // Top-left base
-        Vector2 v2 = { (float)(x + spikeWidth), (float)(CEILING - spikeHeight) };  // Top-right base
-        Vector2 v3 = { (float)(x + (spikeWidth / 2.0)), (float)CEILING };          // THE TIP (pointing down)
+        Vector2 v1 = { x, (CEILING - spikeHeight) };                 // top left base
+        Vector2 v2 = { (x + spikeWidth),  (CEILING - spikeHeight) };  // top right base
+        Vector2 v3 = { (x + (spikeWidth / 2.0)),  CEILING };          // the tip (pointing down)
         
         DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE);
     }
 
-    // BOTTOM SPIKES (Tips pointing UP to the FLOOR)
+    // floor spikes
     for (int x = 0; x < screenWidth; x += spikeWidth) {
-        Vector2 v1 = { (float)x, (float)(FLOOR + spikeHeight) };                   // Bottom-left base
-        Vector2 v2 = { (float)(x + (spikeWidth / 2.0)), (float)FLOOR };            // THE TIP (pointing up)
-        Vector2 v3 = { (float)(x + spikeWidth), (float)(FLOOR + spikeHeight) };    // Bottom-right base
+        Vector2 v1 = { x, (FLOOR + spikeHeight) };                   // bottom left base
+        Vector2 v2 = { (x + (spikeWidth / 2.0)),  FLOOR };            // the tip (pointing up)
+        Vector2 v3 = { (x + spikeWidth),  (FLOOR + spikeHeight) };    // bottom right base
         
-        // Raylib requires Counter-Clockwise vertex order for triangles pointing up
         DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE); 
     }
 
-    if (player->pos_y <= CEILING || player->pos_y >= FLOOR) {
+    if (player->pos_y <= CEILING+spikeHeight || player->pos_y >= FLOOR) {
         end_game(screen, "You Died!", level);
         return;
     }

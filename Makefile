@@ -4,7 +4,7 @@ FILES   ?= main.c src/*
 # have a slightly different int64_t representation.
 CFLAGS  ?= -std=c23\
 	-Wall -Werror -Wno-format -pedantic\
-	-O3 -march=native -flto
+	-O3 -march=native -flto -D_GNU_SOURCE
 
 .PHONY: all emulator assembler led dinosur_game
 

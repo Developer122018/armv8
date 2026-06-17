@@ -74,7 +74,7 @@ int main(int argc, char** argv) {
             is_label = 1;
         }
 
-        char* str = malloc(end + 1 - start);
+        char* str = malloc(end + 2 - start); // add an extra byte for the terminator '/0'
         if (str == NULL) {
             printf("Could not allocate space for assembly line!");
             goto deinit;

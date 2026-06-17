@@ -148,7 +148,29 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     }
     player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
-    if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
+    int spikeWidth = 20;  
+    int spikeHeight = 25;
+    int screenWidth = GetScreenWidth();
+
+    // ceiling spikes
+    for (int x = 0; x < screenWidth; x += spikeWidth) {
+        Vector2 v1 = { x, (CEILING - spikeHeight) };                 // top left base
+        Vector2 v2 = { (x + spikeWidth),  (CEILING - spikeHeight) };  // top right base
+        Vector2 v3 = { (x + (spikeWidth / 2.0)),  CEILING };          // the tip (pointing down)
+        
+        DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE);
+    }
+
+    // floor spikes
+    for (int x = 0; x < screenWidth; x += spikeWidth) {
+        Vector2 v1 = { x, (FLOOR + spikeHeight) };                   // bottom left base
+        Vector2 v2 = { (x + (spikeWidth / 2.0)),  FLOOR };            // the tip (pointing up)
+        Vector2 v3 = { (x + spikeWidth),  (FLOOR + spikeHeight) };    // bottom right base
+        
+        DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE); 
+    }
+
+    if (player->pos_y <= CEILING+spikeHeight || player->pos_y >= FLOOR) {
         end_game(screen, "You Died!", level);
         return;
     }

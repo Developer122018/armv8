@@ -51,7 +51,7 @@ void parse_obstacle(struct game* game, FILE* level) {
 
         game->next_spawn += strtol(time, NULL, 10);
         game->next_obstacle->pos_x = OBSTACLE_INITIAL_X;
-        game->next_obstacle->pos_y = FLOOR + strtof(y, NULL) / 100 * (CEILING - FLOOR);
+        game->next_obstacle->pos_y = CEILING + strtof(y, NULL) / 100 * (FLOOR - CEILING);
         game->next_obstacle->width = strtof(width, NULL);
         game->next_obstacle->height = strtof(height, NULL);
         game->next_obstacle->speed = strtof(speed, NULL);

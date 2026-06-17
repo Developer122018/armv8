@@ -80,6 +80,7 @@ bool check_sat_collision(rect box1, rect box2) {
 
 void draw_scrolling_background( struct background* bg) {
     Texture2D background = bg->bg_layer1;
+    SetTextureFilter(background, TEXTURE_FILTER_BILINEAR);
 
     static float scrolling = 0.0; //only allocates memory once so you dont reset
     float scrollSpeed = 20.0;
@@ -91,8 +92,12 @@ void draw_scrolling_background( struct background* bg) {
     }
 
     ClearBackground(COLOUR_BG);
-    DrawTexture(background, scrolling, 0, Fade(WHITE, 0.25));
-    DrawTexture(background, scrolling + VIRTUAL_W, 0, Fade(WHITE, 0.25));
+    Rectangle src = { 0.0, 0.0, background.width, background.height };
+    Rectangle dest1 = { scrolling, 0, VIRTUAL_W, VIRTUAL_H };
+    DrawTexturePro(background, src, dest1, (Vector2){ 0, 0 }, 0.0f, Fade(WHITE, 0.25f));
+
+    Rectangle dest2 = { (VIRTUAL_W + scrolling), 0, VIRTUAL_W, VIRTUAL_H };
+    DrawTexturePro(background, src, dest2, (Vector2){ 0, 0 }, 0.0f, Fade(WHITE, 0.25f));
 }
 
 void draw_game(struct screen *screen, FILE* level, struct background* bg) {

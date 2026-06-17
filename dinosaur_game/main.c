@@ -62,7 +62,8 @@ int main(void) {
 
         // Map virtual screen onto actual screen
         BeginDrawing();
-        Rectangle src = { 0, 0, VIRTUAL_W, -VIRTUAL_H };
+        ClearBackground(BLACK);
+        Rectangle src = { 0, VIRTUAL_H, VIRTUAL_W, -VIRTUAL_H };
         Rectangle dest = { vs.x_offset, vs.y_offset, VIRTUAL_W * vs.scale, VIRTUAL_H * vs.scale };
         DrawTexturePro(virtual_window.texture, src, dest, (Vector2){0, 0}, 0.0f, WHITE);
         EndDrawing();

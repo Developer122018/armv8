@@ -5,7 +5,7 @@
 #include "raylib.h"
 
 void draw_death_screen(struct screen* screen) {
-    ClearBackground(COLOUR_LOSE);
+    ClearBackground(COLOUR_BG_LOSE);
 
     DrawText("YOU DIED!!", VIRTUAL_W/2.0 - MeasureText("YOU DIED!!", TITLE_SIZE)/2.0,
      VIRTUAL_H/3.0, TITLE_SIZE, COLOUR_TEXT);
@@ -16,11 +16,12 @@ void draw_death_screen(struct screen* screen) {
     VIRTUAL_H * 4.0f / 7.0f, 20, COLOUR_TEXT);
 
     Vector2 to_menu_pos = { VIRTUAL_W / 2.0 , VIRTUAL_H * 2.0f / 3.0f };
-    to_menu.bg_colour = COLOUR_LOSE;
-    to_menu.accent = PINK;
+    to_menu.bg_colour = COLOUR_BG_LOSE;
+    to_menu.accent = COLOUR_LOSE_ACCENT;
+
     draw_button(&to_menu, to_menu_pos);
     if (button_pressed(&to_menu,to_menu_pos))
     {
-        screen->view = MENU;
+        screen->view = LEVEL_SELECT;
     }
 }

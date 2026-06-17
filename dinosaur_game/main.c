@@ -30,7 +30,7 @@ int main(void) {
         printf("SUCCESS: Music loaded perfectly.\n");
         PlayMusicStream(music);
     }
-    
+
     while (!WindowShouldClose()) {
         UpdateMusicStream(music);
 
@@ -70,6 +70,7 @@ int main(void) {
 
     UnloadMusicStream(music);   
     CloseAudioDevice();
+
     UnloadFont(font);
     UnloadTexture(bg.bg_layer1);
     UnloadTexture(bg.bg_layer2);

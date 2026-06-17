@@ -78,6 +78,23 @@ bool check_sat_collision(rect box1, rect box2) {
     return true; 
 }
 
+void draw_scrolling_background( struct background* bg) {
+    Texture2D background = bg->bg_layer1;
+
+    static float scrolling = 0.0; //only allocates memory once so you dont reset
+    float scrollSpeed = 20.0;
+
+    scrolling -= scrollSpeed * GetFrameTime();
+    //reset to 0
+    if (scrolling <= -VIRTUAL_W) {
+        scrolling = 0.0;
+    }
+
+    ClearBackground(COLOUR_BG);
+    DrawTexture(background, scrolling, 0, Fade(WHITE, 0.25));
+    DrawTexture(background, scrolling + VIRTUAL_W, 0, Fade(WHITE, 0.25));
+}
+
 void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // C doesn't know the pointers are compatible since vector() produces
     // an anonymous struct, so it'll complain (but we know they are the same).
@@ -85,20 +102,8 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     obstacle_vec* modifiers = &screen->game.modifiers;
     struct player* player = &screen->game.player;
 
-    ClearBackground(COLOUR_BG); // TODO background image?
-
-    // Add background layer offsets to your game struct
-    float layer1_scroll = 0.0;
-    float layer2_scroll = 0.0;
-
-    layer1_scroll -= 50.0 * GetFrameTime();  // Slow moving distant stars/mountains
-    layer2_scroll -= 120.0 * GetFrameTime(); // Faster moving midground hills
-
-    if (layer1_scroll <= -VIRTUAL_W) layer1_scroll = 0;
-    if (layer2_scroll <= -VIRTUAL_W) layer2_scroll = 0;
-
-   // DrawTexture(bg->bg_layer1, layer1_scroll, 0, WHITE);
-   // DrawTexture(bg->bg_layer2, layer1_scroll + VIRTUAL_W, 0, WHITE);
+    //draw scrolling background before everyhting else
+    draw_scrolling_background(bg);
 
     // Draw player.
     DrawTextureEx(
@@ -117,7 +122,29 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     }
     player->pos_y += player->velocity_y * GetFrameTime(); // s = vt
 
-    if (player->pos_y >= CEILING || player->pos_y <= FLOOR) {
+    int spikeWidth = 20;  
+    int spikeHeight = 25;
+    int screenWidth = GetScreenWidth();
+
+    // ceiling spikes
+    for (int x = 0; x < screenWidth; x += spikeWidth) {
+        Vector2 v1 = { x, (CEILING - spikeHeight) };                 // top left base
+        Vector2 v2 = { (x + spikeWidth),  (CEILING - spikeHeight) };  // top right base
+        Vector2 v3 = { (x + (spikeWidth / 2.0)),  CEILING };          // the tip (pointing down)
+        
+        DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE);
+    }
+
+    // floor spikes
+    for (int x = 0; x < screenWidth; x += spikeWidth) {
+        Vector2 v1 = { x, (FLOOR + spikeHeight) };                   // bottom left base
+        Vector2 v2 = { (x + (spikeWidth / 2.0)),  FLOOR };            // the tip (pointing up)
+        Vector2 v3 = { (x + spikeWidth),  (FLOOR + spikeHeight) };    // bottom right base
+        
+        DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE); 
+    }
+
+    if (player->pos_y <= CEILING + spikeHeight || player->pos_y >= FLOOR) {
         end_game(screen, level);
         return;
     }
@@ -216,7 +243,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
             VIRTUAL_H - modifiers->data[i].pos_y,
             modifiers->data[i].width,
             modifiers->data[i].height,
-            YELLOW
+            COLOUR_MODIFIER
         );
         // Update modifier position.
         modifiers->data[i].pos_x -= modifiers->data[i].speed * GetFrameTime();
@@ -260,26 +287,28 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
             for (int i = 0; i < screen->game.next_obstacle_count; i++) {
                 
                 float warning_y = VIRTUAL_H - screen->game.next_obstacle[i].pos_y;
-                float warning_x = VIRTUAL_W - 25.0f;
-                DrawCircle(warning_x, warning_y, 10.0f, RED);
+                float warning_x = VIRTUAL_W - 25.0f; 
+                DrawCircle(warning_x, warning_y, 8.0f, ColorAlpha(COLOUR_LOSE_ACCENT, 0.7f));
                 
                 // This draw a horzontal line, but it might be too much ?
-                DrawLine(0, warning_y, warning_x, warning_y, ColorAlpha(RED, 0.3f));
+                DrawLine(0, warning_y, warning_x, warning_y, ColorAlpha(COLOUR_LOSE_ACCENT, 0.3f));
             }
         }
     }
 
+    // Draw the number of lives the player has
+    char lives_left[25] = {0};
+    sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
+    //improves readability by putting a bg-coloured shadow
+    DrawTextEx(screen->font, lives_left, (Vector2){VIRTUAL_W - 250+2, 80+2}, FONT_SIZE, 2.0f, COLOUR_BG);
+    DrawTextEx(screen->font, lives_left, (Vector2){VIRTUAL_W - 250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
+
     // Update and render score for current game.
     screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
-
-    // Draw the number of lives the player has 
-    char lives_left[25] = {0};
-    sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
-    DrawTextEx(screen->font, lives_left, (Vector2){VIRTUAL_W - 250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
-
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
-
+    //improves readability by putting a bg-coloured shadow
+    DrawTextEx(screen->font,score_indicator, (Vector2){VIRTUAL_W - 250+2, 50+2}, FONT_SIZE, 2.0f, COLOUR_BG);
     DrawTextEx(screen->font,score_indicator, (Vector2){VIRTUAL_W - 250, 50}, FONT_SIZE, 2.0f,COLOUR_TEXT);
 }
 

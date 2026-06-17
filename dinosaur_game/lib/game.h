@@ -19,7 +19,7 @@
 #define DEFAULT_OBSTACLE_CAP 10
 #define SPAWN_TIME() (rand() % 5 + 1)
 #define OBSTACLE_INITIAL_X (GetScreenWidth() - 50)
-#define RAND_HEIGHT() (FLOOR + (rand() % (FLOOR-CEILING)))
+#define RAND_HEIGHT() (CEILING + (rand() % (FLOOR-CEILING)))
 
 #define BASE_SPAWN_TIME 3.0   
 #define MIN_SPAWN_TIME 0.5     

@@ -6,7 +6,7 @@
 
 #define max(a, b) (((a) > (b)) ? (a) : (b))
 
-void draw_death_screen(struct screen* screen, FILE* level) {
+void draw_death_screen(struct screen* screen, FILE* level, FILE* score_file) {
     ClearBackground(COLOUR_BG_LOSE);
 
     DrawText("YOU DIED!!", VIRTUAL_W/2.0 - MeasureText("YOU DIED!!", TITLE_SIZE)/2.0,

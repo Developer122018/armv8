@@ -14,12 +14,12 @@
 #define GRAVITY (98.1 * 3)
 #define TERMINAL_VELOCITY 200
 
-#define FLOOR (GetScreenHeight() - 25)
+#define FLOOR (VIRTUAL_H - 25)
 #define CEILING 25
 #define DEFAULT_OBSTACLE_CAP 10
 #define SPAWN_TIME() (rand() % 5 + 1)
-#define OBSTACLE_INITIAL_X (GetScreenWidth() - 50)
-#define RAND_HEIGHT() (CEILING + (rand() % (FLOOR-CEILING)))
+#define OBSTACLE_INITIAL_X (VIRTUAL_W - 50)
+#define RAND_HEIGHT() (CEILING + (rand() % (FLOOR - CEILING)))
 
 #define BASE_SPAWN_TIME 3.0   
 #define MIN_SPAWN_TIME 0.5     
@@ -41,10 +41,7 @@
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 
-#define VIRTUAL_WIDTH 800
-#define VIRTUAL_HEIGHT 450
-
-#define FONT_SIZE (GetScreenWidth() * 0.02)
+#define FONT_SIZE 16
 
 // Sets game.next_spawn and game.next_obstacle
 // If in infinite mode, sets a random next obstacle. Otherwise, parses the level file.
@@ -54,7 +51,7 @@ void set_next_obstacle(struct game* game, FILE* level);
 void setup_game(struct game* game, FILE* level);
 
 // Uninitialise game elements and move to death screen
-void end_game(struct screen* screen, char* msg, FILE* level);
+void end_game(struct screen* screen, FILE* level);
 
 // Uninitialise game elements and move to win screen
 void win_game(struct screen* screen, FILE* level);

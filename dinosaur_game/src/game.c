@@ -2,6 +2,7 @@
 #include "../lib/vector.h"
 #include "../lib/game.h"
 #include "../lib/level_parser.h"
+#include "../lib/app_types.h"
 
 #include "raylib.h"
 #include "raymath.h"
@@ -86,39 +87,17 @@ void draw_scrolling_background( struct background* bg) {
 
     scrolling -= scrollSpeed * GetFrameTime();
     //reset to 0
-    if (scrolling <= -VIRTUAL_WIDTH) {
+    if (scrolling <= -VIRTUAL_W) {
         scrolling = 0.0;
     }
 
-    float renderWidth = GetRenderWidth();
-    float renderHeight = GetRenderHeight();
-
-    //figure out how much you need to scale the image
-    float scale = renderWidth / VIRTUAL_WIDTH;
-    if (renderHeight / VIRTUAL_HEIGHT < scale) {
-        scale = renderHeight / VIRTUAL_HEIGHT;
-    }
-
-    float offsetX = (renderWidth - VIRTUAL_WIDTH * scale) * 0.5;
-    float offsetY = (renderHeight - VIRTUAL_HEIGHT * scale) *0.5;
-
     ClearBackground(COLOUR_BG);
-    Rectangle initial_rec = { 0.0, 0.0, background.width, background.height };
-    Rectangle rec1 = {
-        offsetX + scrolling * scale,
-        offsetY,
-        VIRTUAL_WIDTH * scale,
-        VIRTUAL_HEIGHT * scale
-    };
-    DrawTexturePro(background, initial_rec, rec1, (Vector2){ 0, 0 }, 0.0, Fade(WHITE,0.25));
+    Rectangle src = { 0.0, 0.0, background.width, background.height };
+    Rectangle dest1 = { scrolling, 0, VIRTUAL_W, VIRTUAL_H };
+    DrawTexturePro(background, src, dest1, (Vector2){ 0, 0 }, 0.0f, Fade(WHITE, 0.25f));
 
-    Rectangle rec2 = {
-        offsetX + (VIRTUAL_WIDTH + scrolling) * scale,
-        offsetY,
-        VIRTUAL_WIDTH * scale,
-        VIRTUAL_HEIGHT * scale
-    };
-    DrawTexturePro(background, initial_rec, rec2, (Vector2){ 0, 0 }, 0.0, Fade(WHITE,0.25));
+    Rectangle dest2 = { (VIRTUAL_W + scrolling), 0, VIRTUAL_W, VIRTUAL_H };
+    DrawTexturePro(background, src, dest2, (Vector2){ 0, 0 }, 0.0f, Fade(WHITE, 0.25f));
 }
 
 void draw_game(struct screen *screen, FILE* level, struct background* bg) {
@@ -134,7 +113,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     // Draw player.
     DrawTextureEx(
         player->sprite,
-        (Vector2) { player->pos_x, GetScreenHeight() - player->pos_y },
+        (Vector2) { player->pos_x, VIRTUAL_H - player->pos_y },
         MAX(MIN(player->velocity_y * -0.25, 45), -45),
         1,
         COLOUR_PLAYER
@@ -170,8 +149,8 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
         DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE); 
     }
 
-    if (player->pos_y <= CEILING+spikeHeight || player->pos_y >= FLOOR) {
-        end_game(screen, "You Died!", level);
+    if (player->pos_y <= CEILING + spikeHeight || player->pos_y >= FLOOR) {
+        end_game(screen, level);
         return;
     }
 
@@ -186,6 +165,13 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
          player->sprite.height,
          playerRotation * -1.0
      );
+
+    // DRAW PLAYER DEBUG HITBOX (Red Outline)
+    // for (int i = 0; i < 4; i++) {
+    //     Vector2 p1 = { playerHitbox.vertices[i].x, VIRTUAL_H - playerHitbox.vertices[i].y };
+    //     Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, VIRTUAL_H - playerHitbox.vertices[(i + 1) % 4].y };
+    //     DrawLineV(p1, p2, RED);
+    // }
 
     // Last obstacle parsed, and last obstacle moved off the screen
     if (level != NULL) {
@@ -209,7 +195,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
             float trail = obstacles->data[i].pos_x + (obstacles->data[i].speed * 0.02f * t);
             DrawRectangle(
                 trail,
-                GetScreenHeight() - obstacles->data[i].pos_y + (t * 2),
+                VIRTUAL_H - obstacles->data[i].pos_y + (t * 2),
                 obstacles->data[i].width,
                 obstacles->data[i].height - (t * 4),
                 ColorAlpha(COLOUR_OBSTACLE, 0.4f /t) //fade it out
@@ -219,7 +205,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
         // Draw obstacles.
         DrawRectangle(
             obstacles->data[i].pos_x,
-            GetScreenHeight() - obstacles->data[i].pos_y,
+            VIRTUAL_H - obstacles->data[i].pos_y,
             obstacles->data[i].width,
             obstacles->data[i].height,
             COLOUR_OBSTACLE
@@ -242,7 +228,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
                 continue;
             }
             else{
-                end_game(screen, "You Died!", level);
+                end_game(screen, level);
                 return;
             }
         }
@@ -259,7 +245,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
         // Draw modifier.
         DrawRectangle(
             modifiers->data[i].pos_x,
-            GetScreenHeight() - modifiers->data[i].pos_y,
+            VIRTUAL_H - modifiers->data[i].pos_y,
             modifiers->data[i].width,
             modifiers->data[i].height,
             COLOUR_MODIFIER
@@ -305,8 +291,8 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
         if (fmod(GetTime(), 0.5) < 0.25) {
             for (int i = 0; i < screen->game.next_obstacle_count; i++) {
                 
-                float warning_y = GetScreenHeight() - screen->game.next_obstacle[i].pos_y;
-                float warning_x = GetScreenWidth() - 25.0f; 
+                float warning_y = VIRTUAL_H - screen->game.next_obstacle[i].pos_y;
+                float warning_x = VIRTUAL_W - 25.0f; 
                 DrawCircle(warning_x, warning_y, 8.0f, ColorAlpha(COLOUR_LOSE_ACCENT, 0.7f));
                 
                 // This draw a horzontal line, but it might be too much ?
@@ -315,24 +301,20 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
         }
     }
 
-
-
     // Draw the number of lives the player has
     char lives_left[25] = {0};
     sprintf(lives_left, "Lives: %d", screen->game.extra_lives + 1);
     //improves readability by putting a bg-coloured shadow
-    DrawTextEx(screen->font,lives_left, (Vector2){GetScreenWidth() - 250+2, 80+2}, FONT_SIZE, 2.0f,COLOUR_BG);
-    DrawTextEx(screen->font, lives_left, (Vector2){GetScreenWidth()-250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
+    DrawTextEx(screen->font, lives_left, (Vector2){VIRTUAL_W - 250+2, 80+2}, FONT_SIZE, 2.0f, COLOUR_BG);
+    DrawTextEx(screen->font, lives_left, (Vector2){VIRTUAL_W - 250, 80}, FONT_SIZE,2.0f, COLOUR_TEXT);
 
     // Update and render score for current game.
     screen->game.score += GetFrameTime();
     char score_indicator[25] = { 0 };
     sprintf(score_indicator, "%.2f seconds", screen->game.score);
     //improves readability by putting a bg-coloured shadow
-    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250+2, 50+2}, FONT_SIZE, 2.0f,COLOUR_BG);
-    DrawTextEx(screen->font,score_indicator, (Vector2){GetScreenWidth() - 250, 50}, FONT_SIZE, 2.0f,COLOUR_TEXT);
-
-
+    DrawTextEx(screen->font,score_indicator, (Vector2){VIRTUAL_W - 250+2, 50+2}, FONT_SIZE, 2.0f, COLOUR_BG);
+    DrawTextEx(screen->font,score_indicator, (Vector2){VIRTUAL_W - 250, 50}, FONT_SIZE, 2.0f,COLOUR_TEXT);
 }
 
 void set_next_obstacle(struct game* game, FILE* level) {
@@ -385,17 +367,15 @@ void set_next_obstacle(struct game* game, FILE* level) {
             heights[i] = temp_height;
         }
 
-        // TODO use a sprite for obstacle?
         for (int i = 0; i < game->next_obstacle_count; i++) {
             struct obstacle obs = { OBSTACLE_INITIAL_X, heights[i], current_size, current_size, current_speed };
             game->next_obstacle[i]= obs;
         }
+        free(heights);
     } else {
         // Parse from file
         parse_obstacle(game, level);
     }
-
-
 }
 
 void setup_game(struct game* game, FILE* level) {
@@ -404,13 +384,13 @@ void setup_game(struct game* game, FILE* level) {
     init_vector(game->modifiers, DEFAULT_OBSTACLE_CAP, struct obstacle);
     game->start_time = time(NULL); // Set start time to current time
     game->score = 0;
+    game->extra_lives = 0;
     game->next_spawn = time(NULL);
     set_next_obstacle(game, level);
-    game->player = (struct player) { PLAYER_X, GetScreenHeight() / 2, 0, LOAD_TEXTURE(PLAYER_TEXTURE) };
+    game->player = (struct player) { PLAYER_X, (float)VIRTUAL_H / 2.0f, 0, LOAD_TEXTURE(PLAYER_TEXTURE) };
 }
 
-// TODO: display message on death screen
-void end_game(struct screen *screen, char* msg, FILE* level) {
+void end_game(struct screen *screen, FILE* level) {
     deinit_vector(screen->game.obstacles);
     deinit_vector(screen->game.modifiers);
     UnloadTexture(screen->game.player.sprite);

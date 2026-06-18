@@ -1,22 +1,26 @@
 #include "lib/drawers.h"
 #include "lib/app_types.h"
+#include "lib/game.h"
 
 #include "raylib.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <time.h>
+#include <math.h>
+
+struct virtual_screen vs = {0, 0, 0};
 
 int main(void) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    InitWindow(800, 450, "Dinosaur Game (Rawrr)");
-    struct screen screen = { MENU, { 0, 0 }, 0, { 0 } };
-    struct background bg = {LoadTexture("assets/sprites/background.png"),LoadTexture("assets/sprites/background.png")};
+    InitWindow(VIRTUAL_W, VIRTUAL_H, "Dinosaur Game (Rawrr)");
+    RenderTexture2D virtual_window = LoadRenderTexture(VIRTUAL_W, VIRTUAL_H);
+    SetTextureFilter(virtual_window.texture, TEXTURE_FILTER_BILINEAR); // Smooth upscaling
 
-    FILE* level = NULL; // Level select screen must be reached before game screen
+    struct screen screen = { MENU, { 0, 0 }, 0, { 0 } };
+    struct background bg = {LOAD_TEXTURE("background.png"),LOAD_TEXTURE("background.png")};
     Font font = LoadFontEx("fonts/SpaceMono-Regular.ttf", 32, 0, 250);
     screen.font = font;
+    FILE* level = NULL; // Level select screen must be reached before game screen
 
     InitAudioDevice();
     Music music = LoadMusicStream("assets/music/bgm.mp3");
@@ -29,7 +33,9 @@ int main(void) {
 
     while (!WindowShouldClose()) {
         UpdateMusicStream(music);
-        BeginDrawing();
+
+        // Draw everything to virtual screen
+        BeginTextureMode(virtual_window);
         switch (screen.view) {
             case MENU:
                 draw_menu(&screen);
@@ -47,10 +53,23 @@ int main(void) {
                 draw_win_screen(&screen);
                 break;
         }
+        EndTextureMode();
+
+        // Update virtual screen to actual screen mapping
+        vs.scale = fminf((float)GetScreenWidth() / (float)VIRTUAL_W, (float)GetScreenHeight() / (float)VIRTUAL_H);
+        vs.x_offset = ((float)GetScreenWidth() - VIRTUAL_W * vs.scale) / 2.0f;
+        vs.y_offset = ((float)GetScreenHeight() - VIRTUAL_H * vs.scale) / 2.0f;
+
+        // Map virtual screen onto actual screen
+        BeginDrawing();
+        ClearBackground(BLACK);
+        Rectangle src = { 0, VIRTUAL_H, VIRTUAL_W, -VIRTUAL_H };
+        Rectangle dest = { vs.x_offset, vs.y_offset, VIRTUAL_W * vs.scale, VIRTUAL_H * vs.scale };
+        DrawTexturePro(virtual_window.texture, src, dest, (Vector2){0, 0}, 0.0f, WHITE);
         EndDrawing();
     }
 
-    UnloadMusicStream(music);
+    UnloadMusicStream(music);   
     CloseAudioDevice();
 
     UnloadFont(font);

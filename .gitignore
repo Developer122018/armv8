@@ -1,6 +1,11 @@
 emulator/emulator
 assembler/assembler
 test/test
+dinosaur_game/compile_flags.txt
+dinosaur_game/game
+assembler_bin
+emulator_bin
+kernel8.img
 
 #This the the canonical lab .gitignore file
 
@@ -36,4 +41,3 @@ assemble
 *.vrb
 *.nav
 *.toc
-dinosaur_game/compile_flags.txt

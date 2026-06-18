@@ -25,7 +25,7 @@ void draw_death_screen(struct screen* screen, FILE* level) {
         VIRTUAL_H * 5.0f / 7.0f, 20, COLOUR_TEXT);
     }
 
-    Vector2 to_menu_pos = { VIRTUAL_W / 2.0 , VIRTUAL_H * 2.0f / 3.0f };
+    Vector2 to_menu_pos = { VIRTUAL_W / 2.0 , VIRTUAL_H * 6.0f / 7.0f };
     to_menu.bg_colour = COLOUR_BG_LOSE;
     to_menu.accent = COLOUR_LOSE_ACCENT;
 

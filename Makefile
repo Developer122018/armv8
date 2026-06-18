@@ -11,15 +11,15 @@ CFLAGS  ?= -std=c23\
 all: emulator assembler led
 
 emulator:
-	cd emulator; $(CC) $(FILES) $(CFLAGS) -o emulator_bin
-	mv emulator/emulator_bin .
+	cd emulator; $(CC) $(FILES) $(CFLAGS) -o emulate
+	mv emulator/emulate .
 
 assembler:
-	cd assembler; $(CC) $(FILES) $(CFLAGS) -o assembler_bin
-	mv assembler/assembler_bin .
+	cd assembler; $(CC) $(FILES) $(CFLAGS) -o assemble
+	mv assembler/assemble .
 
 led:
-	cd led; ../assembler_bin flash.s kernel8.img
+	cd led; ../assemble flash.s kernel8.img
 	mv led/kernel8.img .
 
 dinosaur_game:

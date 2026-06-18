@@ -41,7 +41,7 @@ int main(void) {
                 draw_menu(&screen);
                 break;
             case DEATH_SCREEN:
-                draw_death_screen(&screen);
+                draw_death_screen(&screen, level);
                 break;
             case LEVEL_SELECT:
                 draw_level_selector(&screen, &level);

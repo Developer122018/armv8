@@ -10,7 +10,7 @@ int are_bits_set(uint32_t instruction, size_t n,...) {
     va_list args;
     va_start(args, n);
     for (int i = 0; i < n; i++) {
-        uint bit_pos = va_arg(args,uint);
+        size_t bit_pos = va_arg(args, size_t);
         if (bit_pos > 31) {
             return -1;
         }
@@ -185,14 +185,10 @@ uint32_t mask(enum mask_type mask_type, int32_t instruction) {
             exit(1); \
     } \
     if (!sf) { \
-        result = (uint64_t)(uint32_t)result; \
+        /* Cast just in case some overflow bit problems */ \
+        result = (uint32_t)result; \
     } \
-    if (!sf) { \
-        /* Safely force a 64-bit zero-extension */ \
-        write_to_register(emulator, rd, (uint64_t)(uint32_t)result); \
-    } else { \
-    write_to_register(emulator, rd, (uint64_t)result); \
-}
+    write_to_register(emulator, rd, (uint64_t) result);
 
 void process_data_imm(struct machine* emulator, int32_t instruction) {
     int32_t

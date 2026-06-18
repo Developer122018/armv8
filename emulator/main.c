@@ -20,10 +20,16 @@ int main(int argc, char* argv[]) {
         exit(1);
     }
 
-    fread(emulator.memory, 1, MEM_SIZE, file_in); // Reads up to MEM_SIZE instruction bytes.
+    size_t bytes_read = fread(emulator.memory, 1, MEM_SIZE, file_in); // Reads up to MEM_SIZE instruction bytes.
+    if (bytes_read == 0) {
+        fprintf(stderr, "Error: File is empty.\n");
+        fclose(file_in);
+        terminate_machine(&emulator,stderr);
+        return 1; 
+    }
     fclose(file_in);
 
-while (1) {
+    while (1) {
         int64_t address = emulator.registers[PC];
         if (address == TERMINATE) {
             break;

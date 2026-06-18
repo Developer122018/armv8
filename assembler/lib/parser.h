@@ -52,13 +52,13 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 // Alias helpers - insert rzr into suitable places in operands:
 
 // Insert rzr at the start of operands, for cmp, cmn and tst
-void make_compare_alias_operands(char* operands_ptr);
+void make_compare_alias_operands(char** operands_ptr);
 
 // Insert rzr after rd, for neg(s), mvn and mov
-void make_move_alias_operands(char* operands_ptr);
+void make_move_alias_operands(char** operands_ptr);
 
 // Insert rzr at the end of operands, for mul and mneg
-void make_multiply_alias_operands(char* operands_ptr);
+void make_multiply_alias_operands(char** operands_ptr);
 
 // Given a null terminated string containing an instruction and
 // a symbol table, return the assembled instruction word.

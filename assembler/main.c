@@ -30,11 +30,7 @@ int main(int argc, char** argv) {
     init_vector(table_strs, DEFAULT_CAPACITY, table_strs_error, char*);
     init_vector(bin, DEFAULT_CAPACITY, bin_error, int32_t);
 
-    vector(uint32_t) instr_addresses;
-    int instr_addr_error = 0;
-    init_vector(instr_addresses, DEFAULT_CAPACITY, instr_addr_error, uint32_t);
-
-    if (symbol_error || instr_error || table_strs_error || bin_error || instr_addr_error) {
+    if (symbol_error || instr_error || table_strs_error || bin_error) {
         goto deinit;
     }
 
@@ -91,11 +87,6 @@ int main(int argc, char** argv) {
             push(table_strs, str, push_error);
         } else {
             push(instructions, str, push_error);
-
-            int addr_push_error = 0;
-            push(instr_addresses, address, addr_push_error);
-            if (addr_push_error) push_error = 1;
-
             address += 4;
         }
 
@@ -110,7 +101,7 @@ int main(int argc, char** argv) {
         if (instructions.data[i][0] == '.') {
             out = parse_int(instructions.data[i] + 5); // +5 since '.int ' takes 5 chars.
         } else {
-            out = parse_instruction(instructions.data[i], &table, instr_addresses.data[i]);
+            out = parse_instruction(instructions.data[i], &table, i * 4);
         }
 
         // Bytes are forced into little endian format.
@@ -138,7 +129,6 @@ int main(int argc, char** argv) {
         deinit_vector(instructions);
         deinit_vector(table_strs);
         deinit_vector(bin);
-        deinit_vector(instr_addresses);
 
         fclose(file_in);
         fclose(file_out);

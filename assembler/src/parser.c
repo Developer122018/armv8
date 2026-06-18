@@ -374,27 +374,33 @@ int32_t make_load(int sf, int rt, char* operands, symbol_table* table, uint32_t 
 
 }
 
-void make_compare_alias_operands(char** operands_ptr) {
+void make_compare_alias_operands(char* operands_ptr) {
     char buffer[50];
-    char* orig = *operands_ptr;
+    char* orig = operands_ptr;
     // operands[0] is 'x' or 'w', use same prefix for rzr
     snprintf(buffer, sizeof(buffer),"%czr %s", (orig)[0], orig);
-    *operands_ptr = strdup(buffer);
+    free(operands_ptr);
+    operands_ptr = strdup(buffer);
+    assert(operands_ptr != NULL);
 }
 
-void make_move_alias_operands(char** operands_ptr) {
-    char* rd_r = strtok_r(NULL, DELIMITER, operands_ptr);
+void make_move_alias_operands(char* operands_ptr) {
+    char* rd_r = strtok_r(NULL, DELIMITER, &operands_ptr);
     char buffer[50];
     // rd_r[0] is 'x' or 'w', use same prefix for rzr
-    snprintf(buffer, sizeof(buffer),"%s %czr %s",rd_r, rd_r[0], *operands_ptr);
-    *operands_ptr = strdup(buffer);
+    snprintf(buffer, sizeof(buffer),"%s %czr %s",rd_r, rd_r[0], operands_ptr);
+    free(operands_ptr);
+    operands_ptr = strdup(buffer);
+    assert(operands_ptr != NULL);
 }
 
-void make_multiply_alias_operands(char** operands_ptr) {
+void make_multiply_alias_operands(char* operands_ptr) {
     // operands[0] is 'x' or 'w', use same prefix for rzr
     char buffer[50];
-    snprintf(buffer, sizeof(buffer), "%s %czr", *operands_ptr, (*operands_ptr)[0]);
-    *operands_ptr = strdup(buffer);
+    snprintf(buffer, sizeof(buffer), "%s %czr", operands_ptr, operands_ptr[0]);
+    free(operands_ptr);
+    operands_ptr = strdup(buffer);
+    assert(operands_ptr != NULL);
 }
 
 int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
@@ -409,27 +415,27 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     // Replace alias opcode and operands in place, then falls through to the right condition below
     if (equals(opcode, "cmp")) { // `cmp rn, <op2>` is alias of `subs rzr, rn, <op2>`
         opcode = "subs";
-        make_compare_alias_operands(&operands);
+        make_compare_alias_operands(operands);
     }
     else if (equals(opcode, "cmn")) { // `cmn rn, <op2>` is alias of `adds rzr, rn, <op2>`
         opcode = "adds";
-        make_compare_alias_operands(&operands);
+        make_compare_alias_operands(operands);
     }
     else if (equals(opcode, "neg")) { // `neg rd, <op2>` is alias of `sub rd, rzr, <op2>`
         opcode = "sub";
-        make_move_alias_operands(&operands);
+        make_move_alias_operands(operands);
     }
     else if (equals(opcode, "negs")) { // `negs rd, <op2>` is alias of `subs rd, rzr, <op2>`
         opcode = "subs";
-        make_move_alias_operands(&operands);
+        make_move_alias_operands(operands);
     }
     else if (equals(opcode, "tst")) { // `tst rn, <op2>` is alias of `ands rzr, rn, <op2>`
         opcode = "ands";
-        make_compare_alias_operands(&operands);
+        make_compare_alias_operands(operands);
     }
     else if (equals(opcode, "mvn")) { // `mvn rd, <op2>` is alias of `orn rd, rzr, <op2>`
         opcode = "orn";
-        make_move_alias_operands(&operands);
+        make_move_alias_operands(operands);
     }
     else if (equals(opcode, "mov")) { // `mov rd, rm` is alias of `orr rd, rzr, rm`
         // FIX: Make sure correct alias is used here in different cases
@@ -439,16 +445,16 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         } else {
             // Otherwise, it's a register-to-register bit logic alias
             opcode = "orr";
-            make_move_alias_operands(&operands);
+            make_move_alias_operands(operands);
         }
     }
     else if (equals(opcode, "mul")) { // `mul rd, rn, rm` is alias of `madd rd, rn, rm, rzr`
         opcode = "madd";
-        make_multiply_alias_operands(&operands);
+        make_multiply_alias_operands(operands);
     }
     else if (equals(opcode, "mneg")) { // `mneg rd, rn, rm` is alias of `msub rd, rn, rm, rzr`
         opcode = "msub";
-        make_multiply_alias_operands(&operands);
+        make_multiply_alias_operands(operands);
     }
 
     // Data Processing

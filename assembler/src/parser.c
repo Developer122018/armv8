@@ -1,14 +1,15 @@
 #include "../lib/parser.h"
 #include "../lib/parser_helpers.h"
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
 #define DELIMITER " ,"
-#define getRtSF char* dest = strtok_r(operands, DELIMITER, &operands);\
+#define getRtSF() char* dest = strtok_r(operands, DELIMITER, &operands);\
     if (dest == NULL) { fprintf(stderr,"ERROR: Missing destination register\n"); exit(1); } \
     int sf = (dest[0] == 'x') ? 1 : 0; \
-    int rt = parse_int(dest + 1); \
+    int rt = parse_int(dest + 1) \
 
 int32_t make_reg_mul_intr(uint32_t x, char *operands) {
     char* operands_copy = strdup(operands); // for error messaged
@@ -406,6 +407,7 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     // For instructions with multiple operands, extract each one with `strtok_r(NULL, DELIMITER, &operands);`
     // For the last operand (or instructions with only one), `operands` can be used directly.
 
+    int is_alias = 1;
     // Replace alias opcode and operands in place, then falls through to the right condition below
     if (equals(opcode, "cmp")) { // `cmp rn, <op2>` is alias of `subs rzr, rn, <op2>`
         opcode = "subs";
@@ -449,98 +451,87 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
     else if (equals(opcode, "mneg")) { // `mneg rd, rn, rm` is alias of `msub rd, rn, rm, rzr`
         opcode = "msub";
         make_multiply_alias_operands(&operands);
+    } else {
+        is_alias = 0;
     }
 
+    int32_t result;
     // Data Processing
     if (equals(opcode, "add")) {
         // add rd, rn, <op2>
         //opc = 00
-        return make_data_processing_arithmetic_instr(0b00,operands);
-    }
-    if (equals(opcode, "adds")) {
+        result = make_data_processing_arithmetic_instr(0b00,operands);
+    } else if (equals(opcode, "adds")) {
         // adds rd, rn, <op2>
         //opc = 01
-        return make_data_processing_arithmetic_instr(0b01,operands);
-    }
-    if (equals(opcode, "sub")) {
+        result = make_data_processing_arithmetic_instr(0b01,operands);
+    } else if (equals(opcode, "sub")) {
         // sub rd, rn, <op2>
         //opc = 10
-        return make_data_processing_arithmetic_instr(0b10,operands);
-    }
-    if (equals(opcode, "subs")) {
+        result = make_data_processing_arithmetic_instr(0b10,operands);
+    } else if (equals(opcode, "subs")) {
         // subs rd, rn, <op2>
         //opc = 11
-        return make_data_processing_arithmetic_instr(0b11,operands);
-    }
-    if (equals(opcode, "and")) {
+        result = make_data_processing_arithmetic_instr(0b11,operands);
+    } else if (equals(opcode, "and")) {
         //opc = 00, N = 0
-        return make_reg_bit_logic_instr(0b00,0b0,operands);
-    }
-    if (equals(opcode, "ands")) {
+        result = make_reg_bit_logic_instr(0b00,0b0,operands);
+    } else if (equals(opcode, "ands")) {
         //opc = 11, N = 0
-        return make_reg_bit_logic_instr(0b11,0b0,operands);
-    }
-    if (equals(opcode, "bic")) {
+        result = make_reg_bit_logic_instr(0b11,0b0,operands);
+    } else if (equals(opcode, "bic")) {
         //opc = 00, N = 1
-        return make_reg_bit_logic_instr(0b00,0b1,operands);
-    }
-    if (equals(opcode, "bics")) {
+        result = make_reg_bit_logic_instr(0b00,0b1,operands);
+    } else if (equals(opcode, "bics")) {
         //opc = 11, N = 1
-        return make_reg_bit_logic_instr(0b11,0b1,operands);
-    }
-    if (equals(opcode, "eor")) {
+        result = make_reg_bit_logic_instr(0b11,0b1,operands);
+    } else if (equals(opcode, "eor")) {
         //opc = 10, N = 0
-        return make_reg_bit_logic_instr(0b10,0b0,operands);
-    }
-    if (equals(opcode, "orr")) {
+        result = make_reg_bit_logic_instr(0b10,0b0,operands);
+    } else if (equals(opcode, "orr")) {
         //opc = 01, N = 0
-        return make_reg_bit_logic_instr(0b01,0b0,operands);
-    }
-    if (equals(opcode, "eon")) {
+        result = make_reg_bit_logic_instr(0b01,0b0,operands);
+    } else if (equals(opcode, "eon")) {
         //opc = 10, N = 1
-        return make_reg_bit_logic_instr(0b10,0b1,operands);
-    }
-    if (equals(opcode, "orn")) {
+        result = make_reg_bit_logic_instr(0b10,0b1,operands);
+    } else if (equals(opcode, "orn")) {
         //opc = 01, N = 1
-        return make_reg_bit_logic_instr(0b01,0b1,operands);
-    }
-    if (equals(opcode, "movk")) {
-        return make_wide_move_instr(0b11, operands);
-    }
-    if (equals(opcode, "movn")) {
-        return make_wide_move_instr(0b00, operands);
-    }
-    if (equals(opcode, "movz")) {
-        return make_wide_move_instr(0b10, operands);
-    }
-    if (equals(opcode, "madd")) {
+        result = make_reg_bit_logic_instr(0b01,0b1,operands);
+    } else if (equals(opcode, "movk")) {
+        result = make_wide_move_instr(0b11, operands);
+    } else if (equals(opcode, "movn")) {
+        result = make_wide_move_instr(0b00, operands);
+    } else if (equals(opcode, "movz")) {
+        result = make_wide_move_instr(0b10, operands);
+    } else if (equals(opcode, "madd")) {
         //format: madd rd, rn, rm, ra
         //for madd , x = 0,
-        return make_reg_mul_intr(0,operands);
-    }
-    if (equals(opcode, "msub")) {
+        result = make_reg_mul_intr(0,operands);
+    } else if (equals(opcode, "msub")) {
         //format: msub rd, rn, rm, ra
         //for msub , x = 1,
-        return make_reg_mul_intr(1,operands);
-    }
-    if (equals(opcode, "b")) {
-        return make_b_instr(operands, table,pc);
-    }
-    if (strncmp(opcode, "b.", 2) == 0) {
+        result = make_reg_mul_intr(1,operands);
+    } else if (equals(opcode, "b")) {
+        result = make_b_instr(operands, table,pc);
+    } else if (strncmp(opcode, "b.", 2) == 0) {
         // Conditional branch - check opcode starts with "b."
-        return make_b_cond_instr(opcode, operands, table,pc);
+        result = make_b_cond_instr(opcode, operands, table,pc);
+    } else if (equals(opcode, "br")) {
+        result = make_br_instr(operands);
+    } else if (equals(opcode, "str")) {
+        getRtSF();
+        result = make_store(0, sf, rt, operands);
+    } else if (equals(opcode, "ldr")) {
+        getRtSF();
+        result = make_load(sf, rt, operands, table, pc);
+    } else {
+        terminate_execution(1, "ERROR: Invalid opcode in assembly instruction: %s", opcode);
+        return 0;
     }
-    if (equals(opcode, "br")) {
-        return make_br_instr(operands);
+
+    if (is_alias) {
+        free(operands);
     }
-    if (equals(opcode, "str")) {
-        getRtSF
-        return make_store(0, sf, rt, operands);
-    }
-    if (equals(opcode, "ldr")) {
-        getRtSF
-        return make_load(sf, rt, operands, table, pc);
-    }
-    terminate_execution(1, "ERROR: Invalid opcode in assembly instruction: %s", opcode);
-    return 0;
+
+    return result;
 }

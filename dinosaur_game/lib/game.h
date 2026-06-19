@@ -6,7 +6,6 @@
 
 #include "app_types.h"
 
-#define PLAYER_TEXTURE "dragon.png"
 #define LOAD_TEXTURE(png) LoadTexture("assets/sprites/" png) // png must be a string literal
 
 #define PLAYER_X 100
@@ -37,6 +36,9 @@
 
 #define MODIFIER_TIME 5
 #define MODIFIER_SIZE 15
+
+#define PLAYER_WIDTH 64
+#define PLAYER_HEIGHT 32
 
 #define MAX(x, y) ((x) > (y) ? (x) : (y))
 #define MIN(x, y) ((x) < (y) ? (x) : (y))

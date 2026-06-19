@@ -10,11 +10,13 @@
 #include <stddef.h>
 #include <time.h>
 
-struct player {
+struct player {  
     float pos_x;
     float pos_y;
     float velocity_y;
-    Texture2D sprite;
+    Texture2D sprites[3];   
+    int current_frame;      
+    float frame_timer;    
 };
 
 struct obstacle {

@@ -31,6 +31,14 @@ int main(void) {
         PlayMusicStream(music);
     }
 
+    // Open the highscore file and read highscore
+    FILE* score_file = fopen("assets/highscore/highscore.txt", "r+");
+    if (score_file == NULL) {
+        printf("Error: Could not open file to save high score.\n");
+    }
+    fscanf(score_file, "%f", &screen.score_board.high_score );
+    fclose(score_file);
+
     while (!WindowShouldClose()) {
         UpdateMusicStream(music);
 
@@ -41,7 +49,7 @@ int main(void) {
                 draw_menu(&screen);
                 break;
             case DEATH_SCREEN:
-                draw_death_screen(&screen);
+                draw_death_screen(&screen, level, score_file);
                 break;
             case LEVEL_SELECT:
                 draw_level_selector(&screen, &level);
@@ -68,6 +76,11 @@ int main(void) {
         DrawTexturePro(virtual_window.texture, src, dest, (Vector2){0, 0}, 0.0f, WHITE);
         EndDrawing();
     }
+
+    // Update highscore file with new highscore 
+    score_file = fopen("assets/highscore/highscore.txt", "w");
+    fprintf(score_file, "%f", screen.score_board.high_score);
+    fclose(score_file);
 
     UnloadMusicStream(music);   
     CloseAudioDevice();

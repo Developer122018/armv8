@@ -110,13 +110,48 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
     //draw scrolling background before everyhting else
     draw_scrolling_background(bg);
 
-    // Draw player.
-    DrawTextureEx(
-        player->sprite,
-        (Vector2) { player->pos_x, VIRTUAL_H - player->pos_y },
-        MAX(MIN(player->velocity_y * -0.25, 45), -45),
-        1,
-        COLOUR_PLAYER
+    
+   if (IsKeyDown(KEY_SPACE)) {
+        player->frame_timer += GetFrameTime();
+        
+        // Lower this value to flap faster, raise it to flap slower
+        if (player->frame_timer >= 0.1f) { 
+            player->frame_timer = 0.0f;
+            player->current_frame = (player->current_frame + 1) % 3;
+        }
+    } else {
+        // Falling or stationary: default to the middle frame
+        player->current_frame = 1; 
+        player->frame_timer = 0.0f;
+    }
+
+    // Reference the currently chosen texture shortcut
+    Texture2D current_sprite = player->sprites[player->current_frame];
+
+    float target_width = PLAYER_WIDTH;  
+    float target_height = PLAYER_HEIGHT; 
+
+    Rectangle source_rec = { 0.0f, 0.0f, (float)current_sprite.width, (float)current_sprite.height };
+
+    Rectangle dest_rec = {
+        player->pos_x, 
+        VIRTUAL_H - player->pos_y, 
+        target_width, 
+        target_height
+    };
+
+    Vector2 origin = { target_width / 2.0f, target_height / 2.0f };
+
+    float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45), -45);
+
+    DrawTexturePro(
+        current_sprite,
+        source_rec,
+        dest_rec,
+        origin,
+        playerRotation,
+        //COLOUR_PLAYER
+        WHITE
     );
 
     // Carry out physics calculations whilst jumping.
@@ -149,24 +184,32 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
         DrawTriangle(v1, v3, v2, COLOUR_OBSTACLE); 
     }
 
-    if (player->pos_y <= CEILING + spikeHeight || player->pos_y >= FLOOR) {
+    float spikeTolerance = 8.0; 
+
+    float deadlyCeiling = CEILING + spikeHeight + (target_height / 2.0) - spikeTolerance;
+    float deadlyFloor   = FLOOR - spikeHeight - (target_height / 2.0) + spikeTolerance;
+
+    if (player->pos_y <= deadlyCeiling || player->pos_y >= deadlyFloor) {
         end_game(screen, level);
         return;
     }
 
-    float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45.0), -45.0);
-    float playerCenterX = player->pos_x + (player->sprite.width / 2.0);
-    float playerCenterY = player->pos_y - (player->sprite.height / 2.0); 
+    //float playerRotation = MAX(MIN(player->velocity_y * -0.25, 45.0), -45.0);
+    // float playerCenterX = player->pos_x + (target_width / 2.0);
+    // float playerCenterY = player->pos_y - (target_height / 2.0); 
+
+    float playerCenterX = player->pos_x;
+    float playerCenterY = player->pos_y;
 
     rect playerHitbox = get_rotated_rect(
          playerCenterX,
          playerCenterY,
-         player->sprite.width,
-         player->sprite.height,
+         target_width,
+         target_height,
          playerRotation * -1.0
      );
 
-    // DRAW PLAYER DEBUG HITBOX (Red Outline)
+    //DRAW PLAYER DEBUG HITBOX (Red Outline)
     // for (int i = 0; i < 4; i++) {
     //     Vector2 p1 = { playerHitbox.vertices[i].x, VIRTUAL_H - playerHitbox.vertices[i].y };
     //     Vector2 p2 = { playerHitbox.vertices[(i + 1) % 4].x, VIRTUAL_H - playerHitbox.vertices[(i + 1) % 4].y };
@@ -319,6 +362,7 @@ void draw_game(struct screen *screen, FILE* level, struct background* bg) {
 
 void set_next_obstacle(struct game* game, FILE* level) {
     game->next_obstacle_count = 1;
+    int p_height = PLAYER_HEIGHT;
 
     // Infinite mode - set to random obstacle
     if (level == NULL) {
@@ -358,7 +402,7 @@ void set_next_obstacle(struct game* game, FILE* level) {
                 temp_height = RAND_HEIGHT();
                 is_unique = true; 
                 for (int j = 0; j < i; j++) {
-                    if (temp_height >= heights[j] - game->player.sprite.height && temp_height <= heights[j] + game->player.sprite.height) {
+                    if (temp_height >= heights[j] -p_height && temp_height <= heights[j] + p_height) {
                         is_unique = false; 
                         break;           
                     }
@@ -387,13 +431,26 @@ void setup_game(struct game* game, FILE* level) {
     game->extra_lives = 0;
     game->next_spawn = time(NULL);
     set_next_obstacle(game, level);
-    game->player = (struct player) { PLAYER_X, (float)VIRTUAL_H / 2.0f, 0, LOAD_TEXTURE(PLAYER_TEXTURE) };
+    game->player = (struct player) { 
+        .pos_x = PLAYER_X, 
+        .pos_y = (float)VIRTUAL_H / 2.0f, 
+        .velocity_y = 0, 
+        .sprites = {
+            LOAD_TEXTURE("dragon_up.png"),   
+            LOAD_TEXTURE("dragon_mid.png"),  
+            LOAD_TEXTURE("dragon_down.png") 
+        },
+        .current_frame = 1, // Start on the middle frame
+        .frame_timer = 0.0f
+    };
 }
 
 void end_game(struct screen *screen, FILE* level) {
     deinit_vector(screen->game.obstacles);
     deinit_vector(screen->game.modifiers);
-    UnloadTexture(screen->game.player.sprite);
+    UnloadTexture(screen->game.player.sprites[0]);
+    UnloadTexture(screen->game.player.sprites[1]);
+    UnloadTexture(screen->game.player.sprites[2]);
     screen->game.extra_lives = 0;
 
     //close level file if not infinite mode
@@ -407,7 +464,9 @@ void end_game(struct screen *screen, FILE* level) {
 
 void win_game(struct screen *screen, FILE* level) {
     deinit_vector(screen->game.obstacles);
-    UnloadTexture(screen->game.player.sprite);
+    UnloadTexture(screen->game.player.sprites[0]);
+    UnloadTexture(screen->game.player.sprites[1]);
+    UnloadTexture(screen->game.player.sprites[2]);
 
     //close level file if not infinite mode
     if (level!=NULL) {

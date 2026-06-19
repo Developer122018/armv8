@@ -186,7 +186,7 @@ uint32_t mask(enum mask_type mask_type, int32_t instruction) {
     } \
     if (!sf) { \
         /* Cast just in case some overflow bit problems */ \
-        result = (uint32_t)result; \
+        write_to_register(emulator, rd, (uint64_t)(uint32_t)result); \
     } \
     write_to_register(emulator, rd, (uint64_t) result);
 

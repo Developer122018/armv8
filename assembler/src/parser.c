@@ -434,15 +434,8 @@ int32_t parse_instruction(char* instruction, symbol_table* table, uint32_t pc) {
         make_move_alias_operands(&operands);
     }
     else if (equals(opcode, "mov")) { // `mov rd, rm` is alias of `orr rd, rzr, rm`
-        // FIX: Make sure correct alias is used here in different cases
-        if (strchr(operands, '#') != NULL) {
-            // If it contains an immediate value, it's a wide move alias
-            opcode = "movz";
-        } else {
-            // Otherwise, it's a register-to-register bit logic alias
-            opcode = "orr";
-            make_move_alias_operands(&operands);
-        }
+        opcode = "orr";
+        make_move_alias_operands(&operands);
     }
     else if (equals(opcode, "mul")) { // `mul rd, rn, rm` is alias of `madd rd, rn, rm, rzr`
         opcode = "madd";

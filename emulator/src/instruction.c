@@ -187,8 +187,9 @@ uint32_t mask(enum mask_type mask_type, int32_t instruction) {
     if (!sf) { \
         /* Cast just in case some overflow bit problems */ \
         write_to_register(emulator, rd, (uint64_t)(uint32_t)result); \
-    } \
-    write_to_register(emulator, rd, (uint64_t) result);
+    }else{ \
+        write_to_register(emulator, rd, (uint64_t) result);\
+    }\
 
 void process_data_imm(struct machine* emulator, int32_t instruction) {
     int32_t

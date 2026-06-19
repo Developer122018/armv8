@@ -1,30 +1,78 @@
-\documentclass[11pt]{article}
+\documentclass{article}
 
-\usepackage{fullpage}
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{0in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
 
+\usepackage{dirtree}
+
+\title{Group 56 ARMv8 Emulator}
+
+\date{}
 \begin{document}
-
-\title{ARM Checkpoint... }
-\author{TODO}
 
 \maketitle
 
-\section{Group Organisation}
+Jidneya Desale (jd2025),
+Manthan Thakkar (mt1325),
+Girisha Goel (gg1825),
+Luca Ciripitca (lc2525)
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+\section{File structure}
+All of our code for the emulator resides in the \texttt{emulator} directory. We include \texttt{emulator/main.c} in \texttt{skeleton/emulate.c}.\\
 
-\section{Implementation Strategies}
+\dirtree{%
+.1 /emulator.
+.2 lib.
+.3 {instruction.h}.
+.3 {instruction\_helper.h}.
+.3 {machine.h}.
+.2 src.
+.3 {instruction.c}.
+.3 {machine.c}.
+.2 {main.c}.
+}\\
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+\section{Group organisation and split}
+We started by meeting to discuss the initial setup of the emulator. We defined a struct to store the state of our machine, and functions to initialise and terminate it, in \texttt{machine.h}. We also discussed the layout of the main loop of the emulator and reading input from the binary file. This was implemented by Manthan and Girisha. We chose to start with this to ensure everyone was on the same page when implementing instructions.\\
+
+All four of us took a group of instructions each:
+\begin{itemize}
+\item Manthan Thakkar: Data Processing (Immediate) 
+\item Girisha Goel: Data Processing (Register) 
+\item Jidneya Desale: Data Transfer 
+\item Luca Ciripitca: Branch  
+\end{itemize}
+
+The output to the files was handled by the \texttt{terminate\_machine} function, which was written by Jidneya. Additionally, to ensure correctness of our code, we each wrote unit tests for our instruction types:\\
+
+\begin{itemize}
+\item Girisha Goel: Data Processing (Register) tests
+\item Jidneya Desale: Data Transfer tests
+\item Luca Ciripitca: Branch tests
+\end{itemize}
+
+After our unit tests, we tested our implementation using the provided test suite. Despite full confidence that it would be
+mostly successful, we ended up failing all the tests which was rather disappointing. Jidneya and Luca fixed all the tests in the emulator, fixing issues such as not setting the correct flags during operations, etc.\\
+
+While working in a group, we used GitLab, ensuring that we created a new branch from master for every new feature we added to the code, and merging into master once finished. To make our lives easier, we added a pipeline to our repository to check the emulator compiles, run our unit tests, and clone and run the Python test suite. This was implemented by Manthan and Jidneya.
+
+\section{Discussion on group work}
+Overall, we worked well together and supported each other with tasks that we found difficult, often employing pair programming practices. We found it challenging to deal with merge conflicts at points, a memorable occasion being when one branch was 36 commits behind master. We believe that we could have benefited from having all relevant individuals resolve the merge conflict together, ensuring that no necessary code is deleted. Additionally, increasing the frequency of updates would have reduced the severity of merge conflicts.\\
+
+In the next part of our project, we wish to reduce the severity of merge conflicts, by ensuring we regularly refresh our understanding of each other's code, and increasing frequency of updates to our respective branches. We would like to continue our clear communication practices and supportive attitude.
+
+\section{Emulator structure}
+We separated our emulator into 3 main sections: input, machine helpers and execution. Input is handled in \texttt{main.c}, which reads the binary file. The machine helpers are in \texttt{machine.c}, which is where we define our \texttt{machine} struct. The \texttt{terminate\_machine} function, also in \texttt{machine.c}, produces the output of the machine state to either a file or the terminal. Execution of the binary instructions is handled in \texttt{instruction.c}, which has functions for executing all the types of instructions. Our custom unit tests are in a separate directory: \texttt{test/emulator}. 
+
+\section{Reusability for Assembler}
+Regarding reusable code for the assembler, we believe that the helper functions we made while coding the unit tests will be of great use in the assembler. These helper functions allow us to create binary instructions. Once we decode an instruction in the assembler we can reuse this code to make the binary instruction. 
+
+
+\section{Future considerations}
+Having familiarized ourselves with the assembler specification,the implementation of the symbol table seems to be the biggest concern, as we need to implement a hashmap. Given C does not have a lot of the necessary equipment, it seems to be a challenge. On the other hand, the only functions it needs to be able to do is lookup and add entry, which reduces the difficulty, and we can keep a constant number of buckets. 
 
 \end{document}

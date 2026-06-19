@@ -1,21 +1,178 @@
-\documentclass[11pt]{article}
+\documentclass{article}
 
-\usepackage{fullpage}
+% Adjust margins
+\addtolength{\oddsidemargin}{-1.0in}
+\addtolength{\evensidemargin}{-0.50in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.75in}
+\addtolength{\textheight}{1.0in}
+\setlength{\parindent}{0pt}
 
+\usepackage{dirtree}
+
+\title{Group 56 ARMv8 Final Report\small{\\\\
+Jidneya D. (jd2025),
+Manthan T. (mt1325),
+Girisha G. (gg1825),
+Luca C. (lc2525)}}
+
+\date{}
 \begin{document}
-
-\title{Our Extension...}
-\author{TODO}
 
 \maketitle
 
-\section{Introduction}
+% TO BE REMOVED 
 
-Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor
-incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis
-nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
-culpa qui officia deserunt mollit anim id est laborum.
+% • How you have structured and implemented your Assembler. (Please note that the Emulator has already been described in the Interim Checkpoint document and should not be re-added here).
 
+% • How you have implemented Part III, i.e. making the green LED blink, on the provided Raspberry Pi.
+
+% • A description of your Extension, including an example of its use.
+
+% • High-level details of the design and a discussion of any challenges/problems that had to be overcome
+% during the Extension’s implementation.
+
+% • A description of how you have tested your implementation, and a discussion of how effective you believe this testing to be.
+
+% • A group reflection on programming in a group. This should include a discussion on how effective you believe your way of communicating and splitting work between the group was, and things you would do differently or keep the same next time.
+
+% • Individual reflections (at least one paragraph per group member). Using your first Peer Assessment feedback, and other experiences, reflect on how you feel you fitted into the group. For example, what your strengths and weaknesses turned out to be compared to what you thought they might be or things you would do differently or maintain when working with a different group of people.\\
+
+\section{Assembler file structure}
+All of our code for the assembler resides in the \texttt{assembler} directory. We include \texttt{assembler/main.c} in \texttt{skeleton/assemble.c}.\medskip
+
+\dirtree{%
+.1 /assembler.
+.2 lib.
+.3 {data\_transfer\_helpers.h}.
+.3 {parser.h}.
+.3 {parser\_helpers.h}.
+.3 {symbol\_table.h}.
+.3 {vector.h}.
+.2 src.
+.3 {data\_transfer\_helpers.c}.
+.3 {parser.c}.
+.3 {parser\_helpers.c}.
+.3 {symbol\_table.c}.
+.2 {main.c}.
+}
+
+\section{Assembler structure and group division}
+
+The assembler uses a two-pass approach, with two loops over the lines of assembly code. The first loop adds the instructions to a list, and the labels and corresponding addresses to a symbol table. The list is represented as a resizing array list in \texttt{vector.h}, and the symbol table is represented as a hash table in \texttt{symbol\_table.c}.\medskip
+
+The second loop parses each instruction or \texttt{.int} directive in the list, converts it into binary, and writes the converted line to the output file in little endian form. Parsing is handled by calling appropriate functions in \texttt{parser.c}. The main loop and the two supporting data structures were implemented in \texttt{main.c} by Manthan.\medskip
+
+The instruction parser takes a string with the line of assembly code to parse. First, it separates the opcode and operands. Then, by comparing the opcode, it calls the correct helper function to assemble a specific instruction type. We split the work on the parser between us by instruction type:
+\begin{itemize}
+\item Girisha and Luca: Data Processing (Immediate) 
+\item Girisha Goel: Data Processing (Register) 
+\item Jidneya Desale: Data Transfer 
+\item Luca Ciripitca: Branch  
+\end{itemize}
+
+While implementing the assembler, we wrote unit tests to ensure correctness of our code in the following manner:
+\begin{itemize}
+\item Manthan Thakkar: Data Structure tests
+\item Girisha Goel: Data Processing tests
+\item Jidneya Desale: Data Transfer tests
+\item Luca Ciripitca: Branch tests
+\end{itemize}
+
+The unit tests were written in a separate directory (\texttt{test/assembler}). After they passed, we tested our code using the provided test suite. The majority of the tests passed, but there were some issues, such as accidentally passing in absolute addresses instead of PC offsets for load, store and branch. The remaining issues were fixed by Girisha and Manthan.\medskip
+
+Manthan and Jidneya also set up a CI/CD pipeline on GitLab to automatically test the project code in a standardised environment. This was required to pass before merging, so commits did not break the existing repository code. The pipeline initially ran our unit tests, then it was later switched to run the provided test suite.
+
+\section{LED implementation}
+After choosing an arbitrary GPIO pin as the output for the LED, the assembly code first configures the pin as an output using the FSEL registers, and then loads the clear and set addresses for that pin into registers.\medskip
+
+The program then loads a large number into a register and decrements it until it hits 0, causing a time delay, before turning the LED on by writing to the set address. Then it counts down from the same number before turning the LED off. This process is looped infinitely, giving flashes at regular intervals. The code was written by Manthan and the circuit was built by Jidneya and Manthan.
+
+\section{Extension file structure}
+
+\dirtree{%
+.1 /dinosaur\_game.
+.2 lib.
+.3 {app\_types.h}.
+.3 {buttons.h}.
+.3 {drawers.h}.
+.3 {game.h}.
+.3 {game\_types.h}.
+.3 {level\_parser.h}.
+.3 {vector.h}.
+.2 src.
+.3 {buttons.c}.
+.3 {death\_screen.c}.
+.3 {game.c}.
+.3 {level\_parser.c}.
+.3 {level\_selector.c}.
+.3 {menu.c}.
+.3 {win\_screen.c}.
+.2 {main.c}.
+}
+
+\section{Extension - Dinosaur game}
+Our extension is a game originally inspired by the Google Dinosaur Game. The player can fly upwards by holding the space key, and falls down when releasing it. The aim is to avoid flying obstacles that move across the screen from right to left, while also not colliding with the floor or ceiling. There are also occasionally powerups that move from right to left - the player can hit these to increase the number of lives by 1. With more than one life, the player can hit an obstacle and survive, losing one life.\medskip
+
+The game has two main modes: an infinite runner and preset levels. For progression in infinite mode, the speed of obstacles increases over time, and after certain time intervals, the game moves to later stages where multiple obstacles appear at once. The game records your high score in infinite mode. Preset levels are dynamically loaded in from text files in a specific directory, and are written using a simple format we created. Each file stores the level name and a list of obstacles, with properties such as time to spawn, position, dimensions and speed. Thus, in addition to playing the game, users can create their own levels.\medskip
+
+We have chosen a very simple game concept because this allows us to add new features that explore different aspects of C programming, such as text file parsing, while staying relevant to the theme. Unlike previous programming projects, where execution is usually a single pass through the code, in this project the main loop is executed every frame, and redraws game elements with updated values and positions. We have made extensive use of time features (in \texttt{time.h}) to ensure that if a single frame takes longer to execute, elements are updated accordingly (e.g. game obstacles still moving at the same speed). This was initially a challenge to implement and understand, and this structure encouraged us to use some C features, such as static variables, that we had not used frequently before. We have used raylib to handle all of our graphics features, such as creating the window and drawing text and game elements to the screen.\medskip
+
+The game includes several struct types, such as \texttt{screen}, \texttt{game}, \texttt{player} and \texttt{obstacle}, each storing their own properties. This allows us to easily pass relevant information to functions. The main loop checks the screen type every frame, and calls the correct drawer function. It terminates when the user closes the window. Manthan implemented the main loop, initial game types and initial drawer function structure.\medskip
+
+The game screen is where the player and obstacles are drawn during gameplay. We have simulated custom physics for gravity for the player, and collision detection between the player's sprite and obstacles. The gameplay features were implemented by Jidneya. We have reused the vector code from the assembler to store the obstacles currently on screen, and remove them when they move off the screen. This is important for memory efficiency, particularly on the infinite runner. We also store the next obstacle to be added, and update this when the previous one is added. In infinite mode, the time and position of the next obstacle is generated randomly. On a preset level, the parser is responsible for updating the values of the next obstacle.\medskip
+
+All other screens include buttons which display text and detect mouse hovering and clicks. When clicked, these buttons usually update the value of the screen type, so the main loop draws the next screen accordingly. Girisha implemented the UI features, including buttons, text with custom fonts, the game's colour schemes, and a scrolling background.\medskip
+
+The level selection screen first reads all files in a fixed directory (\texttt{assets/levels}) using \texttt{dirent.h}. It filters for \texttt{.txt} files with a valid format according to our specification, and only displays buttons for these. The vector is also used here to store valid levels to display buttons for. An example of a valid format:\medskip\\
+\texttt{
+name:\\
+Example Level\\\\
+// Format: [time] [y] [width] [height] [speed]\\
+obstacles:\\
+2 0 60 30 150\\
+2 100 30 45 200
+}\medskip
+
+When the user selects a level, the opened file is passed to the game screen. Then, the level parser reads a line for each upcoming obstacle as it is required. The level selection and parsing was implemented by Luca.
+
+\section{Extension implementation challenges}
+There were many challenges that we needed to overcome:\medskip
+
+Initially we had to figure out how to make gliding smooth for the player. This was solved by inverting gravity when the user holds the space key. This means that gravity changes direction depending on user input, which is not realistic, but gave us the smooth parabolic flying motion we wanted to achieve. We also set a terminal speed for flying to avoid excessive build up of downward or upward speed making the game too difficult.\medskip
+
+Another significant challenge was accurate collision between obstacles and the player, which rotates as it moves up and down. We needed to set up a rotating rectangle hitbox for the player. We solved this by using the rotation matrix to generate the vertices of the rotated hitbox. To solve the accurate collision problem, we implemented the Separating Axis Theorem, which states that two shapes that collide intersect on all possible axes when projected onto them. This was a bit simpler because our intersecting shapes were rectangles. For collision with the floor and ceiling, we did a simple check of the player's centre coordinates with a floor and ceiling limit.\medskip
+
+Another problem was making the screen resizeable. Initially, text and buttons were scaled with the screen dimensions, but player and obstacle sizes, positions and speeds were fixed. In infinite mode, this meant that on fullscreen more obstacles would be visible at once and the player would see further ahead, possibly making the game easier. For levels with fixed obstacle coordinates, this meant that on fullscreen obstacles did not occupy the whole height of the screen. We solved this issue by drawing all game elements to a virtual screen (a rectangle with a fixed size) instead of the actual window, then scaling the final image onto the screen and applying offsets if necessary. This was implemented in \texttt{main.c}. We also used the same technique to scale the scrolling mountain background image to the virtual screen dimensions.\medskip  
+
+An issue we did not think of until later was finding suitably licensed assets. For example, we needed to find sprites, fonts and background music that permit us to use them. We even went as far as to attempt to commission a sprite, given the lack of appealing options presented to us. Even though our game is not for commercial use, it is important to think of such issues, as they are relevant in public or commercial projects.
+
+\section{Extension testing}
+
+We regularly tested new features by re-compiling and playing the game, designing new features and improving on existing ones with an iterative approach. This was important as the purpose of many small features is to improve general user experience. For example, we had to consider button placement, text size and colour schemes to make sure users were immersed in the game. We chose to use a light background and dark obstacles to make them visible and dangerous, and used a golden colour for the extra life powerup to make it seem desirable. Our initial design was inspired by other games, including the Google Dinosaur Game. We intentionally kept the UI simple, to make it more enticing to players used to complex modern game screens.\medskip
+
+In addition to our own opinions, we made sure to ask our peers to test and review the game, and made extensive use of their suggestions. This was necessary to ensure our game appealed to a larger audience. However, the limitation of this is that these students are all studying the same subject at the same university, are all of a similar age group, and all have technical knowledge. Therefore, our approach to testing was biased, and could have been improved by asking a wider range of people. That being said, user feedback inspired us to add smoother player movement, pre-defined levels, and a scrolling background.\medskip
+
+Due to our iterative design approach, and the fact that many ideas were suggested during development and not before, we did not write our own unit tests for the extension. Some features were tested similarly to unit testing - for example, we tested level file validation by adding dummy files to the directory that were designed to fail specific conditions. However, we did not think unit testing was necessary because many features that involved drawing to the screen required us to play the game to test them, and others that were re-used from previous parts were already known to work. We still made sure to use defensive programming with assertions, and had specific pre-conditions for functions if necessary.
+
+ \section{Group reflection}
+Overall, we found working with each other a very pleasant experience. We communicated online using WhatsApp, and regularly met up in person during lab sessions, which led to quick updates and response times to issues. For example, when small changes to code led to tests failing, the issue was shared, identified and solved quickly. We believe the divison of work was fair and everyone got to work on their preferred areas if any preference was expressed. The division of work was clear, and we mostly worked individually and sometimes in pairs. Despite this, we regularly updated each other on our code and made an effort to use each other's features where possible.\medskip
+
+Throughout the project, we used GitLab to organise the repository. We made sure to not work on the master branch, instead creating a branch for each new feature so that we could work efficiently as a team. Initially, this was a bit unfamiliar to use, and we had to resolve a lot of merge conflicts, but our use of branches improved over time. An issue that we had was that we started off too quickly and burnt ourselves out, then spent more time on the extension than the emulator and assembler combined. Overall, our biggest improvement would be to frequently update branches and merge them even for smaller features, to ensure they do not get too far apart from master and lead to many conflicts which are difficult to resolve. We started to improve on this near the end, making our branch structure a lot cleaner.\medskip
+
+For future projects, we believe it is important to communicate clearly, plan and divide work early and make sure everyone is on the same page. This project was a great learning experience for that, which you cannot get from individual programming.
+
+\section{Individual reflections}
+\subsection{Girisha Goel}
+Going into this project, I expected my main strength to be project management, specifically organizing team members and delegating tasks. However, I found myself taking a less leadership-focused role, and I ended up focussing more on my individual contributions. Through this project, I realised that my main strength was communicating clearly and concisely to other individuals, and thinking up unique ideas. This was seen in my peer reviews, which revealed that my team-members appreciated my experimentation and explanation of more niche features of C, such as variadic functions. Overall, I found settling into this team rather easy, as everyone was very receptive to ideas. Perhaps with a different group of people I would proactively take more leadership to hone the project management skills I anticipated using initially.
+
+\subsection{Jidneya Desale}
+Before starting the project, I was concerned that my technical capabilities and work ethic lagging behind my team members. However, throughout the project, I discovered that working as a team was a lot more about collaborative effort. As a result, my role suddenly involved a lot more project management while balancing my own personal contribution. I would say that I did my best to ensure that work was evenly distributed among everyone according to strengths and preferences. Coming out of the project, my ability to lead a group has grown significantly, while successfully maintaining my own personal contributions to the project. I now realize that group projects are less about individuals working in parallel but rather about how you can bring together peoples talents to create the best possible product. When working with a different group, I would prioritize understanding each person individually, so as to assign tasks even better, but I would also take a less authoritative approach to team management giving my team members more autonomy to foster more collaboration. 
+
+
+\subsection{Luca Ciripitca}
+When starting the project, I was initially worried about my technical knowledge of C, given that we had just started learning it recently when the project began. However, as we worked on the project I realised that our individual knowledge mattered a lot less than our ability to share and communicate ideas. When we created features that were meant to be used by others, such as a main function or data structure, we explained them in person so everyone was up to date. I think our group put a great effort into reusing each other’s code and prioritising consistency and readability across the codebase. In the assembler and emulator, we made helper functions early and everyone used them for their sections. I also appreciate everyone for communicating clearly and taking great initiative. When others pushed new changes, it encouraged me to work on mine to match their pace, creating a positive feedback loop, and overall ensuring that we all worked at a similar pace. This project has taught me that communication, planning and prioritising all group members is probably the most important aspect of effective group work, and I would like to continue this in future projects.
+
+\subsection{Manthan Thakkar}
+Before starting this project I expected to mainly write my own code on the different sections of the project. However, I found that I also had a lot to contribute in terms helping my teammates understand the technologies used and help them fix bugs and optimise their code. I also built many foundational data structures and processes in the codebase, forcing me think about how to make my code more accessible and developer friendly for the rest of the team. This made me a better programmer and contributor to group projects. I felt that this group brought a lot of initiative to the project, allowing us to finish well ahead of other teams and have plenty of time to clean up our code and work on the extension. I would want to bring the same energy and efficiency when working with other groups in the future.
 \end{document}
